@@ -228,23 +228,12 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
 
 
     // Holder of main window.
-    class MainWindowHolder
+    class MainWindowHolder(ViewModel viewModel, MainWindow? window, Action<MainWindow>? windowCreatedAction)
     {
-        // Fields.
-        public readonly LinkedListNode<MainWindowHolder> ActiveListNode;
         public bool IsRestartingRequested;
-        public readonly ViewModel ViewModel;
-        public readonly MainWindow? Window;
-        public Action<MainWindow>? WindowCreatedAction;
-
-        // Constructor.
-        public MainWindowHolder(ViewModel viewModel, MainWindow? window, Action<MainWindow>? windowCreatedAction)
-        {
-            this.ActiveListNode = new LinkedListNode<MainWindowHolder>(this);
-            this.ViewModel = viewModel;
-            this.Window = window;
-            this.WindowCreatedAction = windowCreatedAction;
-        }
+        public readonly ViewModel ViewModel = viewModel;
+        public readonly MainWindow? Window = window;
+        public Action<MainWindow>? WindowCreatedAction = windowCreatedAction;
     }
 
 
@@ -409,7 +398,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     // Fields.
     ResourceDictionary? accentColorResources;
     CancellationTokenSource? activationActionCancellationTokenSource;
-    readonly LinkedList<MainWindowHolder> activeMainWindowList = new();
+    readonly ObservableList<MainWindow> activeMainWindowList = new();
     WindowIcon? appIcon;
     ApplicationInfoDialog? appInfoDialog;
     ApplicationUpdateDialog? appUpdateDialog;
@@ -599,6 +588,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         // ReSharper disable InvokeAsExtensionMethod
         this.ChineseVariant = _LaunchChineseVariant;
         this.MainWindows = ListExtensions.AsReadOnly(this.mainWindows);
+        this.RecentlyActiveMainWindows = ListExtensions.AsReadOnly(this.activeMainWindowList);
         this.Windows = ListExtensions.AsReadOnly(this.windows);
         // ReSharper restore InvokeAsExtensionMethod
 
@@ -2125,7 +2115,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
 
 
     /// <inheritdoc/>
-    public MainWindow? LatestActiveMainWindow => this.activeMainWindowList.IsNotEmpty() ? this.activeMainWindowList.First?.Value.Window : null;
+    public MainWindow? LatestActiveMainWindow => this.activeMainWindowList.IsNotEmpty() ? this.activeMainWindowList[0] : null;
 
 
     /// <inheritdoc/>
@@ -3170,13 +3160,15 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
                 this.OnMainWindowActivationChangedOnMacOS(isActive);
             else if (Platform.IsLinux)
                 this.OnMainWindowActivationChangedOnLinux(isActive);
-            if (this.activeMainWindowList.IsNotEmpty() && this.activeMainWindowList.First?.Value.Window == mainWindow)
+            if (this.activeMainWindowList.IsNotEmpty() && this.activeMainWindowList[0] == mainWindow)
                 return;
-            if (this.mainWindowHolders.TryGetValue(mainWindow, out var mainWindowHolder))
+            if (this.mainWindowHolders.ContainsKey(mainWindow))
             {
-                if (mainWindowHolder.ActiveListNode.List is not null)
-                    this.activeMainWindowList.Remove(mainWindowHolder.ActiveListNode);
-                this.activeMainWindowList.AddFirst(mainWindowHolder.ActiveListNode);
+                var index = this.activeMainWindowList.IndexOf(mainWindow);
+                if (index > 0)
+                    this.activeMainWindowList.Move(index, 0);
+                else
+                    this.activeMainWindowList.Insert(0, mainWindow);
                 this.OnPropertyChanged(nameof(LatestActiveMainWindow));
             }
         }
@@ -3189,14 +3181,14 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         // detach from main window
         if (!this.mainWindowHolders.TryGetValue(mainWindow, out var mainWindowHolder))
             return;
-        if (this.activeMainWindowList.IsNotEmpty() && this.activeMainWindowList.First?.Value.Window == mainWindow)
+        if (this.activeMainWindowList.IsNotEmpty() && this.activeMainWindowList[0] == mainWindow)
         {
-            this.activeMainWindowList.RemoveFirst();
+            this.activeMainWindowList.RemoveAt(0);
             this.OnPropertyChanged(nameof(LatestActiveMainWindow));
             this.updateMacOSAppDockTileProgressAction?.Schedule();
         }
-        else if (mainWindowHolder.ActiveListNode.List is not null)
-            this.activeMainWindowList.Remove(mainWindowHolder.ActiveListNode);
+        else
+            this.activeMainWindowList.Remove(mainWindow);
         this.mainWindows.Remove(mainWindow);
         this.windows.Remove(mainWindow);
         if (this.mainWindowClosedHandler is not null)
@@ -4123,12 +4115,12 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         this.windowObserverTokens.Add(window, tokens);
 
         // update latest active window
-        if (window is MainWindow mainWindow && this.mainWindowHolders.TryGetValue(mainWindow, out var mainWindowHolder))
+        if (window is MainWindow mainWindow && this.mainWindowHolders.ContainsKey(mainWindow))
         {
             // add main window to active list
-            if (mainWindowHolder.ActiveListNode.List is null)
+            if (!this.activeMainWindowList.Contains(mainWindow))
             {
-                this.activeMainWindowList.AddLast(mainWindowHolder.ActiveListNode);
+                this.activeMainWindowList.Add(mainWindow);
                 if (this.activeMainWindowList.Count == 1)
                     this.OnPropertyChanged(nameof(LatestActiveMainWindow));
             }
@@ -4227,7 +4219,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
                             break;
                         }
                         index += 2;
-                        if (!double.TryParse(args[index - 1], out var screenScaleFactor))
+                        if (!double.TryParse(args[index - 1], CultureInfo.GetCultureInfo("en-US"), out var screenScaleFactor))
                             LogToConsole($"Invalid screen scale factor: {args[index - 1]}");
                         else if (!double.IsFinite(screenScaleFactor) || screenScaleFactor <= 0.0)
                             LogToConsole($"Invalid screen scale factor: {screenScaleFactor}");
@@ -4345,6 +4337,10 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         if (productId is not null)
             this.ProductManager.PurchaseProduct(productId, window);
     }
+
+
+    /// <inheritdoc/>
+    public IList<MainWindow> RecentlyActiveMainWindows { get; }
 
 
     /// <summary>

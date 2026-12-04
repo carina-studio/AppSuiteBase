@@ -505,6 +505,17 @@ public interface IAppSuiteApplication : IAvaloniaApplication
 
 
     /// <summary>
+    /// Get read-only list of main windows ordered from the most recently active one.
+    /// </summary>
+    /// <remarks>
+    /// A main window is moved to the front when it is activated, and joins at the back when it is opened, so main windows which have never been activated are placed last.
+    /// A main window is removed once it is closed. Main windows which have been created but not opened yet are not included, while main windows which are closing are still included.
+    /// The same list instance is returned every time and is updated on UI thread. Observe it through <see cref="System.Collections.Specialized.INotifyCollectionChanged"/> when the list implements it.
+    /// </remarks>
+    IList<Controls.MainWindow> RecentlyActiveMainWindows { get; }
+
+
+    /// <summary>
     /// Get type of application releasing.
     /// </summary>
     ApplicationReleasingType ReleasingType { get; }

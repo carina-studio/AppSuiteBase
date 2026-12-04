@@ -433,6 +433,10 @@ public class MockAppSuiteApplication : Application, IAppSuiteApplication
 
 
     /// <inheritdoc/>
+    public virtual IList<MainWindow> RecentlyActiveMainWindows => Array.Empty<MainWindow>();
+
+
+    /// <inheritdoc/>
     public virtual ApplicationReleasingType ReleasingType => ApplicationReleasingType.Development;
 
 
