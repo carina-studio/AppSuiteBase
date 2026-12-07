@@ -2,9 +2,9 @@
     <PropertyGroup>
 
         <!-- Version -->
-        <AssemblyVersion>4.0.5.1204</AssemblyVersion>
-        <Version>4.0.5.1204</Version>
-        <PackageVersion>4.0.5.1204-dev</PackageVersion>
+        <AssemblyVersion>4.0.5.1207</AssemblyVersion>
+        <Version>4.0.5.1207</Version>
+        <PackageVersion>4.0.5.1207-dev</PackageVersion>
 
         <!-- Other information -->
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
