@@ -13,6 +13,7 @@
 	
 	<!-- ApplicationInfoDialog -->
 	<Color x:Key="Color/ApplicationInfoDialog.AppTitle.Shadow">#ee000000</Color>
+	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.AppVersion" Color="#ffffff"/>
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.Header.Layer1.Background" Color="{DynamicResource Color/Accent}" Opacity="0.15"/>
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.Header.Layer1.Border" Color="{DynamicResource SystemAccentColorDark1}" Opacity="0.15"/>
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.Header.Layer2.Background" Color="{DynamicResource Color/Accent}" Opacity="0.15"/>
@@ -126,8 +127,11 @@
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Border.Header2" Color="{DynamicResource Color/Dialog.TextBlock.Border.Header2}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Border.Header2.Focused" Color="{DynamicResource SystemAccentColor}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Description" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Description}"/>
+	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Description.Selected" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Description.Selected}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Error" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Error}"/>
+	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Error.Selected" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Error.Selected}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Warning" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Warning}"/>
+	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Warning.Selected" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Warning.Selected}"/>
 	<Color x:Key="Color/Dialog.Background">#ffffff</Color>
 	<Color x:Key="Color/Dialog.ControlButtonsPanel.Background">#ffffff</Color>
 	<Color x:Key="Color/Dialog.ControlButtonsPanel.Border">#ffffff</Color>
@@ -139,8 +143,11 @@
 	<Color x:Key="Color/Dialog.TextBlock.Border.Header1">#ffffff</Color>
 	<Color x:Key="Color/Dialog.TextBlock.Border.Header2">#ffffff</Color>
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description">#000000</Color>
+	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description.Selected">#000000</Color>
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Error">#ff3232</Color>
+	<StaticResourceExtension x:Key="Color/Dialog.TextBlock.Foreground.Error.Selected" ResourceKey="Color/Dialog.TextBlock.Foreground.Error"/>
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Warning">#ff8432</Color>
+	<StaticResourceExtension x:Key="Color/Dialog.TextBlock.Foreground.Warning.Selected" ResourceKey="Color/Dialog.TextBlock.Foreground.Warning"/>
 	
 	<!-- Expander -->
 	<SolidColorBrush x:Key="ExpanderChevronBackground" Color="#00000000"/>

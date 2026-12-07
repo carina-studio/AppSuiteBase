@@ -93,7 +93,6 @@ class SplashWindowImpl : Avalonia.Controls.Window
 			}
 
 			// show content
-			var versionOpacity = this.FindResourceOrDefault("Double/ApplicationInfoDialog.AppVersion.Opacity", 0.75);
 			this.Get<Control>("colorBar").Let(control =>
 			{
 				(control.RenderTransform as ScaleTransform)?.Let(it => it.ScaleY = 1);
@@ -105,12 +104,12 @@ class SplashWindowImpl : Avalonia.Controls.Window
 			});
 			this.Get<Control>("versionTextBlock").Let(control =>
 			{
-				control.Opacity = versionOpacity;
+				control.Opacity = 1;
 				(control.RenderTransform as TranslateTransform)?.Let(it => it.X = 0);
 			});
 			this.Get<Control>("copyrightTextBlock").Let(control =>
 			{
-				control.Opacity = versionOpacity;
+				control.Opacity = 1;
 				(control.RenderTransform as TranslateTransform)?.Let(it => it.X = 0);
 			});
 			this.Get<Control>("messageContainer").Let(control =>

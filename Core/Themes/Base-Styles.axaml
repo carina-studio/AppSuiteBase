@@ -1185,6 +1185,9 @@
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
+	<Style Selector=":is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|DialogElement.TextRole)=Description]:not(:is(abControls|LinkTextBlock))">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected}"/>
+	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=Description]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
@@ -1242,6 +1245,9 @@
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
+	<Style Selector=":is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]:not(:is(abControls|LinkTextBlock))">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected}"/>
+	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
@@ -1280,6 +1286,9 @@
 		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
+	</Style>
+	<Style Selector=":is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|DialogElement.TextRole)=ErrorDescriptionBelowLabel]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Error.Selected}"/>
 	</Style>
 	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=ItemsGroupHeader]">
 		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.ItemsGroupHeader}"/>
@@ -1357,6 +1366,9 @@
 		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
+	</Style>
+	<Style Selector=":is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|DialogElement.TextRole)=WarningDescriptionBelowLabel]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Warning.Selected}"/>
 	</Style>
 	<!-- Deprecated -->
 	<Style Selector=":is(TextBlock).Dialog_Icon_TextBlock">

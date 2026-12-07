@@ -953,6 +953,22 @@
 												<sys:String>Item 2 Item 2 Item 2 Item 2 Item 2</sys:String>
 												<TextBlock IsEnabled="False">Item 3</TextBlock>
 												<sys:String>Item 4 Item 4 Item 4 Item 4 Item 4</sys:String>
+												<StackPanel>
+													<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+													<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+												</StackPanel>
+												<StackPanel>
+													<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+													<TextBlock appControls:DialogElement.TextRole="ErrorDescriptionBelowLabel" Text="Error"/>
+												</StackPanel>
+												<StackPanel>
+													<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+													<TextBlock appControls:DialogElement.TextRole="WarningDescriptionBelowLabel" Text="Warning"/>
+												</StackPanel>
+												<StackPanel>
+													<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+													<abControls:LinkTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Link" Uri="https://localhost"/>
+												</StackPanel>
 											</avCollections:AvaloniaList>
 										</appControls:ListBox.ItemsSource>
 									</appControls:ListBox>

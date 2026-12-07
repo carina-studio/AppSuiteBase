@@ -3,6 +3,7 @@
                     xmlns:media="using:CarinaStudio.AppSuite.Media">
 	
 	<!-- ApplicationInfoDialog -->
+	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.AppVersion" Color="#bbbbbb"/>
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.Header.Layer1.Border" Color="{DynamicResource SystemAccentColorLight1}" Opacity="0.3"/>
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.Header.Layer2.Background" Color="{DynamicResource Color/Accent}" Opacity="0.2"/>
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.Header.Layer2.Border" Color="{DynamicResource SystemAccentColorLight1}" Opacity="0.3"/>
@@ -44,7 +45,8 @@
 	<Color x:Key="Color/Dialog.ItemSeparator">#17ffffff</Color>
 	<Color x:Key="Color/Dialog.ItemsGroup.Background">#272727</Color>
 	<Color x:Key="Color/Dialog.ItemsGroup.Border">#17ffffff</Color>
-	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description">#7fffffff</Color>
+	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description">#909090</Color>
+	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description.Selected">#efefef</Color>
 
 	<!-- Expander -->
 	<SolidColorBrush x:Key="ExpanderContentBackground" Color="#27000000"/>

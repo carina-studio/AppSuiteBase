@@ -28,6 +28,7 @@
 					<GradientStop Offset="1" Color="#171717"/>
 				</LinearGradientBrush>
 				<SolidColorBrush x:Key="Brush/SplashWindow.Foreground" Color="#ffffff"/>
+				<SolidColorBrush x:Key="Brush/SplashWindow.Version" Color="#bbbbbb"/>
 				<Color x:Key="Color/SplashWindow.Message.Shadow">#4f000000</Color>
 				<Color x:Key="Color/SplashWindow.Shadow">#000000</Color>
 				<Color x:Key="Color/SplashWindow.Title.Background">#000000</Color>
@@ -44,6 +45,7 @@
 					<GradientStop Offset="1" Color="#e0e0e0"/>
 				</LinearGradientBrush>
 				<SolidColorBrush x:Key="Brush/SplashWindow.Foreground" Color="#222222"/>
+				<SolidColorBrush x:Key="Brush/SplashWindow.Version" Color="#505050"/>
 				<Color x:Key="Color/SplashWindow.Message.Shadow">#3f000000</Color>
 				<Color x:Key="Color/SplashWindow.Shadow">#ffffff</Color>
 				<Color x:Key="Color/SplashWindow.Title.Background">#eeeeee</Color>
@@ -193,6 +195,7 @@
 					<!-- Version -->
 					<TextBlock Name="versionTextBlock" 
 					           FontSize="{StaticResource Double/SplashWindow.Version.FontSize}" 
+					           Foreground="{DynamicResource Brush/SplashWindow.Version}"
 					           Grid.Row="1"
 					           LineHeight="{StaticResource Double/SplashWindow.Version.LineHeight}"
 					           Margin="{DynamicResource Thickness/SplashWindow.Version.Margin}"
@@ -224,6 +227,7 @@
 					<!-- Copyright -->
 					<TextBlock Name="copyrightTextBlock" 
 					           FontSize="{StaticResource Double/SplashWindow.Copyright.FontSize}" 
+					           Foreground="{DynamicResource Brush/SplashWindow.Version}"
 					           Grid.Row="2"
 					           LineHeight="{StaticResource Double/SplashWindow.Copyright.LineHeight}"
 					           Margin="{DynamicResource Thickness/SplashWindow.Copyright.Margin}"
