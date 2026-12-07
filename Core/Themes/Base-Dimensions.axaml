@@ -61,6 +61,9 @@
 
 	<!-- ButtonSpinner -->
 	<sys:Double x:Key="Double/ButtonSpinner.Button.Icon.Size">12</sys:Double>
+	
+	<!-- CheckBox -->
+	<sys:Double x:Key="CheckBoxMinHeight">22</sys:Double>
 
 	<!-- ComboBox -->
 	<Thickness x:Key="ComboBoxDropdownBorderPadding">4,3,4,3</Thickness>
@@ -145,7 +148,7 @@
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Border.Header2">0</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin">0</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Description">0</Thickness>
-	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Description.BelowCheckBox">-1,-7,0,1</Thickness>
+	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Description.BelowCheckBox">28,-6,0,1</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Description.BelowInputControl">0,1,0,0</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Header1">-12,0,-12,10</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Header2">-12,0,-12,8</Thickness>
@@ -336,6 +339,9 @@
 	<CornerRadius x:Key="CornerRadius/ProcessingDialog">12</CornerRadius>
 	<sys:Double x:Key="Double/ProcessingDialog.MinWidth">200</sys:Double>
 	<Thickness x:Key="Thickness/ProcessingDialog.CancelButton.Margin">0,0,0,-8</Thickness>
+	
+	<!-- RadioButton -->
+	<sys:Double x:Key="RadioButtonMinHeight">22</sys:Double>
 
 	<!-- ScrollBar -->
 	<CornerRadius x:Key="CornerRadius/ScrollBar">7</CornerRadius>

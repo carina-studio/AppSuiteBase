@@ -263,7 +263,7 @@ public enum DialogTextRole
     /// </summary>
     Description,
     /// <summary>
-    /// Description below a checkbox.
+    /// Description below a checkbox or radio button.
     /// </summary>
     DescriptionBelowCheckBox,
     /// <summary>
@@ -275,6 +275,10 @@ public enum DialogTextRole
     /// </summary>
     DescriptionBelowLabel,
     /// <summary>
+    /// Description with error below a checkbox or radio button.
+    /// </summary>
+    ErrorDescriptionBelowCheckBox,
+    /// <summary>
     /// Description with error below an input control.
     /// </summary>
     ErrorDescriptionBelowInputControl,
@@ -282,6 +286,10 @@ public enum DialogTextRole
     /// Description with error below a label.
     /// </summary>
     ErrorDescriptionBelowLabel,
+    /// <summary>
+    /// Description with warning below a checkbox or radio button.
+    /// </summary>
+    WarningDescriptionBelowCheckBox,
     /// <summary>
     /// Description with warning below an input control.
     /// </summary>

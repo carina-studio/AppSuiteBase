@@ -27,10 +27,7 @@
 			<StackPanel Name="checkBoxPanel" IsVisible="False">
 				<Separator controls:DialogElement.SeparatorType="Default"/>
 				<CheckBox Name="checkBox" Classes="Dialog_CheckBox" Content="{Binding #dialog.CheckBoxMessage}"/>
-				<Grid ColumnDefinitions="Auto,*">
-					<Border Margin="{StaticResource Thickness/Dialog.Icon.Margin}" Width="{DynamicResource Double/Dialog.Icon.Size}"/>
-					<TextBlock controls:DialogElement.TextRole="DescriptionBelowCheckBox" Grid.Column="1" IsVisible="{Binding #dialog.CheckBoxDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding #dialog.CheckBoxDescription}" VerticalAlignment="Top"/>
-				</Grid>
+				<TextBlock controls:DialogElement.TextRole="DescriptionBelowCheckBox" IsVisible="{Binding #dialog.CheckBoxDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding #dialog.CheckBoxDescription}"/>
 			</StackPanel>
 		</StackPanel>
 		

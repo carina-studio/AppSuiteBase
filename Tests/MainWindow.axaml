@@ -868,17 +868,27 @@
 									</WrapPanel>
 
 									<WrapPanel Orientation="Horizontal">
-										<CheckBox Content="CheckBox" Margin="5"/>
-										<CheckBox Content="Disabled" IsEnabled="False" Margin="5"/>
-										<CheckBox Content="Disabled" IsChecked="True" IsEnabled="False" Margin="5"/>
-										<CheckBox Content="Indeternimate" IsChecked="{x:Null}" Margin="5"/>
+										<Border BorderBrush="Red" BorderThickness="1" Margin="5" VerticalAlignment="Top">
+											<CheckBox Content="CheckBox"/>
+										</Border>
+										<CheckBox Content="Disabled" IsEnabled="False" Margin="5" VerticalAlignment="Top"/>
+										<CheckBox Content="Disabled" IsChecked="True" IsEnabled="False" Margin="5" VerticalAlignment="Top"/>
+										<StackPanel Margin="5" VerticalAlignment="Top">
+											<CheckBox Content="Indeternimate" IsChecked="{x:Null}"/>
+											<TextBlock appControls:DialogElement.TextRole="DescriptionBelowCheckBox" Text="Description"/>
+										</StackPanel>
 									</WrapPanel>
 
 									<WrapPanel Orientation="Horizontal">
-										<RadioButton Content="RadioButton" Margin="5"/>
-										<RadioButton Content="Disabled" IsEnabled="False" Margin="5"/>
-										<RadioButton Content="Disabled" IsChecked="True" IsEnabled="False" Margin="5"/>
-										<RadioButton Content="Indeterminate" IsChecked="{x:Null}" Margin="5"/>
+										<Border BorderBrush="Red" Margin="5" BorderThickness="1" VerticalAlignment="Top">
+											<RadioButton Content="RadioButton"/>
+										</Border>
+										<RadioButton Content="Disabled" IsEnabled="False" Margin="5" VerticalAlignment="Top"/>
+										<RadioButton Content="Disabled" IsChecked="True" IsEnabled="False" Margin="5" VerticalAlignment="Top"/>
+										<StackPanel Margin="5" VerticalAlignment="Top">
+											<RadioButton Content="Indeterminate" IsChecked="{x:Null}"/>
+											<TextBlock appControls:DialogElement.TextRole="DescriptionBelowCheckBox" Text="Description"/>
+										</StackPanel>
 									</WrapPanel>
 
 									<NumericUpDown HorizontalAlignment="Left" Maximum="100" Minimum="0" Margin="5" Value="50" Width="150"/>

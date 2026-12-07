@@ -96,10 +96,7 @@
 				<Separator controls:DialogElement.SeparatorType="Default"/>
 				<CheckBox Classes="Dialog_CheckBox" Content="{asXaml:StringResource ApplicationOptions.NotifyApplicationUpdate}" IsChecked="{Binding NotifyApplicationUpdate, Mode=TwoWay}"/>
 				<CheckBox Classes="Dialog_CheckBox" Content="{asXaml:StringResource ApplicationOptions.AcceptNonStableApplicationUpdate}" IsChecked="{Binding AcceptNonStableApplicationUpdate, Mode=TwoWay}" IsEnabled="{Binding !IsCheckingForUpdate}"/>
-				<Grid ColumnDefinitions="Auto,*">
-					<Border Margin="{StaticResource Thickness/Dialog.Icon.Margin}" Width="{DynamicResource Double/Dialog.Icon.Size}"/>
-					<TextBlock controls:DialogElement.TextRole="DescriptionBelowCheckBox" Grid.Column="1" Text="{asXaml:StringResource ApplicationUpdateDialog.AcceptNonStableApplicationUpdate.Description}" VerticalAlignment="Top"/>
-				</Grid>
+				<TextBlock controls:DialogElement.TextRole="DescriptionBelowCheckBox" Text="{asXaml:StringResource ApplicationUpdateDialog.AcceptNonStableApplicationUpdate.Description}"/>
 			</StackPanel>
 			
 		</Grid>
