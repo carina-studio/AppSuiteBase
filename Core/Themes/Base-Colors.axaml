@@ -202,9 +202,9 @@
 	<Color x:Key="Color/Icon.Professional.Foreground">#ffffff</Color>
 	<Color x:Key="Color/Icon.Python.Blue">#407db3</Color>
 	<Color x:Key="Color/Icon.Python.Yellow">#e6bb00</Color>
-	<Color x:Key="Color/Icon.Question">#009999</Color>
-	<Color x:Key="Color/Icon.Question.Dark">#007373</Color>
-	<Color x:Key="Color/Icon.Question.Light">#00bfbf</Color>
+	<Color x:Key="Color/Icon.Question">#7b61d6</Color>
+	<Color x:Key="Color/Icon.Question.Dark">#5e48b3</Color>
+	<Color x:Key="Color/Icon.Question.Light">#9d8cff</Color>
 	<Color x:Key="Color/Icon.Warning">#ff8432</Color>
 	<Color x:Key="Color/Icon.Warning.Dark">#cc6a29</Color>
 	<Color x:Key="Color/Icon.Warning.Light">#ff944d</Color>
@@ -218,6 +218,8 @@
 	<SolidColorBrush x:Key="Brush/Icon.CSharp.Light" Color="{DynamicResource Color/Icon.CSharp.Light}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Dark" Color="{DynamicResource Color/Icon.Dark}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Error" Color="{DynamicResource Color/Icon.Error}"/>
+	<SolidColorBrush x:Key="Brush/Icon.Error.Tint" Color="{DynamicResource Color/Icon.Error.Tint}"/>
+	<SolidColorBrush x:Key="Brush/Icon.Error.Tint.Background" Color="{DynamicResource Color/Icon.Error.Tint.Background}"/>
 	<LinearGradientBrush x:Key="Brush/Icon.Gradient.BL2TR" EndPoint="90%,10%" StartPoint="10%,90%">
 		<GradientStop Color="{DynamicResource Color/Icon.Gradient.Light}" Offset="0"/>
 		<GradientStop Color="{DynamicResource Color/Icon.Gradient.Dark}" Offset="1"/>
@@ -252,6 +254,8 @@
 	</LinearGradientBrush>
 	<SolidColorBrush x:Key="Brush/Icon.Heart" Color="{DynamicResource Color/Icon.Heart}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Information" Color="{DynamicResource Color/Icon.Information}"/>
+	<SolidColorBrush x:Key="Brush/Icon.Information.Tint" Color="{DynamicResource Color/Icon.Information.Tint}"/>
+	<SolidColorBrush x:Key="Brush/Icon.Information.Tint.Background" Color="{DynamicResource Color/Icon.Information.Tint.Background}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Insights" Color="{DynamicResource Color/Icon.Insights}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Inverse" Color="{DynamicResource Color/Icon.Inverse}"/>
 	<SolidColorBrush x:Key="Brush/Icon.JavaScript" Color="{DynamicResource Color/Icon.JavaScript}"/>
@@ -259,11 +263,17 @@
 	<SolidColorBrush x:Key="Brush/Icon.Light" Color="{DynamicResource Color/Icon.Light}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Lightbulb" Color="{DynamicResource Color/Icon.Lightbulb}"/>
 	<SolidColorBrush x:Key="Brush/Icon.OK" Color="{DynamicResource Color/Icon.OK}"/>
+	<SolidColorBrush x:Key="Brush/Icon.OK.Tint" Color="{DynamicResource Color/Icon.OK.Tint}"/>
+	<SolidColorBrush x:Key="Brush/Icon.OK.Tint.Background" Color="{DynamicResource Color/Icon.OK.Tint.Background}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Professional.Foreground" Color="{DynamicResource Color/Icon.Professional.Foreground}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Python.Blue" Color="{DynamicResource Color/Icon.Python.Blue}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Python.Yellow" Color="{DynamicResource Color/Icon.Python.Yellow}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Question" Color="{DynamicResource Color/Icon.Question}"/>
+	<SolidColorBrush x:Key="Brush/Icon.Question.Tint" Color="{DynamicResource Color/Icon.Question.Tint}"/>
+	<SolidColorBrush x:Key="Brush/Icon.Question.Tint.Background" Color="{DynamicResource Color/Icon.Question.Tint.Background}"/>
 	<SolidColorBrush x:Key="Brush/Icon.Warning" Color="{DynamicResource Color/Icon.Warning}"/>
+	<SolidColorBrush x:Key="Brush/Icon.Warning.Tint" Color="{DynamicResource Color/Icon.Warning.Tint}"/>
+	<SolidColorBrush x:Key="Brush/Icon.Warning.Tint.Background" Color="{DynamicResource Color/Icon.Warning.Tint.Background}"/>
 	<SolidColorBrush x:Key="Brush/Icon.WithOpacity.0.75" Color="{DynamicResource Color/Icon}" Opacity="0.75"/>
 	<SolidColorBrush x:Key="Brush/Icon.WithOpacity.0.5" Color="{DynamicResource Color/Icon}" Opacity="0.5"/>
 	<SolidColorBrush x:Key="Brush/Icon.WithOpacity.0.25" Color="{DynamicResource Color/Icon}" Opacity="0.25"/>

@@ -55,9 +55,19 @@
 	<Color x:Key="Color/Icon.CPlusPlus.Dark">#006acc</Color>
 	<Color x:Key="Color/Icon.CPlusPlus.Light">#6ea8e6</Color>
 	<Color x:Key="Color/Icon.CPlusPlus.Middle">#007bd9</Color>
+	<Color x:Key="Color/Icon.Error.Tint">#ff4d4d</Color>
+	<Color x:Key="Color/Icon.Error.Tint.Background">#38ff4d4d</Color>
 	<Color x:Key="Color/Icon.Gradient.Dark">#a7a7a7</Color>
 	<Color x:Key="Color/Icon.Gradient.Light">#ffffff</Color>
+	<Color x:Key="Color/Icon.Information.Tint">#2fa3f2</Color>
+	<Color x:Key="Color/Icon.Information.Tint.Background">#382fa3f2</Color>
 	<Color x:Key="Color/Icon.Inverse">#333333</Color>
+	<Color x:Key="Color/Icon.OK.Tint">#6cd96c</Color>
+	<Color x:Key="Color/Icon.OK.Tint.Background">#386cd96c</Color>
+	<Color x:Key="Color/Icon.Question.Tint">#9d8cff</Color>
+	<Color x:Key="Color/Icon.Question.Tint.Background">#389d8cff</Color>
+	<Color x:Key="Color/Icon.Warning.Tint">#ff944d</Color>
+	<Color x:Key="Color/Icon.Warning.Tint.Background">#38ff944d</Color>
 	
 	<!-- MarkdownViewer -->
 	<Color x:Key="Color/MarkdownViewer.Markdown.CodeBlock.Background">#373737</Color>

@@ -57,15 +57,25 @@
 
 	<!-- Icon -->
 	<Color x:Key="Color/Icon">#333333</Color>
+	<Color x:Key="Color/Icon.Error.Tint">#e52e2e</Color>
+	<Color x:Key="Color/Icon.Error.Tint.Background">#24e52e2e</Color>
 	<Color x:Key="Color/Icon.Gradient.Dark">#171717</Color>
 	<Color x:Key="Color/Icon.Gradient.Light">#575757</Color>
+	<Color x:Key="Color/Icon.Information.Tint">#288acc</Color>
+	<Color x:Key="Color/Icon.Information.Tint.Background">#24288acc</Color>
 	<Color x:Key="Color/Icon.Inverse">#ffffff</Color>
 	<Color x:Key="Color/Icon.JavaScript">#d9b000</Color>
 	<Color x:Key="Color/Icon.Lightbulb">#e5bf00</Color>
 	<Color x:Key="Color/Icon.Lightbulb.Dark">#d9b500</Color>
 	<Color x:Key="Color/Icon.Lightbulb.Light">#ffd919</Color>
+	<Color x:Key="Color/Icon.OK.Tint">#3f9e3f</Color>
+	<Color x:Key="Color/Icon.OK.Tint.Background">#243f9e3f</Color>
 	<Color x:Key="Color/Icon.Python.Blue">#376c9a</Color>
 	<Color x:Key="Color/Icon.Python.Yellow">#d9b000</Color>
+	<Color x:Key="Color/Icon.Question.Tint">#6a54c9</Color>
+	<Color x:Key="Color/Icon.Question.Tint.Background">#246a54c9</Color>
+	<Color x:Key="Color/Icon.Warning.Tint">#e8711f</Color>
+	<Color x:Key="Color/Icon.Warning.Tint.Background">#24e8711f</Color>
 
 	<!-- ListBoxItem -->
 	<SolidColorBrush x:Key="Brush/ListBoxItem.Foreground.Selected" Color="#ffffff"/>

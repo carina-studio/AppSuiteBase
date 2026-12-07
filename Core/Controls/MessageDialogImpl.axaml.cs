@@ -342,6 +342,8 @@ class MessageDialogImpl : Dialog
 		var app = this.Application;
 		if (this.Icon == MessageDialogIcon.Custom)
 			this.SetValue(IconImageProperty, this.CustomIcon);
+		else if (app.TryFindResource($"Image/Icon.{this.Icon}.Colored.Gradient.Bold", out IImage? boldGradientImage))
+			this.SetValue(IconImageProperty, boldGradientImage);
 		else if (app.TryFindResource($"Image/Icon.{this.Icon}.Colored.Gradient", out IImage? gradientImage))
 			this.SetValue(IconImageProperty, gradientImage);
 		else if (app.TryFindResource($"Image/Icon.{this.Icon}.Colored", out IImage? image))
