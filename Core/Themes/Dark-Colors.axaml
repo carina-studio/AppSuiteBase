@@ -2,6 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:media="using:CarinaStudio.AppSuite.Media">
 	
+	<!-- Accent -->
+	<Color x:Key="Color/Accent.Inactive">#6a6a6a</Color>
+
 	<!-- ApplicationInfoDialog -->
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.AppVersion" Color="#bbbbbb"/>
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.Header.Layer1.Border" Color="{DynamicResource SystemAccentColorLight1}" Opacity="0.3"/>
@@ -71,6 +74,10 @@
 	<Color x:Key="Color/Icon.Warning.Tint">#ff944d</Color>
 	<Color x:Key="Color/Icon.Warning.Tint.Background">#38ff944d</Color>
 	
+	<!-- ListBoxItem -->
+	<SolidColorBrush x:Key="Brush/ListBoxItem.Background.Selected.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.8"/>
+	<SolidColorBrush x:Key="Brush/ListBoxItem.Background.Selected.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.6"/>
+
 	<!-- MarkdownViewer -->
 	<Color x:Key="Color/MarkdownViewer.Markdown.CodeBlock.Background">#373737</Color>
 	<Color x:Key="Color/MarkdownViewer.Markdown.InlineCode.Background">#444444</Color>

@@ -184,6 +184,18 @@
 		<Setter Property="HorizontalContentAlignment" Value="Center"/>
 		<Setter Property="VerticalContentAlignment" Value="Center"/>
 	</Style>
+	<Style Selector=":is(Window)[IsActive=False] Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/Button.Accent.Background.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/Button.Accent.Border.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/Button.Accent.Background.PointerOver.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/Button.Accent.Border.PointerOver.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/Button.Accent.Background.Disabled.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/Button.Accent.Border.Disabled.WindowInactive}"/>
+	</Style>
 	<Style Selector=":is(Image).Button_DropDownIcon">
 		<Setter Property="Height" Value="{DynamicResource Double/Button.DropDownIcon.Size}"/>
 		<Setter Property="IsHitTestVisible" Value="False"/>
@@ -327,6 +339,24 @@
 		<Setter Property="Margin" Value="{DynamicResource Thickness/BrowseButton.Margin}"/>
 		<Setter Property="Padding" Value="{DynamicResource Thickness/BrowseButton.Padding}"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
+	</Style>
+
+	<!-- CheckBox -->
+	<Style Selector=":is(Window)[IsActive=False] CheckBox:checked:not(:disabled) /template/ Border#NormalRectangle">
+		<Setter Property="Background" Value="{DynamicResource Brush/CheckBox.Check.Background.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/CheckBox.Check.Background.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] CheckBox:checked:not(:disabled):pointerover /template/ Border#NormalRectangle">
+		<Setter Property="Background" Value="{DynamicResource Brush/CheckBox.Check.Background.PointerOver.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/CheckBox.Check.Background.PointerOver.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] CheckBox:indeterminate:not(:disabled) /template/ Border#NormalRectangle">
+		<Setter Property="Background" Value="{DynamicResource Brush/CheckBox.Check.Background.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/CheckBox.Check.Background.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] CheckBox:indeterminate:not(:disabled):pointerover /template/ Border#NormalRectangle">
+		<Setter Property="Background" Value="{DynamicResource Brush/CheckBox.Check.Background.PointerOver.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/CheckBox.Check.Background.PointerOver.WindowInactive}"/>
 	</Style>
 
 	<!-- ComboBox -->
@@ -1880,6 +1910,9 @@
 	<Style Selector="GridSplitter:pointerover /template/ Border#PART_Root">
 		<Setter Property="Background" Value="{DynamicResource Brush/Accent}"/>
 	</Style>
+	<Style Selector=":is(Window)[IsActive=False] GridSplitter:pointerover /template/ Border#PART_Root">
+		<Setter Property="Background" Value="{DynamicResource Brush/Accent.Inactive}"/>
+	</Style>
 	<Style Selector="GridSplitter:pressed /template/ Border#PART_Root">
 		<Setter Property="Background">
 			<SolidColorBrush Color="{DynamicResource SystemAccentColorDark1}"/>
@@ -2213,6 +2246,12 @@
 			</ControlTemplate>
 		</Setter>
 	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/ListBoxItem.Background.Selected.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/ListBoxItem.Background.Selected.PointerOver.WindowInactive}"/>
+	</Style>
 	<Style Selector="Border.ListBoxItem_Icon">
 		<Setter Property="Height" Value="{DynamicResource Double/ListBoxItem.Icon.Size}"/>
 		<Setter Property="HorizontalAlignment" Value="Center"/>
@@ -2511,6 +2550,26 @@
 				<DoubleTransition Property="Opacity" Duration="{StaticResource TimeSpan/Animation.Fast}" Easing="{StaticResource Easing/Animation}"/>
 			</Transitions>
 		</Setter>
+	</Style>
+
+	<!-- ProgressBar -->
+	<Style Selector=":is(Window)[IsActive=False] ProgressBar">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/ProgressBar.Foreground.WindowInactive}"/>
+	</Style>
+
+	<!-- ProgressRing -->
+	<Style Selector=":is(Window)[IsActive=False] abControls|ProgressRing">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/ProgressRing.Foreground.WindowInactive}"/>
+	</Style>
+
+	<!-- RadioButton -->
+	<Style Selector=":is(Window)[IsActive=False] RadioButton:checked:not(:disabled) /template/ Ellipse#CheckOuterEllipse">
+		<Setter Property="Fill" Value="{DynamicResource Brush/RadioButton.Check.Background.WindowInactive}"/>
+		<Setter Property="Stroke" Value="{DynamicResource Brush/RadioButton.Check.Background.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] RadioButton:checked:not(:disabled):pointerover /template/ Ellipse#CheckOuterEllipse">
+		<Setter Property="Fill" Value="{DynamicResource Brush/RadioButton.Check.Background.PointerOver.WindowInactive}"/>
+		<Setter Property="Stroke" Value="{DynamicResource Brush/RadioButton.Check.Background.PointerOver.WindowInactive}"/>
 	</Style>
 
 	<!-- RepeatButton -->
@@ -3061,6 +3120,9 @@
 		<Setter Property="BorderBrush" Value="{DynamicResource Brush/Slider.Thumb.Border}"/>
 		<Setter Property="BorderThickness" Value="1"/>
 	</Style>
+	<Style Selector=":is(Window)[IsActive=False] Slider:not(:disabled):not(:error) /template/ RepeatButton#PART_DecreaseButton">
+		<Setter Property="Background" Value="{DynamicResource Brush/Slider.Track.Value.WindowInactive}"/>
+	</Style>
 	
 	<!-- SplitButton -->
 	<Style Selector="SplitButton">
@@ -3141,6 +3203,21 @@
 	<Style Selector="SplitButton:flyout-open /template/ Border#SeparatorBorder">
 		<Setter Property="Background" Value="{DynamicResource SplitButtonBorderBrushPressed}"/>
 	</Style>
+	<Style Selector=":is(Window)[IsActive=False] SplitButton:checked:not(:flyout-open) /template/ Border#SeparatorBorder">
+		<Setter Property="Background" Value="{DynamicResource Brush/SplitButton.Border.Checked.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] SplitButton:checked:not(:flyout-open) /template/ Button /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/SplitButton.Background.Checked.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/SplitButton.Border.Checked.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] SplitButton:checked:not(:flyout-open) /template/ Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/SplitButton.Background.Checked.PointerOver.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/SplitButton.Border.Checked.PointerOver.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] SplitButton:checked:not(:flyout-open):disabled /template/ Button /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/SplitButton.Background.Checked.Disabled.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/SplitButton.Border.Checked.Disabled.WindowInactive}"/>
+	</Style>
 
 	<!-- StatusBar -->
 	<Style Selector="Border.StatusBar">
@@ -3150,6 +3227,9 @@
 		<Setter Property="Padding" Value="{DynamicResource Thickness/StatusBar.Padding}"/>
 		<Setter Property="TextBlock.Foreground" Value="{DynamicResource Brush/StatusBar.Foreground}"/>
 		<Setter Property="VerticalAlignment" Value="Bottom"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] Border.StatusBar">
+		<Setter Property="Background" Value="{DynamicResource Brush/StatusBar.Background.WindowInactive}"/>
 	</Style>
 	<Style Selector="Border[(controls|StatusBarElement.Role)=DropDownIcon]">
 		<Setter Property="Height" Value="{DynamicResource Double/StatusBar.DropDownIcon.Size}"/>
@@ -3608,6 +3688,9 @@
 				</ControlTemplate>
 			</Setter.Value>
 		</Setter>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] TabControl:not(:compact) /template/ Border#PART_TabStripBackground">
+		<Setter Property="Background" Value="{DynamicResource Brush/TabControl.TabStrip.Background.Inactive}"/>
 	</Style>
 	<Style Selector="TabControl:compact">
 		<Setter Property="ItemsPanel">
@@ -4086,6 +4169,18 @@
 		<Setter Property="HorizontalContentAlignment" Value="Center"/>
 		<Setter Property="VerticalContentAlignment" Value="Center"/>
 	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:pointerover:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.PointerOver.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.PointerOver.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:disabled:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.Disabled.WindowInactive}"/>
+		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.Disabled.WindowInactive}"/>
+	</Style>
 
 	<!-- ToggleSwitch -->
 	<Style Selector="ToggleSwitch">
@@ -4184,6 +4279,12 @@
 	</Style>
 	<Style Selector="ToggleSwitch:disabled">
 		<Setter Property="Opacity" Value="0.5"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ToggleSwitch:checked:not(:disabled) /template/ Border#SwitchKnobBounds">
+		<Setter Property="Background" Value="{DynamicResource Brush/ToggleSwitch.Background.On.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ToggleSwitch:checked:not(:disabled):pointerover /template/ Border#SwitchKnobBounds">
+		<Setter Property="Background" Value="{DynamicResource Brush/ToggleSwitch.Background.On.PointerOver.WindowInactive}"/>
 	</Style>
 
 	<!-- Toolbar -->
@@ -5243,6 +5344,12 @@
 	</Style>
 	<Style Selector="TreeViewItem:disabled /template/ ContentPresenter#PART_HeaderPresenter">
 		<Setter Property="TextBlock.Foreground" Value="{DynamicResource TreeViewItemForegroundDisabled}" />
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ Border#PART_LayoutRoot">
+		<Setter Property="Background" Value="{DynamicResource Brush/TreeViewItem.Background.Selected.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ Border#PART_LayoutRoot:pointerover">
+		<Setter Property="Background" Value="{DynamicResource Brush/TreeViewItem.Background.Selected.PointerOver.WindowInactive}"/>
 	</Style>
 	<Style Selector="Border.TreeViewItem_Icon">
 		<Setter Property="Height" Value="{DynamicResource Double/TreeViewItem.Icon.Size}"/>

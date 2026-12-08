@@ -1,5 +1,7 @@
 ﻿<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:abControls="using:CarinaStudio.Controls"
+        xmlns:controls="using:CarinaStudio.AppSuite.Controls">
 
 	<!-- Base styles -->
 	<StyleInclude Source="/Themes/Base.axaml"/>
@@ -54,6 +56,18 @@
 	<Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="TextBlock.Foreground" Value="{DynamicResource Brush/ListBoxItem.Foreground.Selected}" />
 	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:pointerover">
+		<Setter Property="TextBlock.Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}" />
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:pointerover /template/ ContentPresenter">
+		<Setter Property="TextBlock.Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}" />
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] :is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|DialogElement.TextRole)=Description]:not(:is(abControls|LinkTextBlock))">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] :is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]:not(:is(abControls|LinkTextBlock))">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description}"/>
+	</Style>
 
 	<!-- TreeViewItem -->
 	<Style Selector="TreeViewItem:pressed /template/ Border#PART_LayoutRoot:pointerover > ContentPresenter#PART_HeaderPresenter">
@@ -70,6 +84,15 @@
 	</Style>
 	<Style Selector="TreeViewItem:pressed:selected /template/ Border#PART_LayoutRoot:pointerover > ContentPresenter#PART_HeaderPresenter">
 		<Setter Property="TextBlock.Foreground" Value="{DynamicResource Brush/TreeViewItem.Foreground.Selected}" />
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ Border#PART_LayoutRoot > ContentPresenter#PART_HeaderPresenter">
+		<Setter Property="TextBlock.Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ Border#PART_LayoutRoot:pointerover">
+		<Setter Property="TextBlock.Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ Border#PART_LayoutRoot:pointerover > ContentPresenter#PART_HeaderPresenter">
+		<Setter Property="TextBlock.Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
 	</Style>
 	
 </Styles>

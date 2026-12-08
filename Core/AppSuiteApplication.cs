@@ -364,6 +364,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     const bool SimulateImportInitSettingsFailure = false;
     const bool SimulateImportPersistentStateFailure = false;
     const bool SimulateImportSettingsFailure = false;
+    const double StatusBarBackgroundDesaturationWindowInactive = 0.6;
 
 
     // Static fields.
@@ -1243,6 +1244,23 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     /// Get beginning year of copyright.
     /// </summary>
     internal protected int CopyrightBeginningYear => 2021;
+
+
+    // Create darker and lighter variants of accent color.
+    static (Color Dark1, Color Dark2, Color Dark3, Color Light1, Color Light2, Color Light3) CreateAccentColorVariants(Color color)
+    {
+        const double gammaLight1 = 0.8;
+        const double gammaLight2 = 0.65;
+        const double gammaLight3 = 0.5;
+        return (
+            color.GammaTransform(1 / gammaLight1),
+            color.GammaTransform(1 / gammaLight2),
+            color.GammaTransform(1 / gammaLight3),
+            color.GammaTransform(gammaLight1),
+            color.GammaTransform(gammaLight2),
+            color.GammaTransform(gammaLight3)
+        );
+    }
 
 
     /// <inheritdoc/>
@@ -6137,26 +6155,35 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
 
             // accent colors
             var accentColor = color.Value;
-            var gammaLight1 = 0.8;
-            var gammaLight2 = 0.65;
-            var gammaLight3 = 0.5;
-            var sysAccentColorDark1 = accentColor.GammaTransform(1 / gammaLight1);
-            var sysAccentColorDark2 = accentColor.GammaTransform(1 / gammaLight2);
-            var sysAccentColorLight1 = accentColor.GammaTransform(gammaLight1);
-            var sysAccentColorLight2 = accentColor.GammaTransform(gammaLight2);
+            var (sysAccentColorDark1, sysAccentColorDark2, sysAccentColorDark3, sysAccentColorLight1, sysAccentColorLight2, sysAccentColorLight3) = CreateAccentColorVariants(accentColor);
             this.accentColorResources["SystemAccentColor"] = accentColor;
             this.accentColorResources["SystemAccentColorDark1"] = sysAccentColorDark1;
             this.accentColorResources["SystemAccentColorDark2"] = sysAccentColorDark2;
-            this.accentColorResources["SystemAccentColorDark3"] = accentColor.GammaTransform(1 / gammaLight3);
+            this.accentColorResources["SystemAccentColorDark3"] = sysAccentColorDark3;
             this.accentColorResources["SystemAccentColorLight1"] = sysAccentColorLight1;
             this.accentColorResources["SystemAccentColorLight2"] = sysAccentColorLight2;
-            this.accentColorResources["SystemAccentColorLight3"] = accentColor.GammaTransform(gammaLight3);
+            this.accentColorResources["SystemAccentColorLight3"] = sysAccentColorLight3;
             this.accentColorResources["Color/Accent.WithOpacity.0.75"] = Color.FromArgb((byte)(accentColor.A * 0.75 + 0.5), accentColor.R, accentColor.G, accentColor.B);
             this.accentColorResources["Color/Accent.WithOpacity.0.67"] = Color.FromArgb((byte)(accentColor.A * 0.67 + 0.5), accentColor.R, accentColor.G, accentColor.B);
             this.accentColorResources["Color/Accent.WithOpacity.0.5"] = Color.FromArgb((byte)(accentColor.A * 0.5 + 0.5), accentColor.R, accentColor.G, accentColor.B);
             this.accentColorResources["Color/Accent.WithOpacity.0.33"] = Color.FromArgb((byte)(accentColor.A * 0.33 + 0.5), accentColor.R, accentColor.G, accentColor.B);
             this.accentColorResources["Color/Accent.WithOpacity.0.25"] = Color.FromArgb((byte)(accentColor.A * 0.25 + 0.5), accentColor.R, accentColor.G, accentColor.B);
             this.accentColorResources["Color/Accent.Transparent"] = Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B);
+
+            // inactive accent colors
+            if (this.Styles.TryGetResource("Color/Accent.Inactive", out Color? inactiveColor))
+            {
+                var (inactiveDark1, inactiveDark2, inactiveDark3, inactiveLight1, inactiveLight2, inactiveLight3) = CreateAccentColorVariants(inactiveColor.Value);
+                this.accentColorResources["Color/Accent.Inactive.Dark.1"] = inactiveDark1;
+                this.accentColorResources["Color/Accent.Inactive.Dark.2"] = inactiveDark2;
+                this.accentColorResources["Color/Accent.Inactive.Dark.3"] = inactiveDark3;
+                this.accentColorResources["Color/Accent.Inactive.Light.1"] = inactiveLight1;
+                this.accentColorResources["Color/Accent.Inactive.Light.2"] = inactiveLight2;
+                this.accentColorResources["Color/Accent.Inactive.Light.3"] = inactiveLight3;
+            }
+
+            // status bar colors
+            this.accentColorResources["Color/StatusBar.Background.WindowInactive"] = sysAccentColorDark1.Desaturate(StatusBarBackgroundDesaturationWindowInactive);
 
             // icon colors
             this.accentColorResources["Brush.Icon.Active"] = new SolidColorBrush(sysAccentColorLight1);

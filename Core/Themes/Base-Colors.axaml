@@ -3,10 +3,12 @@
 
 	<!-- Accent -->
 	<Color x:Key="Color/Accent">#912fbf</Color>
+	<Color x:Key="Color/Accent.Inactive">#808080</Color>
 	<SolidColorBrush x:Key="Brush/Accent" Color="{DynamicResource Color/Accent}"/>
 	<SolidColorBrush x:Key="Brush/Accent.Dark.1" Color="{DynamicResource SystemAccentColorDark1}"/>
 	<SolidColorBrush x:Key="Brush/Accent.Dark.2" Color="{DynamicResource SystemAccentColorDark2}"/>
 	<SolidColorBrush x:Key="Brush/Accent.Dark.3" Color="{DynamicResource SystemAccentColorDark3}"/>
+	<SolidColorBrush x:Key="Brush/Accent.Inactive" Color="{DynamicResource Color/Accent.Inactive}"/>
 	<SolidColorBrush x:Key="Brush/Accent.Light.1" Color="{DynamicResource SystemAccentColorLight1}"/>
 	<SolidColorBrush x:Key="Brush/Accent.Light.2" Color="{DynamicResource SystemAccentColorLight2}"/>
 	<SolidColorBrush x:Key="Brush/Accent.Light.3" Color="{DynamicResource SystemAccentColorLight3}"/>
@@ -34,6 +36,12 @@
 	<SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="{DynamicResource SystemAccentColorLight1}" Opacity="0.5"/>
 	<SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="{DynamicResource SystemAccentColorLight2}"/>
 	<SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="{DynamicResource SystemAccentColor}"/>
+	<SolidColorBrush x:Key="Brush/Button.Accent.Background.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/Button.Accent.Background.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/Button.Accent.Background.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
+	<SolidColorBrush x:Key="Brush/Button.Accent.Border.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/Button.Accent.Border.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.2}"/>
+	<SolidColorBrush x:Key="Brush/Button.Accent.Border.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
 	<SolidColorBrush x:Key="ButtonBackground" Color="{DynamicResource Color/Button.Background}"/>
 	<SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="{DynamicResource Color/Button.Background.Disabled}"/>
 	<SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="{DynamicResource Color/Button.Background.PointerOver}"/>
@@ -58,6 +66,8 @@
 	<SolidColorBrush x:Key="Brush/CaptionButtons.Button.Foreground" Color="#e5e5e5"/>
 	
 	<!-- CheckBox -->
+	<SolidColorBrush x:Key="Brush/CheckBox.Check.Background.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/CheckBox.Check.Background.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
 	<SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" Color="{DynamicResource SystemAccentColorLight1}"/>
 	<SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" Color="{DynamicResource SystemAccentColorDark1}"/>
 	<SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="{DynamicResource SystemAccentColorLight1}"/>
@@ -318,7 +328,15 @@
     <SolidColorBrush x:Key="ObjectTextBoxBackgroundInvalid" Color="#402626"/>
     <SolidColorBrush x:Key="ObjectTextBoxBackgroundInvalidPointerOver" Color="#593535"/>
 	
+	<!-- ProgressBar -->
+	<SolidColorBrush x:Key="Brush/ProgressBar.Foreground.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
+	
+	<!-- ProgressRing -->
+	<SolidColorBrush x:Key="Brush/ProgressRing.Foreground.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
+	
 	<!-- RadioButton -->
+	<SolidColorBrush x:Key="Brush/RadioButton.Check.Background.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/RadioButton.Check.Background.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
 	<SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" Color="{DynamicResource SystemAccentColorLight1}" />
 	<SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="{DynamicResource SystemAccentColorDark1}" />
 	<SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" Color="{DynamicResource SystemAccentColorLight1}" />
@@ -406,11 +424,18 @@
 	
 	<!-- Slider -->
 	<SolidColorBrush x:Key="Brush/Slider.Thumb.Border" Color="{DynamicResource Color/Control.Border}"/>
+	<SolidColorBrush x:Key="Brush/Slider.Track.Value.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
 	<SolidColorBrush x:Key="SliderThumbBackground" Color="#e6e6e6"/>
 	<SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#ffffff"/>
 	<SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#b3b3b3"/>
 	
 	<!-- SplitButton -->
+	<SolidColorBrush x:Key="Brush/SplitButton.Background.Checked.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Dark.2}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Background.Checked.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Background.Checked.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Dark.2}"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Border.Checked.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Dark.1}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Border.Checked.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Border.Checked.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Dark.1}"/>
 	<StaticResourceExtension x:Key="SplitButtonBackground" ResourceKey="ButtonBackground"/>
 	<SolidColorBrush x:Key="SplitButtonBackgroundChecked" Color="{DynamicResource SystemAccentColorDark2}"/>
 	<SolidColorBrush x:Key="SplitButtonBackgroundCheckedDisabled" Color="{DynamicResource SystemAccentColorDark2}" Opacity="0.5"/>
@@ -440,6 +465,7 @@
 	<Color x:Key="Color/StatusBar.ToggleButton.Background.Checked">#7f000000</Color>
 	<SolidColorBrush x:Key="Brush/StatusBar.Background" Color="{DynamicResource Color/StatusBar.Background}"/>
 	<SolidColorBrush x:Key="Brush/StatusBar.Background.Inactive" Color="{DynamicResource Color/StatusBar.Background.Inactive}"/>
+	<SolidColorBrush x:Key="Brush/StatusBar.Background.WindowInactive" Color="{DynamicResource Color/StatusBar.Background.WindowInactive}"/>
 	<SolidColorBrush x:Key="Brush/StatusBar.Border" Color="{DynamicResource Color/StatusBar.Border}"/>
 	<SolidColorBrush x:Key="Brush/StatusBar.Button.Background.PointerOver" Color="{DynamicResource Color/StatusBar.Button.Background.PointerOver}"/>
 	<SolidColorBrush x:Key="Brush/StatusBar.Button.Background.Pressed" Color="{DynamicResource Color/StatusBar.Button.Background.Pressed}"/>
@@ -451,8 +477,10 @@
 	<!-- TabControl -->
 	<SolidColorBrush x:Key="Brush/TabControl.TabStrip.Background" Color="{DynamicResource Color/Accent}"/>
 	<SolidColorBrush x:Key="Brush/TabControl.TabStrip.Background.Compact" Color="{DynamicResource Color/TabControl.TabStrip.Background.Compact}"/>
+	<SolidColorBrush x:Key="Brush/TabControl.TabStrip.Background.Inactive" Color="{DynamicResource Color/TabControl.TabStrip.Background.Inactive}"/>
 	<SolidColorBrush x:Key="Brush/TabControl.TabStrip.Border" Color="{DynamicResource Color/TabControl.TabStrip.Border}"/>
 	<Color x:Key="Color/TabControl.TabStrip.Background.Compact">#00000000</Color>
+	<Color x:Key="Color/TabControl.TabStrip.Background.Inactive">#00000000</Color>
 	<Color x:Key="Color/TabControl.TabStrip.Border">#00000000</Color>
 	<LinearGradientBrush x:Key="OpacityMask/TabControl.TabStrip.Background" EndPoint="100%,100%" StartPoint="0%,0%">
 		<GradientStop Color="#17000000" Offset="0"/>
@@ -503,6 +531,12 @@
 	<StaticResourceExtension x:Key="TimePickerButtonBorderBrushPressed" ResourceKey="ButtonBorderBrushPressed"/>
 
 	<!-- ToggleButton -->
+	<SolidColorBrush x:Key="Brush/ToggleButton.Background.Checked.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Dark.2}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Background.Checked.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Background.Checked.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Dark.2}"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Border.Checked.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Dark.1}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Border.Checked.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Border.Checked.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Dark.1}"/>
 	<StaticResourceExtension x:Key="ToggleButtonBackground" ResourceKey="ButtonBackground"/>
 	<StaticResourceExtension x:Key="ToggleButtonBackgroundDisabled" ResourceKey="ButtonBackgroundDisabled"/>
 	<StaticResourceExtension x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="ButtonBackgroundPointerOver"/>
@@ -521,6 +555,8 @@
 	<SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="{DynamicResource SystemAccentColorDark2}"/>
 	
 	<!-- ToggleSwitch -->
+	<SolidColorBrush x:Key="Brush/ToggleSwitch.Background.On.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/ToggleSwitch.Background.On.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
 	<SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#00ffffff"/>
 	<StaticResourceExtension x:Key="ToggleSwitchFillOffPointerOver" ResourceKey="ButtonBackgroundPointerOver"/>
 	<StaticResourceExtension x:Key="ToggleSwitchFillOffPressed" ResourceKey="ButtonBackgroundPressed"/>
@@ -568,6 +604,8 @@
 	<SolidColorBrush x:Key="ToolTipBorderBrush" Color="{DynamicResource Color/ToolTip.Border}"/>
 
 	<!-- TreeViewItem -->
+	<SolidColorBrush x:Key="Brush/TreeViewItem.Background.Selected.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.8"/>
+	<SolidColorBrush x:Key="Brush/TreeViewItem.Background.Selected.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.6"/>
 	<CornerRadius x:Key="CornerRadius/TreeViewItem">4</CornerRadius>
 	<Thickness x:Key="Thickness/TreeViewItem.Icon.Margin">0,0,9,0</Thickness>
 	<Thickness x:Key="Thickness/TreeViewItem.Margin">0,1,0,1</Thickness>

@@ -2,6 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:media="using:CarinaStudio.AppSuite.Media">
 	
+	<!-- Accent -->
+	<Color x:Key="Color/Accent.Inactive">#808080</Color>
+
 	<!-- ApplicationInfoDialog -->
 	<Color x:Key="Color/ApplicationInfoDialog.AppTitle.Shadow">#ffffff</Color>
 	<SolidColorBrush x:Key="Brush/ApplicationInfoDialog.AppVersion" Color="#606060"/>
@@ -80,6 +83,8 @@
 	<Color x:Key="Color/Icon.Warning.Tint.Background">#24e8711f</Color>
 
 	<!-- ListBoxItem -->
+	<SolidColorBrush x:Key="Brush/ListBoxItem.Background.Selected.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.6"/>
+	<SolidColorBrush x:Key="Brush/ListBoxItem.Background.Selected.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.4"/>
 	<SolidColorBrush x:Key="Brush/ListBoxItem.Foreground.Selected" Color="#ffffff"/>
 	
 	<!-- MarkdownViewer -->
@@ -115,6 +120,14 @@
 	<SolidColorBrush x:Key="SliderTrackFillPressed" Color="{DynamicResource Color/Control.Border}"/>
 	<SolidColorBrush x:Key="SliderTrackValueFillDisabled" Color="#cccccc"/>
 
+	<!-- SplitButton -->
+	<SolidColorBrush x:Key="Brush/SplitButton.Background.Checked.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Background.Checked.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.2}"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Background.Checked.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Border.Checked.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Border.Checked.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/SplitButton.Border.Checked.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
+
 	<!-- StatusBar -->
 	<Color x:Key="Color/StatusBar.Background.Inactive">#8a8a8a</Color>
 	<StaticResourceExtension x:Key="Color/StatusBar.Border" ResourceKey="Color/Shadow.Darken"/>
@@ -142,6 +155,12 @@
 	<Color x:Key="Color/ThemeModeTest.Color">#70332211</Color>
 	
 	<!-- ToggleButton -->
+	<SolidColorBrush x:Key="Brush/ToggleButton.Background.Checked.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Background.Checked.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.2}"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Background.Checked.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Border.Checked.Disabled.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}" Opacity="0.5"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Border.Checked.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive.Light.1}"/>
+	<SolidColorBrush x:Key="Brush/ToggleButton.Border.Checked.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}"/>
 	<SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{DynamicResource SystemAccentColorDark1}" />
 	<SolidColorBrush x:Key="ToggleButtonBackgroundCheckedDisabled" Color="{DynamicResource SystemAccentColorDark1}" Opacity="0.5"/>
 	<SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{DynamicResource SystemAccentColorDark2}"/>
