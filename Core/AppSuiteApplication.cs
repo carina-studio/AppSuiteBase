@@ -2160,6 +2160,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         {
             this.mainWindows.First().Let(it =>
             {
+                it.CancelRestoringWindowState();
                 switch (it.WindowState)
                 {
                     case WindowState.FullScreen:
@@ -2267,6 +2268,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
                 var sysDecorSizes = it.IsExtendedIntoWindowDecorations
                     ? new Thickness()
                     : Controls.WindowExtensions.GetSystemDecorationSizes(it);
+                it.CancelRestoringWindowState();
                 it.WindowState = WindowState.Normal;
                 it.Position = new PixelPoint(bounds.X, bounds.Y);
                 if (Platform.IsLinux)

@@ -86,6 +86,7 @@ public abstract class MainWindow : Window
     bool isAppUpdateFoundNotificationShown;
     bool isClosingScheduled;
     bool isFirstContentPaddingUpdate = true;
+    bool isRestoringWindowStateCancelled;
     bool isShowingInitialDialogs;
     readonly ScheduledAction notifyNetworkConnForActivatingProVersionAction;
     NSWindow? nsWindow;
@@ -162,6 +163,15 @@ public abstract class MainWindow : Window
     /// Check whether all dialogs which need to be shown after showing main window are closed or not.
     /// </summary>
     public bool AreInitialDialogsClosed => this.areInitialDialogsClosed;
+
+
+    // Cancel restoring the saved window state and size which have not been applied yet.
+    internal void CancelRestoringWindowState()
+    {
+        this.isRestoringWindowStateCancelled = true;
+        this.restoredWidth = double.NaN;
+        this.restoredHeight = double.NaN;
+    }
 
 
     /// <summary>
@@ -835,6 +845,7 @@ public abstract class MainWindow : Window
                     // [Workaround] Need to restore window state (Maximized) twice on Linux (Fedora)
                     if (Platform.IsLinux
                         && windowState == WindowState.Normal
+                        && !this.isRestoringWindowStateCancelled
                         && this.restoredWindowState != WindowState.Normal
                         && Stopwatch.GetElapsedTime(this.openedTimestamp).TotalMilliseconds < RestoringWindowStateOnLinuxDuration)
                     {
@@ -937,6 +948,11 @@ public abstract class MainWindow : Window
     // Restore to saved window state if available.
     bool RestoreToSavedWindowState()
     {
+        // check state
+        if (this.isRestoringWindowStateCancelled)
+            return false;
+
+        // restore window state
         var savedWindowState = this.restoredWindowState;
         if (savedWindowState == WindowState.FullScreen)
         {
@@ -949,7 +965,13 @@ public abstract class MainWindow : Window
             if (Platform.IsNotLinux)
                 this.WindowState = savedWindowState; // Size will also be restored in OnPropertyChanged()
             else
-                this.SynchronizationContext.PostDelayed(() => this.WindowState = savedWindowState, 300); // [Workaround] Prevent IsActive not changing to true after opening
+            {
+                this.SynchronizationContext.PostDelayed(() =>
+                {
+                    if (!this.isRestoringWindowStateCancelled)
+                        this.WindowState = savedWindowState;
+                }, 300); // [Workaround] Prevent IsActive not changing to true after opening
+            }
             return true;
         }
         return false;
