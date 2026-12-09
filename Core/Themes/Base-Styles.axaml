@@ -470,6 +470,15 @@
 		<Setter Property="Margin" Value="{DynamicResource Thickness/ComboBoxItem.Margin}"/>
 		<Setter Property="Padding" Value="{DynamicResource Thickness/ComboBoxItem.Padding}"/>
 	</Style>
+	<Style Selector="ComboBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="False"/>
+	</Style>
+	<Style Selector="ComboBox:dropdownopen ComboBoxItem:selected:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="True"/>
+	</Style>
+	<Style Selector="ComboBox:not(:dropdownopen) ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Foreground" Value="{DynamicResource ComboBoxItemForeground}"/>
+	</Style>
 	<Style Selector="Border.ComboBoxItem_Icon">
 		<Setter Property="Height" Value="{DynamicResource Double/ComboBoxItem.Icon.Size}"/>
 		<Setter Property="HorizontalAlignment" Value="Center"/>
@@ -1215,7 +1224,7 @@
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(ListBoxItem):selected :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|DialogElement.TextRole)=Description]">
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|DialogElement.TextRole)=Description]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected}"/>
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=Description]">
@@ -1275,7 +1284,7 @@
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(ListBoxItem):selected :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected}"/>
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
@@ -2246,9 +2255,13 @@
 			</ControlTemplate>
 		</Setter>
 	</Style>
+	<Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="False"/>
+	</Style>
 	<Style Selector="ListBoxItem:selected:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background}"/>
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground}"/>
+		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="True"/>
 	</Style>
 	<Style Selector="ListBoxItem:selected:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background.PointerOver}"/>
@@ -2264,7 +2277,7 @@
 	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background.PointerOver.WindowInactive}"/>
 	</Style>
-	<Style Selector=":is(ListBoxItem):selected:not(:disabled) :is(abControls|LinkTextBlock)">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground}"/>
 	</Style>
 	<Style Selector="Border.ListBoxItem_Icon">
@@ -5362,6 +5375,16 @@
 	</Style>
 	<Style Selector="TreeViewItem:disabled /template/ ContentPresenter#PART_HeaderPresenter">
 		<Setter Property="TextBlock.Foreground" Value="{DynamicResource TreeViewItemForegroundDisabled}" />
+	</Style>
+	<Style Selector="TreeViewItem /template/ ContentPresenter#PART_HeaderPresenter">
+		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="False"/>
+	</Style>
+	<Style Selector="TreeViewItem:selected:not(:disabled) /template/ ContentPresenter#PART_HeaderPresenter">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground}"/>
+		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="True"/>
+	</Style>
+	<Style Selector="TreeViewItem:selected:not(:disabled) /template/ ToggleButton#PART_ExpandCollapseChevron /template/ Path#ChevronPath">
+		<Setter Property="Fill" Value="{DynamicResource Brush/Selection.Foreground}"/>
 	</Style>
 	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ Border#PART_LayoutRoot">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background.WindowInactive}"/>

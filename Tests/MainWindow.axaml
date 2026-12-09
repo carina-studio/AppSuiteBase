@@ -945,7 +945,7 @@
 												<TextBlock Text="Item 1" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
 												<appControls:Image Classes="Icon" Grid.Column="1" Height="14" VerticalAlignment="Center" Width="14">
 													<DrawingImage>
-														<GeometryDrawing Brush="{Binding $parent[ListBoxItem].Foreground}" Geometry="{StaticResource Geometry/Icon.Star}"/>
+														<GeometryDrawing Brush="{Binding $parent[Grid].(TextElement.Foreground)}" Geometry="{StaticResource Geometry/Icon.Star}"/>
 													</DrawingImage>
 												</appControls:Image>
 											</Grid>
@@ -985,7 +985,7 @@
 										<Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Left" VerticalAlignment="Center">
 											<appControls:Image Classes="ComboBoxItem_Icon">
 												<DrawingImage>
-													<GeometryDrawing Brush="{Binding $parent[ComboBoxItem].Foreground}" Geometry="{StaticResource Geometry/Icon.OK}"/>
+													<GeometryDrawing Brush="{Binding $parent[Grid].(TextElement.Foreground)}" Geometry="{StaticResource Geometry/Icon.OK}"/>
 												</DrawingImage>
 											</appControls:Image>
 											<TextBlock Classes="ComboBoxItem_TextBlock" Grid.Column="1" Text="Item"/>
@@ -1003,7 +1003,7 @@
 										<Grid ColumnDefinitions="Auto,*" HorizontalAlignment="Left" VerticalAlignment="Center">
 											<appControls:Image Classes="ComboBoxItem_Icon">
 												<DrawingImage>
-													<GeometryDrawing Brush="{Binding $parent[ComboBoxItem].Foreground}" Geometry="{StaticResource Geometry/Icon.OK}"/>
+													<GeometryDrawing Brush="{Binding $parent[Grid].(TextElement.Foreground)}" Geometry="{StaticResource Geometry/Icon.OK}"/>
 												</DrawingImage>
 											</appControls:Image>
 											<TextBlock Classes="ComboBoxItem_TextBlock" Grid.Column="1" Text="10 looooooooooooooooooooog content"/>
@@ -1100,10 +1100,23 @@
 								<TreeViewItem Header="Item 2-1"/>
 								<TreeViewItem Header="Item 2-2"/>
 							</TreeViewItem>
-							<TreeViewItem Header="Item 1-2">
+							<TreeViewItem>
+								<TreeViewItem.Header>
+									<StackPanel>
+										<TextBlock Text="Item 1-2" appControls:DialogElement.TextRole="Label"/>
+										<TextBlock Text="Description" appControls:DialogElement.TextRole="DescriptionBelowLabel"/>
+									</StackPanel>
+								</TreeViewItem.Header>
 								<TreeViewItem Header="Item 2-1"/>
 								<TreeViewItem Header="Item 2-2">
-									<TreeViewItem Header="Item 3-1"/>
+									<TreeViewItem>
+										<TreeViewItem.Header>
+											<StackPanel>
+												<TextBlock Text="Item 3-1" appControls:DialogElement.TextRole="Label"/>
+												<TextBlock Text="Description" appControls:DialogElement.TextRole="DescriptionBelowLabel"/>
+											</StackPanel>
+										</TreeViewItem.Header>
+									</TreeViewItem>	
 									<TreeViewItem Header="Item 3-2"/>
 								</TreeViewItem>
 								<TreeViewItem Header="Item 2-3" IsEnabled="False"/>

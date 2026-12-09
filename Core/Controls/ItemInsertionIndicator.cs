@@ -7,21 +7,16 @@ namespace CarinaStudio.AppSuite.Controls;
 /// State of indicator of inserting item.
 /// </summary>
 // ReSharper disable once ClassNeverInstantiated.Global
-public class ItemInsertionIndicator
+public static class ItemInsertionIndicator
 {
     /// <summary>
     /// Property to get or set whether indicator of inserting item after current item is visible or not.
     /// </summary>
-    public static readonly AttachedProperty<bool> IsInsertingItemAfterProperty = AvaloniaProperty.RegisterAttached<ItemInsertionIndicator, Control, bool>("IsInsertingItemAfter");
+    public static readonly AttachedProperty<bool> IsInsertingItemAfterProperty = AvaloniaProperty.RegisterAttached<Control, bool>("IsInsertingItemAfter", typeof(ItemInsertionIndicator));
     /// <summary>
     /// Property to get or set whether indicator of inserting item before current item is visible or not.
     /// </summary>
-    public static readonly AttachedProperty<bool> IsInsertingItemBeforeProperty = AvaloniaProperty.RegisterAttached<ItemInsertionIndicator, Control, bool>("IsInsertingItemBefore");
-
-
-    // Constructor.
-    ItemInsertionIndicator()
-    { }
+    public static readonly AttachedProperty<bool> IsInsertingItemBeforeProperty = AvaloniaProperty.RegisterAttached<Control, bool>("IsInsertingItemBefore", typeof(ItemInsertionIndicator));
 
 
     /// <summary>
