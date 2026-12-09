@@ -48,7 +48,9 @@
 	<Color x:Key="Color/Dialog.ItemSeparator">#17ffffff</Color>
 	<Color x:Key="Color/Dialog.ItemsGroup.Background">#272727</Color>
 	<Color x:Key="Color/Dialog.ItemsGroup.Border">#17ffffff</Color>
+	<!-- Deprecated -->
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description">#a0a0a0</Color>
+	<!-- Deprecated -->
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description.Selected">#e0e0e0</Color>
 
 	<!-- Expander -->
@@ -121,6 +123,10 @@
 	<Color x:Key="Color/TabItem.Header.Border.PointerOver">#363636</Color>
 	<Color x:Key="Color/TabItem.Header.Border.Selected">#3e3e3e</Color>
 	<Color x:Key="Color/TabItem.Header.Separator">#17ffffff</Color>
+
+	<!-- TextBlock -->
+	<Color x:Key="Color/TextBlock.Foreground.Description">#a0a0a0</Color>
+	<Color x:Key="Color/TextBlock.Foreground.Description.Selected">#e0e0e0</Color>
 
 	<!-- TextBox -->
 	<SolidColorBrush x:Key="TextControlBackground" Color="#1e1e1e"/>

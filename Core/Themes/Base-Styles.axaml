@@ -1210,206 +1210,212 @@
 	<Style Selector="StackPanel.Dialog_Item_Text_Container">
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=Default]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=DialogBody]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.DialogBody}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.DialogBody}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=Description]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=Description]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|DialogElement.TextRole)=Description]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected}"/>
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=Description]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=Description]">
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.UseDescriptionForeground)=True]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description}"/>
+	</Style>
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.UseDescriptionForeground)=True]:is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected}"/>
+	</Style>
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=Description]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=Description]:pointerover">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=Description]:pointerover">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPointerOver}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=Description]:pressed">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=Description]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowCheckBox]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description.BelowCheckBox}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description.BelowCheckBox}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowCheckBox]">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowCheckBox]:pointerover">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]:pointerover">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPointerOver}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowCheckBox]:pressed">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowInputControl]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description.BelowInputControl}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description.BelowInputControl}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowInputControl]">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowInputControl]:pointerover">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]:pointerover">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPointerOver}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowInputControl]:pressed">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected}"/>
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]:pointerover">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]:pointerover">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPointerOver}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]:pressed">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=ErrorDescriptionBelowCheckBox]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=ErrorDescriptionBelowCheckBox]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Error}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Error}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description.BelowCheckBox}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description.BelowCheckBox}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=ErrorDescriptionBelowInputControl]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=ErrorDescriptionBelowInputControl]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Error}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Error}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description.BelowInputControl}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description.BelowInputControl}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=ErrorDescriptionBelowLabel]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=ErrorDescriptionBelowLabel]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Error}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Error}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|DialogElement.TextRole)=ErrorDescriptionBelowLabel]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Error.Selected}"/>
+	<Style Selector=":is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|TextElement.Role)=ErrorDescriptionBelowLabel]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Error.Selected}"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=ItemsGroupHeader]">
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.ItemsGroupHeader}"/>
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=DialogItemsGroupHeader]">
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.DialogItemsGroupHeader}"/>
 		<Setter Property="FontWeight" Value="Bold"/>
 		<Setter Property="HorizontalAlignment" Value="Stretch"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.ItemsGroupHeader}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.ItemsGroupHeader}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.DialogItemsGroupHeader}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.DialogItemsGroupHeader}"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=Label]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=Label]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Label}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Label}"/>
 		<!--Setter Property="FontWeight" Value="Bold"/-->
 		<Setter Property="HorizontalAlignment" Value="Left"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Label}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Label}"/>
 		<Setter Property="MaxLines" Value="2"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Label}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Label}"/>
 		<Setter Property="TextTrimming" Value="CharacterEllipsis"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=LabelAboveInputControl]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=LabelAboveInputControl]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Label}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Label}"/>
 		<!--Setter Property="FontWeight" Value="Bold"/-->
 		<Setter Property="HorizontalAlignment" Value="Left"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Label.WithControlBelow}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Label.WithControlBelow}"/>
 		<Setter Property="MaxLines" Value="2"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Label}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Label}"/>
 		<Setter Property="TextTrimming" Value="CharacterEllipsis"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=LabelNextToIcon]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=LabelNextToIcon]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Label}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Label}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=LabelNextToIcon]">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=LabelNextToIcon]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=LabelNextToIcon]:pointerover">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=LabelNextToIcon]:pointerover">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPointerOver}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=LabelNextToIcon]:pressed">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=LabelNextToIcon]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=WarningDescriptionBelowCheckBox]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=WarningDescriptionBelowCheckBox]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Warning}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Warning}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description.BelowCheckBox}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description.BelowCheckBox}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=WarningDescriptionBelowInputControl]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=WarningDescriptionBelowInputControl]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Warning}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Warning}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description.BelowInputControl}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description.BelowInputControl}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(TextBlock)[(controls|DialogElement.TextRole)=WarningDescriptionBelowLabel]">
+	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=WarningDescriptionBelowLabel]">
 		<Setter Property="ClipToBounds" Value="False"/>
-		<Setter Property="FontSize" Value="{DynamicResource Double/Dialog.TextBlock.FontSize.Description}"/>
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Warning}"/>
+		<Setter Property="FontSize" Value="{DynamicResource Double/TextBlock.FontSize.Description}"/>
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Warning}"/>
 		<Setter Property="LineHeight" Value="{Binding $self.FontSize, Converter={x:Static converters:TextBlockConverters.FontSizeToLineHeightCompact}}"/>
-		<Setter Property="Margin" Value="{DynamicResource Thickness/Dialog.TextBlock.Margin.Description}"/>
-		<Setter Property="Padding" Value="{DynamicResource Thickness/Dialog.TextBlock.Padding.Description}"/>
+		<Setter Property="Margin" Value="{DynamicResource Thickness/TextBlock.Margin.Description}"/>
+		<Setter Property="Padding" Value="{DynamicResource Thickness/TextBlock.Padding.Description}"/>
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|DialogElement.TextRole)=WarningDescriptionBelowLabel]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Warning.Selected}"/>
+	<Style Selector=":is(ListBoxItem):selected:pointerover :is(TextBlock)[(controls|TextElement.Role)=WarningDescriptionBelowLabel]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Warning.Selected}"/>
 	</Style>
 	<!-- Deprecated -->
 	<Style Selector=":is(TextBlock).Dialog_Icon_TextBlock">

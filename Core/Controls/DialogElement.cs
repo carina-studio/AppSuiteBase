@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using System;
 
 namespace CarinaStudio.AppSuite.Controls;
 
@@ -25,9 +26,10 @@ public static class DialogElement
     /// </summary>
     public static readonly AttachedProperty<DialogSeparatorType> SeparatorTypeProperty = AvaloniaProperty.RegisterAttached<Separator, DialogSeparatorType>("SeparatorType", typeof(DialogElement), DialogSeparatorType.None);
     /// <summary>
-    /// Define property for role of text in dialog.
+    /// Define property for role of text in dialog. It is the same property as <see cref="TextElement.RoleProperty"/>.
     /// </summary>
-    public static readonly AttachedProperty<DialogTextRole> TextRoleProperty = AvaloniaProperty.RegisterAttached<TextBlock, DialogTextRole>("TextRole", typeof(DialogElement), DialogTextRole.None);
+    [Obsolete("Use TextElement.Role instead.")]
+    public static readonly AttachedProperty<TextRole> TextRoleProperty = TextElement.RoleProperty;
     
     
     /// <summary>
@@ -71,8 +73,9 @@ public static class DialogElement
     /// </summary>
     /// <param name="textBlock"><see cref="TextBlock"/> which show the text.</param>
     /// <returns>The role of the text.</returns>
-    public static DialogTextRole GetTextRole(TextBlock textBlock) => 
-        textBlock.GetValue(TextRoleProperty);
+    [Obsolete("Use TextElement.GetRole() instead.")]
+    public static TextRole GetTextRole(TextBlock textBlock) => 
+        TextElement.GetRole(textBlock);
     
     
     /// <summary>
@@ -116,8 +119,9 @@ public static class DialogElement
     /// </summary>
     /// <param name="textBlock"><see cref="TextBlock"/> which show the text.</param>
     /// <param name="role">The role of the text.</param>
-    public static void SetTextRole(TextBlock textBlock, DialogTextRole role) => 
-        textBlock.SetValue(TextRoleProperty, role);
+    [Obsolete("Use TextElement.SetRole() instead.")]
+    public static void SetTextRole(TextBlock textBlock, TextRole role) => 
+        TextElement.SetRole(textBlock, role);
 }
 
 
@@ -226,76 +230,4 @@ public enum DialogSeparatorType
     /// Separator with large size.
     /// </summary>
     Large,
-}
-
-
-/// <summary>
-/// Role of text in dialog.
-/// </summary>
-public enum DialogTextRole
-{
-    /// <summary>
-    /// None.
-    /// </summary>
-    None,
-    /// <summary>
-    /// Default.
-    /// </summary>
-    Default,
-    /// <summary>
-    /// Header of an items group.
-    /// </summary>
-    ItemsGroupHeader,
-    /// <summary>
-    /// Label.
-    /// </summary>
-    Label,
-    /// <summary>
-    /// Label above an input control.
-    /// </summary>
-    LabelAboveInputControl,
-    /// <summary>
-    /// Label next to an icon.
-    /// </summary>
-    LabelNextToIcon,
-    /// <summary>
-    /// Standalone description.
-    /// </summary>
-    Description,
-    /// <summary>
-    /// Description below a checkbox or radio button.
-    /// </summary>
-    DescriptionBelowCheckBox,
-    /// <summary>
-    /// Description below an input control.
-    /// </summary>
-    DescriptionBelowInputControl,
-    /// <summary>
-    /// Description below a label.
-    /// </summary>
-    DescriptionBelowLabel,
-    /// <summary>
-    /// Description with error below a checkbox or radio button.
-    /// </summary>
-    ErrorDescriptionBelowCheckBox,
-    /// <summary>
-    /// Description with error below an input control.
-    /// </summary>
-    ErrorDescriptionBelowInputControl,
-    /// <summary>
-    /// Description with error below a label.
-    /// </summary>
-    ErrorDescriptionBelowLabel,
-    /// <summary>
-    /// Description with warning below a checkbox or radio button.
-    /// </summary>
-    WarningDescriptionBelowCheckBox,
-    /// <summary>
-    /// Description with warning below an input control.
-    /// </summary>
-    WarningDescriptionBelowInputControl,
-    /// <summary>
-    /// Description with warning below a label.
-    /// </summary>
-    WarningDescriptionBelowLabel,
 }

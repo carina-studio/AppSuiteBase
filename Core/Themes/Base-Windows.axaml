@@ -21,7 +21,9 @@
 
 			<!-- Dialog -->
 			<CornerRadius x:Key="CornerRadius/Dialog.ItemsGroup">8</CornerRadius>
+			<!-- Deprecated -->
 			<sys:Double x:Key="Double/Dialog.TextBlock.FontSize.ItemsGroupHeader">16</sys:Double>
+			<!-- Deprecated -->
 			<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.ItemsGroupHeader">0,0,0,10</Thickness>
 
 			<!-- ListBoxItem -->
@@ -43,6 +45,10 @@
 			<!-- TabItem -->
 			<CornerRadius x:Key="CornerRadius/TabItem.Header">5</CornerRadius>
 			<CornerRadius x:Key="CornerRadius/TabItem.Header.Compact">4</CornerRadius>
+
+			<!-- TextBlock -->
+			<sys:Double x:Key="Double/TextBlock.FontSize.DialogItemsGroupHeader">16</sys:Double>
+			<Thickness x:Key="Thickness/TextBlock.Margin.DialogItemsGroupHeader">0,0,0,10</Thickness>
 
 			<!-- ToolTip -->
 			<CornerRadius x:Key="CornerRadius/ToolTip">4</CornerRadius>

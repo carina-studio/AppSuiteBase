@@ -15,19 +15,19 @@
 		<Grid Classes="Dialog_ContentPanel" ColumnDefinitions="Auto,*">
 			<Image controls:DialogElement.IconType="Large" Source="{Binding #dialog.IconImage}" VerticalAlignment="Top"/>
 			<StackPanel Grid.Column="1" VerticalAlignment="Center">
-				<SelectableTextBlock controls:DialogElement.TextRole="Default" FontWeight="Bold" MaxWidth="{StaticResource Double/MessageDialog.Message.MaxWidth}" MinWidth="{StaticResource Double/MessageDialog.Message.MinWidth}" Text="{Binding #dialog.Message}" TextWrapping="WrapWithOverflow"/>
+				<SelectableTextBlock controls:TextElement.Role="DialogBody" FontWeight="Bold" MaxWidth="{StaticResource Double/MessageDialog.Message.MaxWidth}" MinWidth="{StaticResource Double/MessageDialog.Message.MinWidth}" Text="{Binding #dialog.Message}" TextWrapping="WrapWithOverflow"/>
 				<StackPanel Name="secondaryMessagePanel" IsVisible="{Binding #dialog.SecondaryMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
 					<Separator controls:DialogElement.SeparatorType="Default"/>
-					<SelectableTextBlock controls:DialogElement.TextRole="Default" MaxWidth="{StaticResource Double/MessageDialog.Message.MaxWidth}" MinWidth="{StaticResource Double/MessageDialog.Message.MinWidth}" Text="{Binding #dialog.SecondaryMessage}" TextWrapping="WrapWithOverflow"/>
+					<SelectableTextBlock controls:TextElement.Role="DialogBody" MaxWidth="{StaticResource Double/MessageDialog.Message.MaxWidth}" MinWidth="{StaticResource Double/MessageDialog.Message.MinWidth}" Text="{Binding #dialog.SecondaryMessage}" TextWrapping="WrapWithOverflow"/>
 				</StackPanel>
 				<StackPanel IsVisible="{Binding #dialog.Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
 					<Separator controls:DialogElement.SeparatorType="Default"/>
-					<SelectableTextBlock controls:DialogElement.TextRole="DescriptionBelowLabel" MaxWidth="{StaticResource Double/MessageDialog.Message.MaxWidth}" MinWidth="{StaticResource Double/MessageDialog.Message.MinWidth}" Text="{Binding #dialog.Description}" TextWrapping="WrapWithOverflow"/>
+					<SelectableTextBlock controls:TextElement.Role="DescriptionBelowLabel" MaxWidth="{StaticResource Double/MessageDialog.Message.MaxWidth}" MinWidth="{StaticResource Double/MessageDialog.Message.MinWidth}" Text="{Binding #dialog.Description}" TextWrapping="WrapWithOverflow"/>
 				</StackPanel>
 				<StackPanel Name="doNotAskOrShowAgainPanel" IsVisible="False">
 					<Separator controls:DialogElement.SeparatorType="Default"/>
 					<CheckBox Name="doNotAskOrShowAgainCheckBox" Classes="Dialog_CheckBox"/>
-					<TextBlock controls:DialogElement.TextRole="DescriptionBelowCheckBox" IsVisible="{Binding #dialog.DoNotAskOrShowAgainDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding #dialog.DoNotAskOrShowAgainDescription}"/>
+					<TextBlock controls:TextElement.Role="DescriptionBelowCheckBox" IsVisible="{Binding #dialog.DoNotAskOrShowAgainDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding #dialog.DoNotAskOrShowAgainDescription}"/>
 				</StackPanel>
 			</StackPanel>
 		</Grid>

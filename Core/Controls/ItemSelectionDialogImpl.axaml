@@ -26,7 +26,7 @@
 		      RowDefinitions="Auto,*,Auto">
 			
 			<!-- Message -->
-			<TextBlock controls:DialogElement.TextRole="LabelAboveInputControl"
+			<TextBlock controls:TextElement.Role="LabelAboveInputControl"
 			           MaxLines="3"
 			           Text="{Binding #dialog.Message}"
 			           TextTrimming="CharacterEllipsis"

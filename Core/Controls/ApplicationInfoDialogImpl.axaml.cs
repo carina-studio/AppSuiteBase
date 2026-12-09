@@ -490,11 +490,11 @@ class ApplicationInfoDialogImpl : Dialog
 								itemPanel.ItemSize = DialogItemSize.Small;
 								itemPanel.Children.Add(new Avalonia.Controls.SelectableTextBlock().Also(it =>
 								{
-									DialogElement.SetTextRole(it, DialogTextRole.Label);
+									TextElement.SetRole(it, TextRole.Label);
 								}));
 								itemPanel.Children.Add(new Avalonia.Controls.SelectableTextBlock().Also(it =>
 								{
-									DialogElement.SetTextRole(it, DialogTextRole.Default);
+									TextElement.SetRole(it, TextRole.DialogBody);
 									it.HorizontalAlignment = HorizontalAlignment.Right;
 									it.TextTrimming = TextTrimming.CharacterEllipsis;
 									Grid.SetColumn(it, 1);
@@ -551,7 +551,7 @@ class ApplicationInfoDialogImpl : Dialog
 						it.ItemSize = DialogItemSize.Small;
 						it.Children.Add(new Avalonia.Controls.SelectableTextBlock().Also(it =>
 						{
-							DialogElement.SetTextRole(it, DialogTextRole.Label);
+							TextElement.SetRole(it, TextRole.Label);
 							it.Text = assemblyName.Name;
 						}));
 						if (assemblyVersion.Major != 0 
@@ -561,7 +561,7 @@ class ApplicationInfoDialogImpl : Dialog
 						{
 							it.Children.Add(new Avalonia.Controls.SelectableTextBlock().Also(it =>
 							{
-								DialogElement.SetTextRole(it, DialogTextRole.Default);
+								TextElement.SetRole(it, TextRole.DialogBody);
 								it.HorizontalAlignment = HorizontalAlignment.Right;
 								it.Text = assemblyVersion.ToString();
 								Grid.SetColumn(it, 1);

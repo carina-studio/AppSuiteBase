@@ -242,10 +242,10 @@ class ExternalDependenciesDialogImpl : Dialog<IAppSuiteApplication>
 			if ((bool)change.NewValue!)
 			{
 				if (!isFirstActivation)
-					this.Refresh(false);
+					this.RefreshDependencies(false);
 				else
 				{
-					this.Refresh(true);
+					this.RefreshDependencies(true);
 					isFirstActivation = false;
 				}
 			}
@@ -257,11 +257,11 @@ class ExternalDependenciesDialogImpl : Dialog<IAppSuiteApplication>
 	/// Refresh.
 	/// </summary>
 	public void Refresh() =>
-		this.Refresh(true);
+		this.RefreshDependencies(true);
 	
 
-	// Refresh.
-	void Refresh(bool refreshAll)
+	// Refresh states of external dependencies.
+	void RefreshDependencies(bool refreshAll)
 	{
 		foreach (var externalDependency in this.externalDependencies)
 		{

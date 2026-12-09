@@ -88,6 +88,11 @@ Shared build configuration lives in `Directory.Build.props`: assembly version, n
 - `AvaloniaProperty` fields on controls keep the standard `XxxProperty` suffix — that convention is required by Avalonia and does not conflict.
 - Prefer compiled bindings as much as possible. `x:CompileBindings="False"` is **not allowed** — it switches compiled bindings off for an entire scope, taking every binding in that scope down with the one that needed it. When a reflection binding genuinely is needed, opt that **single** binding out with the dedicated `{ReflectionBinding …}` markup extension instead. `{ReflectionBinding}` stays available for exactly those cases; use it deliberately, not as a default. `x:CompileBindings="True"` is redundant (compiled is the Avalonia 12 default) and is omitted.
 
+### Styling Hooks
+- Do not add new style classes (`Classes="Xxx"`) as a way for applications or other XAML to opt into a style. A class is an unchecked string: no IDE can find its uses, and a misspelled or renamed class silently stops matching with no compile error.
+- Use an attached property on the matching `XxxElement` class instead (`TextElement`, `DialogElement`, `ToolbarElement`, `StatusBarElement`, `SelectionElement`, …) and select it with a property selector, e.g. `[(controls|TextElement.UseDescriptionForeground)=True]`. The XAML compiler checks the property name, and the IDE can find every use.
+- Existing class-based styles stay for compatibility; many are already marked `<!-- Deprecated -->` with an attached-property replacement beside them.
+
 ### Method Body Layout
 - Inside any code block (method body, `if`/`else`, `for`/`while`/`foreach`, `try`/`catch`/`finally`, lambda body, etc.), group related statements into **logical blocks** separated by a single blank line.
 - **Every** logical block is preceded by a single-line `//` comment describing what the block does — including the leading (first) block.
@@ -182,6 +187,7 @@ Rules that apply only within one project — everything above applies solution-w
 - `default` is not passed as an argument — explicit values used instead.
 - `ObservableProperty<T>` fields use the `XxxProp` suffix, never `XxxProperty`; `AvaloniaProperty` fields on controls keep `XxxProperty`.
 - No `x:CompileBindings="False"`; any `{ReflectionBinding}` is there because a compiled binding genuinely cannot express it. `x:CompileBindings="True"` is omitted as redundant.
+- No new style class introduced as a styling hook — an attached property is used instead (see *Styling Hooks*).
 - **Member ordering** is correct: `extension` blocks → inner types → constants → static fields → instance fields → properties and methods interleaved alphabetically. Verify after adding, renaming, or moving any member.
 - Every logical block inside a code block carries its own leading `//` comment, per *Method Body Layout*.
 - Localized strings use the target locale's quoting — `「」` for zh-TW/ja-JP, `“”` for zh-CN, ASCII `'…'` for file names and paths in every locale.

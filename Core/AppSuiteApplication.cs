@@ -3920,7 +3920,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     // Called when a TopLevel be ready.
     void OnTopLevelReady(TopLevel topLevel)
     {
-        this.topLevelFontSizeBindingTokens[topLevel] = topLevel.BindToResource(TextElement.FontSizeProperty, "Double/Window.FontSize");
+        this.topLevelFontSizeBindingTokens[topLevel] = topLevel.BindToResource(Avalonia.Controls.Documents.TextElement.FontSizeProperty, "Double/Window.FontSize");
     }
     
     

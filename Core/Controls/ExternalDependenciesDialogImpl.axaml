@@ -16,7 +16,7 @@
 	<Window.DataTemplates>
 		<DataTemplate DataType="{x:Type as:ExternalDependency}">
 			<StackPanel>
-				<SelectableTextBlock controls:DialogElement.TextRole="ItemsGroupHeader" Text="{Binding Name}"/>
+				<SelectableTextBlock controls:TextElement.Role="DialogItemsGroupHeader" Text="{Binding Name}"/>
 				<Border Classes="Dialog_ItemsGroup_Container">
 					<StackPanel>
 
@@ -25,7 +25,7 @@
 							IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
 							ItemSize="Small">
 
-							<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+							<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 							                     Text="{Binding Description}" 
 							                     TextTrimming="CharacterEllipsis" 
 							                     TextWrapping="Wrap"/>
@@ -35,13 +35,13 @@
 
 						<!-- Priority -->
 						<controls:DialogItem ItemSize="Small">
-							<TextBlock controls:DialogElement.TextRole="Default" Text="{Binding Priority, Converter={x:Static controls:ExternalDependenciesDialogImpl.PriorityConverter}}"/>
+							<TextBlock controls:TextElement.Role="DialogBody" Text="{Binding Priority, Converter={x:Static controls:ExternalDependenciesDialogImpl.PriorityConverter}}"/>
 						</controls:DialogItem>
 						<Separator controls:DialogElement.SeparatorType="Item"/>
 
 						<!-- State & Download -->
 						<controls:DialogItem>
-							<TextBlock controls:DialogElement.TextRole="Default" Foreground="{Binding State, Converter={x:Static controls:ExternalDependenciesDialogImpl.StateBrushConverter}}">
+							<TextBlock controls:TextElement.Role="DialogBody" Foreground="{Binding State, Converter={x:Static controls:ExternalDependenciesDialogImpl.StateBrushConverter}}">
 								<TextBlock.Text>
 									<MultiBinding Converter="{x:Static controls:ExternalDependenciesDialogImpl.StateConverter}">
 										<Binding Path="Type"/>

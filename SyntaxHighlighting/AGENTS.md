@@ -31,6 +31,12 @@ Specialty input controls with live syntax highlighting:
 - **`SyntaxHighlightingTextBlock`** — read-only highlighted text display.
 - **`SelectableSyntaxHighlightingTextBlock`** — user-selectable highlighted text.
 
+## Turning Highlighting Off
+
+`SyntaxHighlightingTextBlock` and `SyntaxHighlightingTextBox` have a styled `IsSyntaxHighlightingEnabled` property (default `true`). While it is `false` the text is shown without highlighting but `DefinitionSet` keeps its value, so a binding to it is never disturbed: the text block falls back to the plain `TextBlock` layout, and the text box passes `null` to its `SyntaxHighlightingTextPresenter` instead of the definition set. It is a styled property because `DefinitionSet` is a direct property, which a style with an activator cannot set. `SelectableSyntaxHighlightingTextBlock` does not have it.
+
+**Selected rows.** Highlighting colours are designed for the normal background, not for the accent fill with white text of a selected `ListBoxItem`, `TreeViewItem` or `ComboBoxItem` (see *Theming: Selection* in `Core/AGENTS.md`). `Themes/Base.axaml` therefore turns highlighting off for a `SyntaxHighlightingTextBlock` whose inherited `SelectionElement.IsLightContentNeeded` is `True`, and sets its `Foreground` to `Brush/Selection.Foreground` too, because the base `SyntaxHighlightingTextBlock` style sets `TextControlForeground` explicitly and the text would otherwise stay dark on the fill. In a light-theme inactive window, where the row turns grey with dark text, highlighting comes back on its own. An application that wants the colours anyway sets `IsSyntaxHighlightingEnabled="True"` locally, which ranks above the style. The text box gets no such style: its `StyleKeyOverride` is `TextBox`, so a `controls|SyntaxHighlightingTextBox` selector would never match under Avalonia 12.
+
 ## Service Initialization (`Controls/SyntaxHighlighting.cs`)
 
 Static entry point: `SyntaxHighlighting.InitializeAsync(IAppSuiteApplication app)`. Handles:

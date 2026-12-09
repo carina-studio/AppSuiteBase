@@ -24,6 +24,10 @@ public class SyntaxHighlightingTextBlock : CarinaStudio.Controls.TextBlock
     /// </summary>
     public static readonly DirectProperty<SyntaxHighlightingTextBlock, bool> IsMaxTokenCountReachedProperty = AvaloniaProperty.RegisterDirect<SyntaxHighlightingTextBlock, bool>(nameof(IsMaxTokenCountReached), t => t.syntaxHighlighter.IsMaxTokenCountReached);
     /// <summary>
+    /// Property of <see cref="IsSyntaxHighlightingEnabled"/>.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsSyntaxHighlightingEnabledProperty = AvaloniaProperty.Register<SyntaxHighlightingTextBlock, bool>(nameof(IsSyntaxHighlightingEnabled), true);
+    /// <summary>
     /// Property of <see cref="MaxTokenCount"/>.
     /// </summary>
     public static readonly DirectProperty<SyntaxHighlightingTextBlock, int> MaxTokenCountProperty = AvaloniaProperty.RegisterDirect<SyntaxHighlightingTextBlock, int>(nameof(MaxTokenCount), t => t.syntaxHighlighter.MaxTokenCount, (t, count) => t.syntaxHighlighter.MaxTokenCount = count);
@@ -97,7 +101,7 @@ public class SyntaxHighlightingTextBlock : CarinaStudio.Controls.TextBlock
         var syntaxHighlighter = this.syntaxHighlighter;
         var definitionSet = syntaxHighlighter.DefinitionSet;
         base.CreateTextLayout(text);
-        if (definitionSet is null || !definitionSet.HasValidDefinitions)
+        if (definitionSet is null || !definitionSet.HasValidDefinitions || !this.IsSyntaxHighlightingEnabled)
             return base.CreateTextLayout(text);
         this.isCreatingTextLayout = true;
         try
@@ -139,6 +143,16 @@ public class SyntaxHighlightingTextBlock : CarinaStudio.Controls.TextBlock
      * Check whether maximum number of token to be highlighted reached or not.
      */
     public bool IsMaxTokenCountReached => this.syntaxHighlighter.IsMaxTokenCountReached;
+
+
+    /// <summary>
+    /// Get or set whether syntax highlighting is enabled or not. Text will be shown without highlighting when disabled, while <see cref="DefinitionSet"/> is kept.
+    /// </summary>
+    public bool IsSyntaxHighlightingEnabled
+    {
+        get => this.GetValue(IsSyntaxHighlightingEnabledProperty);
+        set => this.SetValue(IsSyntaxHighlightingEnabledProperty, value);
+    }
     
     
     /// <summary>
@@ -202,6 +216,11 @@ public class SyntaxHighlightingTextBlock : CarinaStudio.Controls.TextBlock
                     throw new InvalidOperationException();
                 }
             }
+        }
+        else if (property == IsSyntaxHighlightingEnabledProperty)
+        {
+            this.InvalidateTextLayout();
+            this.InvalidateVisual();
         }
         else if (property == TextProperty)
             this.syntaxHighlighter.Text = change.NewValue as string;

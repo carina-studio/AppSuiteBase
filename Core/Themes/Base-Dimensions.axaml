@@ -113,11 +113,15 @@
 	<sys:Double x:Key="Double/Dialog.Separator.Width.Large">28</sys:Double>
 	<sys:Double x:Key="Double/Dialog.Separator.Width.Micro">2</sys:Double>
 	<sys:Double x:Key="Double/Dialog.Separator.Width.Small">4</sys:Double>
+	<!-- Deprecated -->
 	<sys:Double x:Key="Double/Dialog.TextBlock.FontSize">13</sys:Double>
+	<!-- Deprecated -->
 	<sys:Double x:Key="Double/Dialog.TextBlock.FontSize.Description">12</sys:Double>
 	<sys:Double x:Key="Double/Dialog.TextBlock.FontSize.Header1">15</sys:Double>
 	<sys:Double x:Key="Double/Dialog.TextBlock.FontSize.Header2">14</sys:Double>
+	<!-- Deprecated -->
 	<sys:Double x:Key="Double/Dialog.TextBlock.FontSize.ItemsGroupHeader">15</sys:Double>
+	<!-- Deprecated -->
 	<sys:Double x:Key="Double/Dialog.TextBlock.FontSize.Label">13</sys:Double>
 	<Thickness x:Key="Thickness/Dialog.ContentPanel.Margin.Indented">28,0,0,0</Thickness>
 	<Thickness x:Key="Thickness/Dialog.ContentPanel.Padding">20</Thickness>
@@ -146,19 +150,29 @@
 	<Thickness x:Key="Thickness/Dialog.ListBox.Margin">-1,1,0,1</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Border.Header1">0</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Border.Header2">0</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin">0</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Description">0</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Description.BelowCheckBox">28,-6,0,1</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Description.BelowInputControl">0,1,0,0</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Header1">-12,0,-12,10</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Header2">-12,0,-12,8</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.ItemsGroupHeader">0,0,0,8</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Label">0</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Margin.Label.WithControlBelow">0,0,0,2</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Padding.Description">0,0,10,0</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Padding.Header1">12,11,12,11</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Padding.Header2">12,7,12,7</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Padding.ItemsGroupHeader">0,1,0,1</Thickness>
+	<!-- Deprecated -->
 	<Thickness x:Key="Thickness/Dialog.TextBlock.Padding.Label">0,0,10,0</Thickness>
 	<Thickness x:Key="Thickness/Dialog.TreeView.Margin">-1,1,0,1</Thickness>
 
@@ -451,6 +465,22 @@
 	<Thickness x:Key="Thickness/TabItem.Header.Separator.Margin">0,12,0,12</Thickness>
 	<Thickness x:Key="Thickness/TabItem.Header.Separator.Margin.Compact">0,8,0,8</Thickness>
 	<Thickness x:Key="Thickness/TabItem.InsertionIndicator.Margin">0</Thickness>
+
+	<!-- TextBlock -->
+	<sys:Double x:Key="Double/TextBlock.FontSize.Description">12</sys:Double>
+	<sys:Double x:Key="Double/TextBlock.FontSize.DialogBody">13</sys:Double>
+	<sys:Double x:Key="Double/TextBlock.FontSize.DialogItemsGroupHeader">15</sys:Double>
+	<sys:Double x:Key="Double/TextBlock.FontSize.Label">13</sys:Double>
+	<Thickness x:Key="Thickness/TextBlock.Margin.Description">0</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Margin.Description.BelowCheckBox">28,-6,0,1</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Margin.Description.BelowInputControl">0,1,0,0</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Margin.DialogBody">0</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Margin.DialogItemsGroupHeader">0,0,0,8</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Margin.Label">0</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Margin.Label.WithControlBelow">0,0,0,2</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Padding.Description">0,0,10,0</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Padding.DialogItemsGroupHeader">0,1,0,1</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Padding.Label">0,0,10,0</Thickness>
 
 	<!-- TextBox -->
 	<StaticResourceExtension x:Key="TextControlBorderThemeThicknessFocused" ResourceKey="Thickness/Control.Border.Focused"/>

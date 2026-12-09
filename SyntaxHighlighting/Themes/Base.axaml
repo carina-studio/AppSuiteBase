@@ -114,6 +114,10 @@
 	<Style Selector="controls|SyntaxHighlightingTextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource TextControlForeground}"/>
 	</Style>
+	<Style Selector="controls|SyntaxHighlightingTextBlock[(controls|SelectionElement.IsLightContentNeeded)=True]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground}"/>
+		<Setter Property="IsSyntaxHighlightingEnabled" Value="False"/>
+	</Style>
 
 	<!-- SyntaxHighlightingTextBox -->
 	<Style Selector=":is(TextBox):syntaxHighlighted">

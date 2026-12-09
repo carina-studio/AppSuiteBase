@@ -28,11 +28,14 @@
 		<Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
 		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="False"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|DialogElement.TextRole)=Description]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected.WindowInactive}"/>
+	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=Description]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected.WindowInactive}"/>
+	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.UseDescriptionForeground)=True]:is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
 	</Style>
 	<Style Selector=":is(Window)[IsActive=False] :is(abControls|LinkTextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>

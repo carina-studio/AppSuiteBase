@@ -38,59 +38,59 @@
 		<ScrollViewer Name="scrollViewer" HorizontalScrollBarVisibility="Disabled" MaxHeight="500" VerticalScrollBarVisibility="Auto">
 			<StackPanel Classes="Dialog_ContentPanel_WithItemsGroups">
 
-				<TextBlock appControls:DialogElement.TextRole="ItemsGroupHeader" Text="Header1"/>
+				<TextBlock appControls:TextElement.Role="DialogItemsGroupHeader" Text="Header1"/>
 
 				<Border Classes="Dialog_ItemsGroup_Container">
 					<StackPanel>
 
-						<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-						<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description 1"/>
+						<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+						<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description 1"/>
 						<TextBox appControls:DialogElement.IsDialogItemInput="True"/>
-						<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description 2"/>
+						<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description 2"/>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 
-						<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-						<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Selectable description 1"/>
+						<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+						<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Selectable description 1"/>
 						<ToggleSwitch appControls:DialogElement.IsDialogItemInput="True"/>
-						<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Selectable description 2"/>
+						<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Selectable description 2"/>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 
 						<!-- Items with ToggleSwitch -->
 						<appControls:DialogItem>
 							<StackPanel>
 								<StackPanel Orientation="Horizontal">
-									<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+									<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
 									<Button appControls:DialogElement.ButtonRole="ShowInformation">
 										<Image Classes="Icon" Source="{DynamicResource Image/Icon.Information.Outline}"/>
 									</Button>
 								</StackPanel>
-								<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<ToggleSwitch appControls:DialogElement.IsDialogItemInput="True"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem>
 							<StackPanel>
-								<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<abControls:LinkTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" IsVisible="{Binding #toggleSwitch1.IsChecked}" Text="Google" Uri="http://www.google.com/"/>
+								<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<abControls:LinkTextBlock appControls:TextElement.Role="DescriptionBelowLabel" IsVisible="{Binding #toggleSwitch1.IsChecked}" Text="Google" Uri="http://www.google.com/"/>
 							</StackPanel>
 							<ToggleSwitch Name="toggleSwitch1" appControls:DialogElement.IsDialogItemInput="True" IsChecked="True"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem>
-							<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+							<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
 							<ToggleSwitch appControls:DialogElement.IsDialogItemInput="True" IsEnabled="False"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem>
 							<StackPanel>
 								<WrapPanel Background="Gray">
-									<TextBlock appControls:DialogElement.TextRole="Label" Text="Label with looooooooooooooooooooooog text"/>
+									<TextBlock appControls:TextElement.Role="Label" Text="Label with looooooooooooooooooooooog text"/>
 									<Button appControls:DialogElement.ButtonRole="ShowInformation">
 										<Image Classes="Icon" Source="{DynamicResource Image/Icon.Question.Outline}"/>
 									</Button>
 								</WrapPanel>
-								<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description with looooooooooooooooooooooog text"/>
+								<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description with looooooooooooooooooooooog text"/>
 							</StackPanel>
 							<ToggleSwitch appControls:DialogElement.IsDialogItemInput="True"/>
 						</appControls:DialogItem>
@@ -99,8 +99,8 @@
 						<!-- Item with ComboBox -->
 						<appControls:DialogItem>
 							<StackPanel>
-								<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<ComboBox appControls:DialogElement.IsDialogItemInput="True" SelectedIndex="1">
 								<ComboBoxItem>Item 1</ComboBoxItem>
@@ -112,8 +112,8 @@
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem>
 							<StackPanel>
-								<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<ComboBox appControls:DialogElement.IsDialogItemInput="True" IsEnabled="False" SelectedIndex="1">
 								<ComboBoxItem>Item 1</ComboBoxItem>
@@ -127,16 +127,16 @@
 						<!-- Item with TextBox -->
 						<appControls:DialogItem>
 							<StackPanel>
-								<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<TextBox appControls:DialogElement.IsDialogItemInput="True"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem>
 							<StackPanel>
-								<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<TextBox appControls:DialogElement.IsDialogItemInput="True"/>
 						</appControls:DialogItem>
@@ -144,8 +144,8 @@
 						<appControls:DialogItem>
 							<Grid ColumnDefinitions="*,Auto,Auto">
 								<StackPanel VerticalAlignment="Center">
-									<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-									<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" IsVisible="{Binding #isEnabledButton.IsChecked}" Text="Description"/>
+									<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+									<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" IsVisible="{Binding #isEnabledButton.IsChecked}" Text="Description"/>
 								</StackPanel>
 								<ToggleButton Name="isEnabledButton" Content="IsEnabled" Grid.Column="1" IsChecked="{Binding #itemTextBox1.IsEnabled, Mode=TwoWay}"/>
 								<Separator appControls:DialogElement.SeparatorType="Small" Grid.Column="2"/>
@@ -155,8 +155,8 @@
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem>
 							<StackPanel>
-								<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<TextBox appControls:DialogElement.IsDialogItemInput="True" PlaceholderText="Watermark"/>
 						</appControls:DialogItem>
@@ -164,36 +164,36 @@
 						<TextBox appControls:DialogElement.IsDialogItemInput="True" Height="100" TextAlignment="Left"/>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem ItemSize="Small">
-							<TextBlock appControls:DialogElement.TextRole="Label" Text="IP address"/>
+							<TextBlock appControls:TextElement.Role="Label" Text="IP address"/>
 							<abControls:IPAddressTextBox appControls:DialogElement.IsDialogItemInput="True"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="InnerItem"/>
 						<appControls:DialogItem Name="regexItem" ItemSize="Small">
-							<TextBlock appControls:DialogElement.TextRole="Label" Text="Regex"/>
+							<TextBlock appControls:TextElement.Role="Label" Text="Regex"/>
 							<appControls:RegexTextBox Name="regexTextBox" appControls:DialogElement.IsDialogItemInput="True"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="InnerItem"/>
 						<appControls:DialogItem ItemSize="Small">
-							<TextBlock appControls:DialogElement.TextRole="Label" Text="Date and time format"/>
+							<TextBlock appControls:TextElement.Role="Label" Text="Date and time format"/>
 							<appControls:DateTimeFormatTextBox appControls:DialogElement.IsDialogItemInput="True"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="InnerItem"/>
 						<appControls:DialogItem ItemSize="Small">
-							<TextBlock appControls:DialogElement.TextRole="Label" Text="Left label"/>
-							<TextBlock appControls:DialogElement.TextRole="Default" HorizontalAlignment="Right" Text="Right label"/>
+							<TextBlock appControls:TextElement.Role="Label" Text="Left label"/>
+							<TextBlock appControls:TextElement.Role="DialogBody" HorizontalAlignment="Right" Text="Right label"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 
 						<!-- Item with NumericUpDown -->
 						<appControls:DialogItem>
-							<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+							<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
 							<NumericUpDown appControls:DialogElement.IsDialogItemInput="True" Maximum="100" Minimum="0" Value="50"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem>
 							<StackPanel>
-								<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<NumericUpDown appControls:DialogElement.IsDialogItemInput="True" IsEnabled="False" Maximum="100" Minimum="0" Value="50"/>
 						</appControls:DialogItem>
@@ -202,25 +202,25 @@
 						<!-- Item with Slider -->
 						<appControls:DialogItem>
 							<StackPanel>
-								<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<Slider appControls:DialogElement.IsDialogItemInput="True" TickFrequency="10"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 						<appControls:DialogItem>
 							<StackPanel>
-								<SelectableTextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-								<SelectableTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<SelectableTextBlock appControls:TextElement.Role="Label" Text="Label"/>
+								<SelectableTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</StackPanel>
 							<Slider appControls:DialogElement.IsDialogItemInput="True" TickPlacement="None"/>
 						</appControls:DialogItem>
 						<Separator appControls:DialogElement.SeparatorType="Item"/>
 
-						<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+						<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
 						<ComboBox Classes="Dialog_ComboBox"/>
 						<Border BorderBrush="{DynamicResource TextControlForeground}" BorderThickness="1">
-							<abControls:LinkTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Google" Uri="http://www.google.com/"/>
+							<abControls:LinkTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Google" Uri="http://www.google.com/"/>
 						</Border>
 						<StackPanel Orientation="Horizontal">
 							<Border BorderBrush="{DynamicResource TextControlForeground}" BorderThickness="1" VerticalAlignment="Top">
@@ -230,33 +230,33 @@
 											<GeometryDrawing Brush="{DynamicResource Brush/Icon.Dialog.Description}" Geometry="{StaticResource Geometry/Icon.Information.Outline}"/>
 										</DrawingImage>
 									</Image>
-									<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Grid.Column="1" Text="說明文字"/>
+									<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Grid.Column="1" Text="說明文字"/>
 								</Grid>
 							</Border>
 							<Border BorderBrush="{DynamicResource TextControlForeground}" BorderThickness="1" VerticalAlignment="Top">
-								<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+								<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 							</Border>
 						</StackPanel>
 						<StackPanel Orientation="Horizontal">
 							<Border BorderBrush="{DynamicResource TextControlForeground}" BorderThickness="1" VerticalAlignment="Top">
 								<Grid ColumnDefinitions="Auto,*">
 									<Image appControls:DialogElement.IconType="DescriptionBelowLabel" Source="{StaticResource Image/Icon.Warning.Outline.Colored.Gradient}"/>
-									<TextBlock appControls:DialogElement.TextRole="WarningDescriptionBelowLabel" Grid.Column="1" Text="Description (Warning)"/>
+									<TextBlock appControls:TextElement.Role="WarningDescriptionBelowLabel" Grid.Column="1" Text="Description (Warning)"/>
 								</Grid>
 							</Border>
 							<Border BorderBrush="{DynamicResource TextControlForeground}" BorderThickness="1" VerticalAlignment="Top">
-								<TextBlock appControls:DialogElement.TextRole="WarningDescriptionBelowLabel" Text="說明文字"/>
+								<TextBlock appControls:TextElement.Role="WarningDescriptionBelowLabel" Text="說明文字"/>
 							</Border>
 						</StackPanel>
 						<StackPanel Orientation="Horizontal">
 							<Border BorderBrush="{DynamicResource TextControlForeground}" BorderThickness="1" VerticalAlignment="Top">
 								<Grid ColumnDefinitions="Auto,*">
 									<Image appControls:DialogElement.IconType="DescriptionBelowLabel" Source="{StaticResource Image/Icon.Error.Outline.Colored}"/>
-									<TextBlock appControls:DialogElement.TextRole="ErrorDescriptionBelowLabel" Grid.Column="1" Text="Description (Error)"/>
+									<TextBlock appControls:TextElement.Role="ErrorDescriptionBelowLabel" Grid.Column="1" Text="Description (Error)"/>
 								</Grid>
 							</Border>
 							<Border BorderBrush="{DynamicResource TextControlForeground}" BorderThickness="1" VerticalAlignment="Top">
-								<TextBlock appControls:DialogElement.TextRole="ErrorDescriptionBelowLabel" Text="Description"/>
+								<TextBlock appControls:TextElement.Role="ErrorDescriptionBelowLabel" Text="Description"/>
 							</Border>
 						</StackPanel>
 
@@ -270,7 +270,7 @@
 							<ColumnDefinition SharedSizeGroup="label" Width="Auto"/>
 							<ColumnDefinition Width="*"/>
 						</Grid.ColumnDefinitions>
-						<TextBlock appControls:DialogElement.TextRole="Label" Text="User name"/>
+						<TextBlock appControls:TextElement.Role="Label" Text="User name"/>
 						<TextBox Classes="Dialog_TextBox" Grid.Column="1"/>
 					</Grid>
 					<!--Separator appControls:DialogElement.SeparatorType="Item"/-->
@@ -279,47 +279,47 @@
 							<ColumnDefinition SharedSizeGroup="label" Width="Auto"/>
 							<ColumnDefinition Width="*"/>
 						</Grid.ColumnDefinitions>
-						<TextBlock appControls:DialogElement.TextRole="Label" Text="Password"/>
+						<TextBlock appControls:TextElement.Role="Label" Text="Password"/>
 						<TextBox Classes="Dialog_TextBox" Grid.Column="1"/>
 					</Grid>
 				</StackPanel>
 				<Separator appControls:DialogElement.SeparatorType="Large"/>
 
-				<TextBlock appControls:DialogElement.TextRole="ItemsGroupHeader" Text="Header2"/>
+				<TextBlock appControls:TextElement.Role="DialogItemsGroupHeader" Text="Header2"/>
 
 				<Border Classes="Dialog_ItemsGroup_Container">
 					<StackPanel>
 
-						<TextBlock appControls:DialogElement.TextRole="LabelAboveInputControl" Text="Label"/>
+						<TextBlock appControls:TextElement.Role="LabelAboveInputControl" Text="Label"/>
 						<TextBox Classes="Dialog_TextBox"/>
-						<TextBlock appControls:DialogElement.TextRole="DescriptionBelowInputControl" Text="Description below input control."/>
+						<TextBlock appControls:TextElement.Role="DescriptionBelowInputControl" Text="Description below input control."/>
 						<Grid ColumnDefinitions="Auto,*">
 							<Image appControls:DialogElement.IconType="DescriptionBelowInputControl">
 								<DrawingImage>
 									<GeometryDrawing Brush="{DynamicResource Brush/Icon.Dialog.Description}" Geometry="{StaticResource Geometry/Icon.Information.Outline}"/>
 								</DrawingImage>
 							</Image>
-							<TextBlock appControls:DialogElement.TextRole="DescriptionBelowInputControl" Grid.Column="1" Text="Description below input control (with icon)."/>
+							<TextBlock appControls:TextElement.Role="DescriptionBelowInputControl" Grid.Column="1" Text="Description below input control (with icon)."/>
 						</Grid>
 						<Grid ColumnDefinitions="Auto,*">
 							<Image appControls:DialogElement.IconType="DescriptionBelowInputControl" Source="{StaticResource Image/Icon.Warning.Outline.Colored.Gradient}"/>
-							<TextBlock appControls:DialogElement.TextRole="WarningDescriptionBelowInputControl" Grid.Column="1" Text="Description below input control (Warning)."/>
+							<TextBlock appControls:TextElement.Role="WarningDescriptionBelowInputControl" Grid.Column="1" Text="Description below input control (Warning)."/>
 						</Grid>
 						<Grid ColumnDefinitions="Auto,*">
 							<Image appControls:DialogElement.IconType="DescriptionBelowInputControl" Source="{StaticResource Image/Icon.Error.Outline.Colored}"/>
-							<TextBlock appControls:DialogElement.TextRole="ErrorDescriptionBelowInputControl" Grid.Column="1" Text="Description below input control (Error)."/>
+							<TextBlock appControls:TextElement.Role="ErrorDescriptionBelowInputControl" Grid.Column="1" Text="Description below input control (Error)."/>
 						</Grid>
 
 					</StackPanel>
 				</Border>
 				<Separator appControls:DialogElement.SeparatorType="Large"/>
 
-				<TextBlock appControls:DialogElement.TextRole="ItemsGroupHeader" Text="Header1"/>
+				<TextBlock appControls:TextElement.Role="DialogItemsGroupHeader" Text="Header1"/>
 
 				<appControls:DatePicker HorizontalAlignment="Stretch"/>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 				
-				<TextBlock appControls:DialogElement.TextRole="LabelAboveInputControl" Text="ListBox"/>
+				<TextBlock appControls:TextElement.Role="LabelAboveInputControl" Text="ListBox"/>
 				<StackPanel Classes="Dialog_FullWidthControl_Container">
 					<ListBox appControls:DialogElement.IsDialogItemInput="True">
 						<ListBoxItem>Item 1</ListBoxItem>
@@ -331,7 +331,7 @@
 				</StackPanel>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
-				<TextBlock appControls:DialogElement.TextRole="LabelAboveInputControl" Text="ListBox"/>
+				<TextBlock appControls:TextElement.Role="LabelAboveInputControl" Text="ListBox"/>
 				<Grid Classes="Dialog_FullWidthControl_Container" ColumnDefinitions="*,Auto">
 					<ListBox Classes="Dialog_ListBox">
 						<ListBoxItem>Item 1</ListBoxItem>
@@ -345,67 +345,67 @@
 				</Grid>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
-				<TextBlock appControls:DialogElement.TextRole="LabelAboveInputControl" Text="Label"/>
+				<TextBlock appControls:TextElement.Role="LabelAboveInputControl" Text="Label"/>
 				<appControls:RegexTextBox Classes="Dialog_TextBox"/>
 				<appControls:StringInterpolationFormatTextBox Classes="Dialog_TextBox"/>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
-				<TextBlock Name="radioButtonLabel" appControls:DialogElement.TextRole="Label" Text="Label"/>
+				<TextBlock Name="radioButtonLabel" appControls:TextElement.Role="Label" Text="Label"/>
 				<RadioButton Classes="Dialog_RadioButton" Content="RadioButton"/>
 				<StackPanel Classes="Dialog_ContentPanel_Indented">
-					<TextBlock appControls:DialogElement.TextRole="Default" Text="Indented content"/>
+					<TextBlock appControls:TextElement.Role="DialogBody" Text="Indented content"/>
 					<StackPanel Classes="Dialog_ContentPanel_Indented">
-						<TextBlock appControls:DialogElement.TextRole="Default" Text="Indented content"/>
+						<TextBlock appControls:TextElement.Role="DialogBody" Text="Indented content"/>
 					</StackPanel>
 				</StackPanel>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
-				<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
+				<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
 				<CheckBox Classes="Dialog_CheckBox" Content="CheckBox"/>
 				<StackPanel Classes="Dialog_ContentPanel_Indented">
-					<TextBlock appControls:DialogElement.TextRole="Default" Text="Indented content"/>
+					<TextBlock appControls:TextElement.Role="DialogBody" Text="Indented content"/>
 					<StackPanel Classes="Dialog_ContentPanel_Indented">
-						<TextBlock appControls:DialogElement.TextRole="Default" Text="Indented content"/>
+						<TextBlock appControls:TextElement.Role="DialogBody" Text="Indented content"/>
 					</StackPanel>
 				</StackPanel>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
 				<StackPanel Orientation="Horizontal">
 					<Image appControls:DialogElement.IconType="Default" Source="{DynamicResource Image/Icon.Information}"/>
-					<abControls:LinkTextBlock appControls:DialogElement.TextRole="LabelNextToIcon" Text="Icon" Uri="https://github.com/carina-studio" VerticalAlignment="Center"/>
+					<abControls:LinkTextBlock appControls:TextElement.Role="LabelNextToIcon" Text="Icon" Uri="https://github.com/carina-studio" VerticalAlignment="Center"/>
 				</StackPanel>
 				<Separator appControls:DialogElement.SeparatorType="Small"/>
 				<StackPanel IsEnabled="False" Orientation="Horizontal">
 					<Image appControls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.Add}"/>
-					<abControls:LinkTextBlock appControls:DialogElement.TextRole="LabelNextToIcon" Text="Icon" Uri="https://github.com/carina-studio" VerticalAlignment="Center"/>
+					<abControls:LinkTextBlock appControls:TextElement.Role="LabelNextToIcon" Text="Icon" Uri="https://github.com/carina-studio" VerticalAlignment="Center"/>
 				</StackPanel>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 				<StackPanel Orientation="Horizontal">
 					<Image appControls:DialogElement.IconType="Default" Source="{DynamicResource Image/Icon.OpenFile}"/>
-					<TextBlock appControls:DialogElement.TextRole="LabelNextToIcon" Text="Icon"/>
+					<TextBlock appControls:TextElement.Role="LabelNextToIcon" Text="Icon"/>
 				</StackPanel>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
-				<TextBlock appControls:DialogElement.TextRole="Default" Text="Label"/>
+				<TextBlock appControls:TextElement.Role="DialogBody" Text="Label"/>
 				<NumericUpDown Classes="Dialog_NumericUpDown"/>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
-				<TextBlock appControls:DialogElement.TextRole="Default" Text="Label"/>
+				<TextBlock appControls:TextElement.Role="DialogBody" Text="Label"/>
 				<ListBox Classes="Dialog_ListBox" Height="100"/>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
-				<TextBlock appControls:DialogElement.TextRole="Default" Text="Label"/>
+				<TextBlock appControls:TextElement.Role="DialogBody" Text="Label"/>
 				<ToggleSwitch Classes="Dialog_ToggleSwitch"/>
-				<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+				<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 				<Separator appControls:DialogElement.SeparatorType="Default"/>
 
 				<appControls:GroupBox Header="Header" HorizontalContentAlignment="Stretch">
 					<StackPanel>
-						<TextBlock appControls:DialogElement.TextRole="Default" Text="Theme"/>
+						<TextBlock appControls:TextElement.Role="DialogBody" Text="Theme"/>
 						<ComboBox Classes="Dialog_ComboBox" ItemsSource="{Binding ThemeModes}" SelectedItem="{Binding ThemeMode, Mode=TwoWay}"/>
 						<Separator appControls:DialogElement.SeparatorType="Default"/>
 
-						<TextBlock appControls:DialogElement.TextRole="Default" Text="Label"/>
+						<TextBlock appControls:TextElement.Role="DialogBody" Text="Label"/>
 						<TextBox Classes="Dialog_TextBox"/>
 					</StackPanel>
 				</appControls:GroupBox>
@@ -414,10 +414,10 @@
 				<Grid ColumnDefinitions="Auto,*">
 					<Image appControls:DialogElement.IconType="Large" Source="{StaticResource Image/Icon.Information.Colored}" VerticalAlignment="Top"/>
 					<StackPanel Grid.Column="1">
-						<TextBlock appControls:DialogElement.TextRole="Default" Text="Line1"/>
-						<TextBlock appControls:DialogElement.TextRole="Default" Text="Line2"/>
-						<TextBlock appControls:DialogElement.TextRole="Default" Text="Line3"/>
-						<TextBlock appControls:DialogElement.TextRole="Default" Text="Line4"/>
+						<TextBlock appControls:TextElement.Role="DialogBody" Text="Line1"/>
+						<TextBlock appControls:TextElement.Role="DialogBody" Text="Line2"/>
+						<TextBlock appControls:TextElement.Role="DialogBody" Text="Line3"/>
+						<TextBlock appControls:TextElement.Role="DialogBody" Text="Line4"/>
 					</StackPanel>
 				</Grid>
 				

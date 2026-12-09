@@ -58,9 +58,9 @@
 				<!-- Message -->
 				<Panel IsVisible="{Binding !IsPreparingForUpdate}">
 					<Panel IsVisible="{Binding !IsCheckingForUpdate}">
-						<TextBlock controls:DialogElement.TextRole="Default" Opacity="0" Text=" "/> <!-- [Workaround] Reserve space to prevent unexpected layout -->
+						<TextBlock controls:TextElement.Role="DialogBody" Opacity="0" Text=" "/> <!-- [Workaround] Reserve space to prevent unexpected layout -->
 						<abControls:FormattedTextBlock Arg1="{Binding #dialog.Application.Name}" 
-						                               controls:DialogElement.TextRole="Default" 
+						                               controls:TextElement.Role="DialogBody" 
 						                               FontWeight="Bold" 
 						                               Format="{asXaml:StringResource ApplicationUpdateDialog.LatestVersion}" 
 						                               IsVisible="{Binding IsLatestVersion}" 
@@ -69,19 +69,19 @@
 						<StackPanel IsVisible="{Binding !IsLatestVersion}" Orientation="Vertical">
 							<abControls:FormattedTextBlock Arg1="{Binding #dialog.Application.Name}" 
 							                               Arg2="{Binding UpdateVersionString}" 
-							                               controls:DialogElement.TextRole="Default" 
+							                               controls:TextElement.Role="DialogBody" 
 							                               FontWeight="Bold" Format="{asXaml:StringResource ApplicationUpdateDialog.NewVersionFound}" 
 							                               TextTrimming="CharacterEllipsis" 
 							                               TextWrapping="NoWrap"/>
-							<abControls:LinkTextBlock controls:DialogElement.TextRole="DescriptionBelowLabel" 
+							<abControls:LinkTextBlock controls:TextElement.Role="DescriptionBelowLabel" 
 							                          IsVisible="{Binding HasReleasePageUri}"
 							                          Text="{asXaml:StringResource ApplicationUpdateDialog.ReleasePage}" 
 							                          Uri="{Binding ReleasePageUri}"/>
 						</StackPanel>
 					</Panel>
-					<TextBlock controls:DialogElement.TextRole="Default" IsVisible="{Binding IsCheckingForUpdate}" Text="{asXaml:StringResource ApplicationUpdateDialog.CheckingForUpdate}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+					<TextBlock controls:TextElement.Role="DialogBody" IsVisible="{Binding IsCheckingForUpdate}" Text="{asXaml:StringResource ApplicationUpdateDialog.CheckingForUpdate}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
 				</Panel>
-				<TextBlock controls:DialogElement.TextRole="Default" IsVisible="{Binding IsPreparingForUpdate}" Text="{Binding UpdatePreparationMessage}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+				<TextBlock controls:TextElement.Role="DialogBody" IsVisible="{Binding IsPreparingForUpdate}" Text="{Binding UpdatePreparationMessage}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
 
 				<!-- Progress bar -->
 				<StackPanel IsVisible="{Binding IsPreparingForUpdate}" Orientation="Vertical">
@@ -96,7 +96,7 @@
 				<Separator controls:DialogElement.SeparatorType="Default"/>
 				<CheckBox Classes="Dialog_CheckBox" Content="{asXaml:StringResource ApplicationOptions.NotifyApplicationUpdate}" IsChecked="{Binding NotifyApplicationUpdate, Mode=TwoWay}"/>
 				<CheckBox Classes="Dialog_CheckBox" Content="{asXaml:StringResource ApplicationOptions.AcceptNonStableApplicationUpdate}" IsChecked="{Binding AcceptNonStableApplicationUpdate, Mode=TwoWay}" IsEnabled="{Binding !IsCheckingForUpdate}"/>
-				<TextBlock controls:DialogElement.TextRole="DescriptionBelowCheckBox" Text="{asXaml:StringResource ApplicationUpdateDialog.AcceptNonStableApplicationUpdate.Description}"/>
+				<TextBlock controls:TextElement.Role="DescriptionBelowCheckBox" Text="{asXaml:StringResource ApplicationUpdateDialog.AcceptNonStableApplicationUpdate.Description}"/>
 			</StackPanel>
 			
 		</Grid>

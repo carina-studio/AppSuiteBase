@@ -181,14 +181,14 @@
 						<Separator controls:DialogElement.SeparatorType="Large"/>
 
 						<!-- System info -->
-						<TextBlock controls:DialogElement.TextRole="ItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.SystemInformation}"/>
+						<TextBlock controls:TextElement.Role="DialogItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.SystemInformation}"/>
 						<Border Classes="Dialog_ItemsGroup_Container">
 							<StackPanel>
 
 								<!-- Device name -->
 								<controls:DialogItem ItemSize="Small">
-									<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.DeviceName}"/>
-									<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+									<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.DeviceName}"/>
+									<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 									                     HorizontalAlignment="Right" 
 									                     Text="{x:Static sys:Environment.MachineName}" 
 									                     TextTrimming="CharacterEllipsis"/>
@@ -197,8 +197,8 @@
 
 								<!-- Operating system -->
 								<controls:DialogItem ItemSize="Small">
-									<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.OperatingSystem}"/>
-									<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+									<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.OperatingSystem}"/>
+									<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 									                     HorizontalAlignment="Right" 
 									                     Text="{Binding OperatingSystemDescription}" 
 									                     TextTrimming="CharacterEllipsis"/>
@@ -207,8 +207,8 @@
 
 								<!-- Framework version -->
 								<controls:DialogItem ItemSize="Small">
-									<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.FrameworkVersion}"/>
-									<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+									<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.FrameworkVersion}"/>
+									<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 									                     HorizontalAlignment="Right" 
 									                     Text="{Binding FrameworkVersion}" 
 									                     TextTrimming="CharacterEllipsis"/>
@@ -218,8 +218,8 @@
 								<!-- Processor count -->
 								<StackPanel IsVisible="{Binding #window.Application.IsDebugMode}">
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.ProcessorCount}"/>
-										<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.ProcessorCount}"/>
+										<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 										                     HorizontalAlignment="Right" 
 										                     Text="{Binding Source={x:Static sys:Environment.ProcessorCount}}" 
 										                     TextTrimming="CharacterEllipsis"/>
@@ -230,8 +230,8 @@
 								<!-- Total physical memory -->
 								<StackPanel IsVisible="{Binding #window.HasTotalPhysicalMemory}">
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.TotalPhysicalMemory}"/>
-										<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.TotalPhysicalMemory}"/>
+										<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 										                     HorizontalAlignment="Right" 
 										                     Text="{Binding #window.Application.HardwareInfo.TotalPhysicalMemory, Converter={x:Static converters:FileSizeConverter.Default}}" 
 										                     TextTrimming="CharacterEllipsis"/>
@@ -241,11 +241,11 @@
 
 								<!-- Network connection -->
 								<controls:DialogItem ItemSize="Small">
-									<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.NetworkConnection}"/>
+									<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.NetworkConnection}"/>
 									<Panel>
 										<SelectableTextBlock IsVisible="{Binding !IsNetworkConnected, Source={x:Static net:NetworkManager.Default}}" Text="{xaml:StringResource ApplicationInfoDialog.NetworkConnection.Disconnected}" TextTrimming="CharacterEllipsis"/>
 										<abControls:FormattedSelectableTextBlock Arg1="{Binding PublicIPAddress, Source={x:Static net:NetworkManager.Default}}" 
-										                                         controls:DialogElement.TextRole="Default" 
+										                                         controls:TextElement.Role="DialogBody" 
 										                                         Format="{xaml:StringResource ApplicationInfoDialog.NetworkConnection.Format}" 
 										                                         HorizontalAlignment="Right" 
 										                                         IsVisible="{Binding IsNetworkConnected, Source={x:Static net:NetworkManager.Default}}" 
@@ -261,11 +261,11 @@
 											}">
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.PrimaryNetworkInterface}"/>
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.PrimaryNetworkInterface}"/>
 										<abControls:FormattedSelectableTextBlock Arg1="{Binding PrimaryInterfaceName, Source={x:Static net:NetworkManager.Default}}" 
 										                                         Arg2="{Binding PrimaryInterfaceType, Converter={x:Static controls:ApplicationInfoDialogImpl.NetworkInterfaceTypeConverter}, Source={x:Static net:NetworkManager.Default}}" 
 										                                         Arg3="{Binding #window.PrimaryNetworkInterfacePhysicalAddress}" 
-										                                         controls:DialogElement.TextRole="Default" 
+										                                         controls:TextElement.Role="DialogBody" 
 										                                         Format="{xaml:StringResource ApplicationInfoDialog.PrimaryNetworkInterface.Format}" 
 										                                         HorizontalAlignment="Right" 
 										                                         TextTrimming="CharacterEllipsis"/>
@@ -278,9 +278,9 @@
 									<!-- Screen pixel density -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.Screen.PixelDensity}"/>
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.Screen.PixelDensity}"/>
 										<abControls:FormattedSelectableTextBlock Arg1="{Binding #window.ScreenPixelDensity}" 
-										                                         controls:DialogElement.TextRole="Default" 
+										                                         controls:TextElement.Role="DialogBody" 
 										                                         Format="{xaml:StringResource ApplicationInfoDialog.Screen.PixelDensity.Format}" 
 										                                         HorizontalAlignment="Right"
 										                                         TextTrimming="CharacterEllipsis"/>
@@ -289,10 +289,10 @@
 									<!-- Screen size -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.Screen.Size}"/>
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.Screen.Size}"/>
 										<abControls:FormattedSelectableTextBlock Arg1="{Binding #window.PhysicalScreenSize, Converter={x:Static controls:ApplicationInfoDialogImpl.SizeToStringConverter}}" 
 										                                         Arg2="{Binding #window.ScreenSize, Converter={x:Static controls:ApplicationInfoDialogImpl.SizeToStringConverter}}" 
-										                                         controls:DialogElement.TextRole="Default" 
+										                                         controls:TextElement.Role="DialogBody" 
 										                                         Format="{xaml:StringResource ApplicationInfoDialog.Screen.Size.Format}"
 										                                         HorizontalAlignment="Right"
 										                                         TextTrimming="CharacterEllipsis"/>
@@ -301,10 +301,10 @@
 									<!-- Working area -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.Screen.WorkingArea}"/>
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.Screen.WorkingArea}"/>
 										<abControls:FormattedSelectableTextBlock Arg1="{Binding #window.PhysicalScreenWorkingArea, Converter={x:Static controls:ApplicationInfoDialogImpl.RectToStringConverter}}" 
 										                                         Arg2="{Binding #window.ScreenWorkingArea, Converter={x:Static controls:ApplicationInfoDialogImpl.RectToStringConverter}}" 
-										                                         controls:DialogElement.TextRole="Default" 
+										                                         controls:TextElement.Role="DialogBody" 
 										                                         Format="{xaml:StringResource ApplicationInfoDialog.Screen.WorkingArea.Format}" 
 										                                         HorizontalAlignment="Right"
 										                                         TextTrimming="CharacterEllipsis"/>
@@ -316,14 +316,14 @@
 						<Separator controls:DialogElement.SeparatorType="Large"/>
 
 						<!-- Process info -->
-						<TextBlock controls:DialogElement.TextRole="ItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.ProcessInformation}"/>
+						<TextBlock controls:TextElement.Role="DialogItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.ProcessInformation}"/>
 						<Border Classes="Dialog_ItemsGroup_Container">
 							<StackPanel>
 
 								<!-- Process ID -->
 								<controls:DialogItem ItemSize="Small">
-									<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.ProcessId}"/>
-									<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+									<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.ProcessId}"/>
+									<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 									                     HorizontalAlignment="Right"
 									                     Text="{Binding #window.Application.ProcessInfo.ProcessId, Mode=OneTime}" 
 									                     TextTrimming="CharacterEllipsis"/>
@@ -332,8 +332,8 @@
 
 								<!-- Thread count -->
 								<controls:DialogItem ItemSize="Small">
-									<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.ThreadCount}"/>
-									<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+									<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.ThreadCount}"/>
+									<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 									                     HorizontalAlignment="Right"
 									                     Text="{Binding #window.Application.ProcessInfo.ThreadCount}" 
 									                     TextTrimming="CharacterEllipsis"/>
@@ -342,9 +342,9 @@
 
 								<!-- CPU usage -->
 								<controls:DialogItem ItemSize="Small">
-									<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.CpuUsage}"/>
+									<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.CpuUsage}"/>
 									<abControls:FormattedSelectableTextBlock Arg1="{Binding #window.Application.ProcessInfo.CpuUsagePercentage}" 
-									                                         controls:DialogElement.TextRole="Default" 
+									                                         controls:TextElement.Role="DialogBody" 
 									                                         Format="{xaml:StringResource ApplicationInfoDialog.CpuUsage.Format}" 
 									                                         HorizontalAlignment="Right"
 									                                         TextTrimming="CharacterEllipsis"/>
@@ -353,8 +353,8 @@
 
 								<!-- Private memory usage -->
 								<controls:DialogItem ItemSize="Small">
-									<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.PrivateMemoryUsage}"/>
-									<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+									<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.PrivateMemoryUsage}"/>
+									<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 									                     HorizontalAlignment="Right"
 									                     Text="{Binding #window.Application.ProcessInfo.PrivateMemoryUsage, Converter={x:Static converters:FileSizeConverter.Default}}" 
 									                     TextTrimming="CharacterEllipsis"/>
@@ -366,8 +366,8 @@
 									<!-- Managed heap size -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.ManagedHeapSize}"/>
-										<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.ManagedHeapSize}"/>
+										<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 										                     HorizontalAlignment="Right"
 										                     Text="{Binding #window.Application.ProcessInfo.ManagedHeapSize, Converter={x:Static converters:FileSizeConverter.Default}}" 
 										                     TextTrimming="CharacterEllipsis"/>
@@ -376,8 +376,8 @@
 									<!-- Managed heap usage -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.ManagedHeapUsage}"/>
-										<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.ManagedHeapUsage}"/>
+										<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 										                     HorizontalAlignment="Right"
 										                     Text="{Binding #window.Application.ProcessInfo.ManagedHeapUsage, Converter={x:Static converters:FileSizeConverter.Default}}" 
 										                     TextTrimming="CharacterEllipsis"/>
@@ -386,9 +386,9 @@
 									<!-- GC frequency -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.GCFrequency}"/>
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.GCFrequency}"/>
 										<abControls:FormattedSelectableTextBlock Arg1="{Binding #window.Application.ProcessInfo.GCFrequency}" 
-										                                         controls:DialogElement.TextRole="Default" 
+										                                         controls:TextElement.Role="DialogBody" 
 										                                         Format="{xaml:StringResource ApplicationInfoDialog.GCFrequency.Format}" 
 										                                         HorizontalAlignment="Right"
 										                                         TextTrimming="CharacterEllipsis"/>
@@ -397,8 +397,8 @@
 									<!-- Finalization pending count -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.FinalizationPendingCount}"/>
-										<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.FinalizationPendingCount}"/>
+										<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 										                     HorizontalAlignment="Right"
 										                     Text="{Binding #window.Application.ProcessInfo.FinalizationPendingCount}" 
 										                     TextTrimming="CharacterEllipsis"/>
@@ -412,8 +412,8 @@
 									<!-- Running script count -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.RunningScriptCount}"/>
-										<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.RunningScriptCount}"/>
+										<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 										                     HorizontalAlignment="Right"
 										                     Text="{Binding RunningScriptCount, Source={x:Static scripting:ScriptManager.Default}}" 
 										                     TextTrimming="CharacterEllipsis"/>
@@ -422,8 +422,8 @@
 									<!-- Script running loading -->
 									<Separator controls:DialogElement.SeparatorType="Item"/>
 									<controls:DialogItem ItemSize="Small">
-										<TextBlock controls:DialogElement.TextRole="Label" Text="{xaml:StringResource ApplicationInfoDialog.ScriptRunningLoading}"/>
-										<SelectableTextBlock controls:DialogElement.TextRole="Default" 
+										<TextBlock controls:TextElement.Role="Label" Text="{xaml:StringResource ApplicationInfoDialog.ScriptRunningLoading}"/>
+										<SelectableTextBlock controls:TextElement.Role="DialogBody" 
 										                     HorizontalAlignment="Right"
 										                     Text="{Binding ScriptRunningLoading, Source={x:Static scripting:ScriptManager.Default}, Converter={x:Static converters:RatioToPercentageConverter.Default}}" 
 										                     TextTrimming="CharacterEllipsis"/>
@@ -437,7 +437,7 @@
 
 						<!-- Activated products -->
 						<StackPanel Name="productListSectionPanel">
-							<TextBlock controls:DialogElement.TextRole="ItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.Products}"/>
+							<TextBlock controls:TextElement.Role="DialogItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.Products}"/>
 							<Border Classes="Dialog_ItemsGroup_Container">
 								<StackPanel Name="productListPanel"/>
 							</Border>
@@ -445,7 +445,7 @@
 						</StackPanel>
 
 						<!-- Assemblies (Header) -->
-						<TextBlock controls:DialogElement.TextRole="ItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.Assemblies}"/>
+						<TextBlock controls:TextElement.Role="DialogItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.Assemblies}"/>
 						<Border Classes="Dialog_ItemsGroup_Container">
 							<StackPanel>
 
@@ -455,17 +455,17 @@
 								<!-- Expand/Collapse -->
 								<Separator controls:DialogElement.SeparatorType="Item" IsVisible="{Binding #window.IsAssembliesPanelExpanded}"/>
 								<controls:DialogItem ItemSize="Small">
-									<abControls:FormattedTextBlock controls:DialogElement.TextRole="Label" 
+									<abControls:FormattedTextBlock controls:TextElement.Role="Label" 
 									                               Arg1="{Binding Assemblies.Count}" 
 									                               Format="{xaml:StringResource ApplicationInfoDialog.Assemblies.Description}"
 									                               Opacity="{Binding #window.IsAssembliesPanelExpanded, Converter={x:Static abConverters:BooleanToValueConverters.BooleanToOpacityInverted}}"/>
 									<StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
 										<abControls:LinkTextBlock Command="{Binding #window.ExpandAssembliesPanel}" 
-										                          controls:DialogElement.TextRole="Default" 
+										                          controls:TextElement.Role="DialogBody" 
 										                          HorizontalAlignment="Right" IsVisible="{Binding !#window.IsAssembliesPanelExpanded}" 
 										                          Text="{xaml:StringResource Common.ShowMore}"/>
 										<abControls:LinkTextBlock Command="{Binding #window.CollapseAssembliesPanel}" 
-										                          controls:DialogElement.TextRole="Default" 
+										                          controls:TextElement.Role="DialogBody" 
 										                          HorizontalAlignment="Right" IsVisible="{Binding #window.IsAssembliesPanelExpanded}" 
 										                          Text="{xaml:StringResource Common.ShowLess}"/>
 									</StackPanel>
@@ -476,7 +476,7 @@
 						<Separator controls:DialogElement.SeparatorType="Large"/>
 						
 						<!-- Other information -->
-						<TextBlock controls:DialogElement.TextRole="ItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.Other}"/>
+						<TextBlock controls:TextElement.Role="DialogItemsGroupHeader" Text="{xaml:StringResource ApplicationInfoDialog.Other}"/>
 						<Border Classes="Dialog_ItemsGroup_Container">
 							<StackPanel>
 
@@ -485,7 +485,7 @@
 									<controls:DialogItem ItemSize="Small">
 										<StackPanel Orientation="Horizontal">
 											<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.PayPal.Outline.Colored}"/>
-											<abControls:LinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Text="{xaml:StringResource ApplicationInfoDialog.DonateWithPayPal}" Uri="{Binding PayPalUri}"/>
+											<abControls:LinkTextBlock controls:TextElement.Role="LabelNextToIcon" Text="{xaml:StringResource ApplicationInfoDialog.DonateWithPayPal}" Uri="{Binding PayPalUri}"/>
 										</StackPanel>
 									</controls:DialogItem>
 									<Separator controls:DialogElement.SeparatorType="Item"/>
@@ -496,7 +496,7 @@
 									<controls:DialogItem ItemSize="Small">
 										<StackPanel Orientation="Horizontal">
 											<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.Website}"/>
-											<abControls:FormattedLinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Arg1="{Binding Application.Name}" Format="{xaml:StringResource ApplicationInfoDialog.Website}" Uri="{Binding WebsiteUri}"/>
+											<abControls:FormattedLinkTextBlock controls:TextElement.Role="LabelNextToIcon" Arg1="{Binding Application.Name}" Format="{xaml:StringResource ApplicationInfoDialog.Website}" Uri="{Binding WebsiteUri}"/>
 										</StackPanel>
 									</controls:DialogItem>
 									<Separator controls:DialogElement.SeparatorType="Item"/>
@@ -507,7 +507,7 @@
 									<controls:DialogItem ItemSize="Small">
 										<StackPanel Orientation="Horizontal">
 											<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.UserAgreement.Outline}"/>
-											<abControls:LinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Command="{Binding #window.ShowUserAgreement}" Text="{xaml:StringResource Common.UserAgreement.WithDialog}"/>
+											<abControls:LinkTextBlock controls:TextElement.Role="LabelNextToIcon" Command="{Binding #window.ShowUserAgreement}" Text="{xaml:StringResource Common.UserAgreement.WithDialog}"/>
 										</StackPanel>
 									</controls:DialogItem>
 									<Separator controls:DialogElement.SeparatorType="Item"/>
@@ -518,7 +518,7 @@
 									<controls:DialogItem ItemSize="Small">
 										<StackPanel Orientation="Horizontal">
 											<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.PrivacyPolicy.Outline}"/>
-											<abControls:LinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Command="{Binding #window.ShowPrivacyPolicy}" Text="{xaml:StringResource Common.PrivacyPolicy.WithDialog}"/>
+											<abControls:LinkTextBlock controls:TextElement.Role="LabelNextToIcon" Command="{Binding #window.ShowPrivacyPolicy}" Text="{xaml:StringResource Common.PrivacyPolicy.WithDialog}"/>
 										</StackPanel>
 									</controls:DialogItem>
 									<Separator controls:DialogElement.SeparatorType="Item"/>
@@ -529,7 +529,7 @@
 									<controls:DialogItem ItemSize="Small">
 										<StackPanel Orientation="Horizontal">
 											<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.Dependencies}"/>
-											<abControls:LinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Command="{Binding #window.ShowExternalDependencies}" Text="{xaml:StringResource ApplicationInfoDialog.ExternalDependencies}"/>
+											<abControls:LinkTextBlock controls:TextElement.Role="LabelNextToIcon" Command="{Binding #window.ShowExternalDependencies}" Text="{xaml:StringResource ApplicationInfoDialog.ExternalDependencies}"/>
 										</StackPanel>
 									</controls:DialogItem>
 									<Separator controls:DialogElement.SeparatorType="Item"/>
@@ -540,7 +540,7 @@
 									<controls:DialogItem ItemSize="Small">
 										<StackPanel Orientation="Horizontal">
 											<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.Debug.Outline}"/>
-											<abControls:LinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Command="{Binding #window.RestartInDebugMode}" Text="{xaml:StringResource ApplicationInfoDialog.RestartInDebugMode}"/>
+											<abControls:LinkTextBlock controls:TextElement.Role="LabelNextToIcon" Command="{Binding #window.RestartInDebugMode}" Text="{xaml:StringResource ApplicationInfoDialog.RestartInDebugMode}"/>
 										</StackPanel>
 									</controls:DialogItem>
 									<Separator controls:DialogElement.SeparatorType="Item"/>
@@ -550,7 +550,7 @@
 								<controls:DialogItem ItemSize="Small">
 									<StackPanel Orientation="Horizontal">
 										<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.Import}"/>
-										<abControls:LinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Command="{Binding #window.ImportApplicationData}" Text="{xaml:StringResource ApplicationInfoDialog.ImportApplicationData}"/>
+										<abControls:LinkTextBlock controls:TextElement.Role="LabelNextToIcon" Command="{Binding #window.ImportApplicationData}" Text="{xaml:StringResource ApplicationInfoDialog.ImportApplicationData}"/>
 									</StackPanel>
 								</controls:DialogItem>
 								<Separator controls:DialogElement.SeparatorType="Item"/>
@@ -559,7 +559,7 @@
 								<controls:DialogItem ItemSize="Small">
 									<StackPanel Orientation="Horizontal">
 										<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.Export}"/>
-										<abControls:LinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Command="{Binding #window.ExportLogs}" Text="{xaml:StringResource ApplicationInfoDialog.ExportAppLogs}"/>
+										<abControls:LinkTextBlock controls:TextElement.Role="LabelNextToIcon" Command="{Binding #window.ExportLogs}" Text="{xaml:StringResource ApplicationInfoDialog.ExportAppLogs}"/>
 									</StackPanel>
 								</controls:DialogItem>
 								
@@ -569,7 +569,7 @@
 									<controls:DialogItem ItemSize="Small">
 										<StackPanel Orientation="Horizontal">
 											<Image controls:DialogElement.IconType="Default" Source="{StaticResource Image/Icon.Memory.Outline}"/>
-											<abControls:LinkTextBlock controls:DialogElement.TextRole="LabelNextToIcon" Command="{Binding #window.TakeMemorySnapshot}" Text="{xaml:StringResource Common.TakeMemorySnapshot.WithDialog}"/>
+											<abControls:LinkTextBlock controls:TextElement.Role="LabelNextToIcon" Command="{Binding #window.TakeMemorySnapshot}" Text="{xaml:StringResource Common.TakeMemorySnapshot.WithDialog}"/>
 										</StackPanel>
 									</controls:DialogItem>
 								</StackPanel>

@@ -22,12 +22,12 @@
 
 		<!-- Content -->
 		<StackPanel Classes="Dialog_ContentPanel" Orientation="Vertical">
-			<TextBlock Name="messageTextBlock" controls:DialogElement.TextRole="LabelAboveInputControl" IsVisible="{Binding #dialog.Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding #dialog.Message}"/>
+			<TextBlock Name="messageTextBlock" controls:TextElement.Role="LabelAboveInputControl" IsVisible="{Binding #dialog.Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding #dialog.Message}"/>
 			<TextBox Name="textBox" Classes="Dialog_TextBox" MaxLength="{Binding #dialog.MaxTextLength}" Text="{Binding #dialog.Text, Mode=TwoWay}"/>
 			<StackPanel Name="checkBoxPanel" IsVisible="False">
 				<Separator controls:DialogElement.SeparatorType="Default"/>
 				<CheckBox Name="checkBox" Classes="Dialog_CheckBox" Content="{Binding #dialog.CheckBoxMessage}"/>
-				<TextBlock controls:DialogElement.TextRole="DescriptionBelowCheckBox" IsVisible="{Binding #dialog.CheckBoxDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding #dialog.CheckBoxDescription}"/>
+				<TextBlock controls:TextElement.Role="DescriptionBelowCheckBox" IsVisible="{Binding #dialog.CheckBoxDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Text="{Binding #dialog.CheckBoxDescription}"/>
 			</StackPanel>
 		</StackPanel>
 		

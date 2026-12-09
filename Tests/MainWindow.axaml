@@ -476,18 +476,18 @@
 									<Border BorderBrush="#777777" BorderThickness="1" VerticalAlignment="Top" Width="250">
 										<appControls:DialogItem>
 											<StackPanel>
-												<TextBlock appControls:DialogElement.TextRole="Label" Text="Title"/>
-												<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description Description Description Description Description Description"/>
+												<TextBlock appControls:TextElement.Role="Label" Text="Title"/>
+												<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description Description Description Description Description Description"/>
 											</StackPanel>
 										</appControls:DialogItem>
 									</Border>
 									<Border BorderBrush="#777777" BorderThickness="1" Margin="5,0,0,0" VerticalAlignment="Top" Width="250">
 										<appControls:DialogItem>
 											<StackPanel>
-												<TextBlock appControls:DialogElement.TextRole="Label" Text="Title"/>
+												<TextBlock appControls:TextElement.Role="Label" Text="Title"/>
 												<Grid ColumnDefinitions="Auto,*">
 													<Image appControls:DialogElement.IconType="DescriptionBelowLabel" Source="{StaticResource Image/Icon.Information.Outline}"/>
-													<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Grid.Column="1" Text="Description Description Description Description Description Description"/>
+													<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Grid.Column="1" Text="Description Description Description Description Description Description"/>
 												</Grid>
 											</StackPanel>
 										</appControls:DialogItem>
@@ -497,18 +497,18 @@
 									<Border BorderBrush="#777777" BorderThickness="1" VerticalAlignment="Top" Width="250">
 										<appControls:DialogItem>
 											<StackPanel>
-												<TextBlock appControls:DialogElement.TextRole="Label" Text="項目標題"/>
-												<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="描述文字 Description 描述文字 Description 描述文字 Description 描述文字 Description 描述文字"/>
+												<TextBlock appControls:TextElement.Role="Label" Text="項目標題"/>
+												<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="描述文字 Description 描述文字 Description 描述文字 Description 描述文字 Description 描述文字"/>
 											</StackPanel>
 										</appControls:DialogItem>
 									</Border>
 									<Border BorderBrush="#777777" BorderThickness="1" Margin="5,0,0,0" VerticalAlignment="Top" Width="250">
 										<appControls:DialogItem>
 											<StackPanel>
-												<TextBlock appControls:DialogElement.TextRole="Label" Text="項目標題"/>
+												<TextBlock appControls:TextElement.Role="Label" Text="項目標題"/>
 												<Grid ColumnDefinitions="Auto,*">
 													<Image appControls:DialogElement.IconType="DescriptionBelowLabel" Source="{StaticResource Image/Icon.Information.Outline}"/>
-													<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Grid.Column="1" Text="描述文字 Description 描述文字 Description 描述文字 Description 描述文字 Description 描述文字"/>
+													<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Grid.Column="1" Text="描述文字 Description 描述文字 Description 描述文字 Description 描述文字 Description 描述文字"/>
 												</Grid>
 											</StackPanel>
 										</appControls:DialogItem>
@@ -874,7 +874,7 @@
 									<CheckBox Content="Disabled" IsChecked="True" IsEnabled="False" Margin="5" VerticalAlignment="Top"/>
 									<StackPanel Margin="5" VerticalAlignment="Top">
 										<CheckBox Content="Indeternimate" IsChecked="{x:Null}"/>
-										<TextBlock appControls:DialogElement.TextRole="DescriptionBelowCheckBox" Text="Description"/>
+										<TextBlock appControls:TextElement.Role="DescriptionBelowCheckBox" Text="Description"/>
 									</StackPanel>
 								</WrapPanel>
 
@@ -886,7 +886,7 @@
 									<RadioButton Content="Disabled" IsChecked="True" IsEnabled="False" Margin="5" VerticalAlignment="Top"/>
 									<StackPanel Margin="5" VerticalAlignment="Top">
 										<RadioButton Content="Indeterminate" IsChecked="{x:Null}"/>
-										<TextBlock appControls:DialogElement.TextRole="DescriptionBelowCheckBox" Text="Description"/>
+										<TextBlock appControls:TextElement.Role="DescriptionBelowCheckBox" Text="Description"/>
 									</StackPanel>
 								</WrapPanel>
 
@@ -953,20 +953,20 @@
 											<TextBlock IsEnabled="False">Item 3</TextBlock>
 											<sys:String>Item 4 Item 4 Item 4 Item 4 Item 4</sys:String>
 											<StackPanel>
-												<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-												<TextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Description"/>
+												<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+												<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
 											</StackPanel>
 											<StackPanel>
-												<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-												<TextBlock appControls:DialogElement.TextRole="ErrorDescriptionBelowLabel" Text="Error"/>
+												<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+												<TextBlock appControls:TextElement.Role="ErrorDescriptionBelowLabel" Text="Error"/>
 											</StackPanel>
 											<StackPanel>
-												<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-												<TextBlock appControls:DialogElement.TextRole="WarningDescriptionBelowLabel" Text="Warning"/>
+												<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+												<TextBlock appControls:TextElement.Role="WarningDescriptionBelowLabel" Text="Warning"/>
 											</StackPanel>
 											<StackPanel>
-												<TextBlock appControls:DialogElement.TextRole="Label" Text="Label"/>
-												<abControls:LinkTextBlock appControls:DialogElement.TextRole="DescriptionBelowLabel" Text="Link" Uri="https://localhost"/>
+												<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+												<abControls:LinkTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Link" Uri="https://localhost"/>
 											</StackPanel>
 										</avCollections:AvaloniaList>
 									</appControls:ListBox.ItemsSource>
@@ -1103,8 +1103,8 @@
 							<TreeViewItem>
 								<TreeViewItem.Header>
 									<StackPanel>
-										<TextBlock Text="Item 1-2" appControls:DialogElement.TextRole="Label"/>
-										<TextBlock Text="Description" appControls:DialogElement.TextRole="DescriptionBelowLabel"/>
+										<TextBlock Text="Item 1-2" appControls:TextElement.Role="Label"/>
+										<TextBlock Text="Description" appControls:TextElement.Role="DescriptionBelowLabel"/>
 									</StackPanel>
 								</TreeViewItem.Header>
 								<TreeViewItem Header="Item 2-1"/>
@@ -1112,8 +1112,8 @@
 									<TreeViewItem>
 										<TreeViewItem.Header>
 											<StackPanel>
-												<TextBlock Text="Item 3-1" appControls:DialogElement.TextRole="Label"/>
-												<TextBlock Text="Description" appControls:DialogElement.TextRole="DescriptionBelowLabel"/>
+												<TextBlock Text="Item 3-1" appControls:TextElement.Role="Label"/>
+												<TextBlock Text="Description" appControls:TextElement.Role="DescriptionBelowLabel"/>
 											</StackPanel>
 										</TreeViewItem.Header>
 									</TreeViewItem>	
