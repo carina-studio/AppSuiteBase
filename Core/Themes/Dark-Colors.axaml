@@ -79,6 +79,7 @@
 	<SolidColorBrush x:Key="Brush/ListBoxItem.Background.Selected.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.6"/>
 
 	<!-- MarkdownViewer -->
+	<SolidColorBrush x:Key="Brush/MarkdownViewer.Selection.Background.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.75"/>
 	<Color x:Key="Color/MarkdownViewer.Markdown.CodeBlock.Background">#373737</Color>
 	<Color x:Key="Color/MarkdownViewer.Markdown.InlineCode.Background">#444444</Color>
 	<Color x:Key="Color/MarkdownViewer.Markdown.Table.EvenRow.Background">#272727</Color>

@@ -37,7 +37,7 @@ public class MarkdownViewer : TemplatedControl
     /// <summary>
     /// Define <see cref="SelectionBrush"/> property.
     /// </summary>
-    public static readonly DirectProperty<MarkdownViewer, IBrush?> SelectionBrushProperty = AvaloniaProperty.RegisterDirect<MarkdownViewer, IBrush?>(nameof(SelectionBrush), v => v.selectionBrush, (v, brush) => v.SelectionBrush = brush);
+    public static readonly StyledProperty<IBrush?> SelectionBrushProperty = AvaloniaProperty.Register<MarkdownViewer, IBrush?>(nameof(SelectionBrush));
     /// <summary>
     /// Define <see cref="Source"/> property.
     /// </summary>
@@ -56,7 +56,6 @@ public class MarkdownViewer : TemplatedControl
     MarkdownScrollViewer? presenter;
     ScrollViewer? scrollViewer;
     string? selectedText;
-    IBrush? selectionBrush;
 
 
     // Static initializer.
@@ -138,7 +137,7 @@ public class MarkdownViewer : TemplatedControl
                 SetAndRaise(SelectedTextProperty, ref this.selectedText, text);
                 this.canCopySelectedText.Update(!string.IsNullOrEmpty(text));
             });
-            this.presenter.SelectionBrush = this.selectionBrush;
+            this.presenter.SelectionBrush = this.SelectionBrush;
             var fieldInfo = typeof(MarkdownScrollViewer).GetField("_viewer", BindingFlags.Instance | BindingFlags.NonPublic);
             this.scrollViewer = fieldInfo?.GetValue(this.presenter) as ScrollViewer;
         }
@@ -208,6 +207,11 @@ public class MarkdownViewer : TemplatedControl
         }
         else if (property == PaddingProperty)
             (this.scrollViewer?.Content as Control)?.Let(it => it.Margin = (Thickness)change.NewValue!);
+        else if (property == SelectionBrushProperty)
+        {
+            if (this.presenter is not null)
+                this.presenter.SelectionBrush = (IBrush?)change.NewValue;
+        }
         else if (property == VerticalScrollBarVisibilityProperty)
         {
             if (this.scrollViewer is not null)
@@ -247,16 +251,8 @@ public class MarkdownViewer : TemplatedControl
     /// </summary>
     public IBrush? SelectionBrush
     {
-        get => this.selectionBrush;
-        set
-        {
-            this.VerifyAccess();
-            if (ReferenceEquals(this.selectionBrush, value))
-                return;
-            if (this.presenter is not null)
-                this.presenter.SelectionBrush = value;
-            this.SetAndRaise(SelectionBrushProperty, ref this.selectionBrush, value);
-        }
+        get => this.GetValue(SelectionBrushProperty);
+        set => this.SetValue(SelectionBrushProperty, value);
     }
 
 

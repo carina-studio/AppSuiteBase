@@ -316,6 +316,7 @@
 	<SolidColorBrush x:Key="Brush/MarkdownViewer.Markdown.Table.EvenRow.Background" Color="{DynamicResource Color/MarkdownViewer.Markdown.Table.EvenRow.Background}"/>
 	<SolidColorBrush x:Key="Brush/MarkdownViewer.Markdown.Table.Header.Background" Color="{DynamicResource Color/MarkdownViewer.Markdown.Table.Header.Background}"/>
 	<SolidColorBrush x:Key="Brush/MarkdownViewer.Markdown.Table.OddRow.Background" Color="{DynamicResource Color/MarkdownViewer.Markdown.Table.OddRow.Background}"/>
+	<SolidColorBrush x:Key="Brush/MarkdownViewer.Selection.Background.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.5"/>
 	
 	<!-- Menu -->
 	<Color x:Key="Color/Menu.Background">#ffffff</Color>

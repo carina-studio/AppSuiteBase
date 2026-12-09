@@ -2310,6 +2310,9 @@
 			</ControlTemplate>
 		</Setter>
 	</Style>
+	<Style Selector=":is(Window)[IsActive=False] controls|MarkdownViewer">
+		<Setter Property="SelectionBrush" Value="{DynamicResource Brush/MarkdownViewer.Selection.Background.WindowInactive}"/>
+	</Style>
 	<Style Selector="controls|MarkdownViewer:startsWithHeading">
 		<Setter Property="Padding" Value="{DynamicResource Thickness/MarkdownViewer.Padding.StartsWithHeading}"/>
 	</Style>
@@ -4169,15 +4172,15 @@
 		<Setter Property="HorizontalContentAlignment" Value="Center"/>
 		<Setter Property="VerticalContentAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]):not(ToggleButton#ExpanderHeader) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.WindowInactive}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.WindowInactive}"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:pointerover:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:pointerover:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]):not(ToggleButton#ExpanderHeader) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.PointerOver.WindowInactive}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.PointerOver.WindowInactive}"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:disabled:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:disabled:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]):not(ToggleButton#ExpanderHeader) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.Disabled.WindowInactive}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.Disabled.WindowInactive}"/>
 	</Style>
