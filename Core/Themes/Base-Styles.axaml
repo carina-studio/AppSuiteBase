@@ -1215,7 +1215,7 @@
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(ListBoxItem):selected :is(TextBlock)[(controls|DialogElement.TextRole)=Description]:not(:is(abControls|LinkTextBlock))">
+	<Style Selector=":is(ListBoxItem):selected :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|DialogElement.TextRole)=Description]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected}"/>
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=Description]">
@@ -1275,7 +1275,7 @@
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(ListBoxItem):selected :is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]:not(:is(abControls|LinkTextBlock))">
+	<Style Selector=":is(ListBoxItem):selected :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected}"/>
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
@@ -4187,15 +4187,15 @@
 		<Setter Property="HorizontalContentAlignment" Value="Center"/>
 		<Setter Property="VerticalContentAlignment" Value="Center"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]):not(ToggleButton#ExpanderHeader) /template/ ContentPresenter#PART_ContentPresenter">
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:not(ToggleButton#ExpanderHeader):checked:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.WindowInactive}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.WindowInactive}"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:pointerover:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]):not(ToggleButton#ExpanderHeader) /template/ ContentPresenter#PART_ContentPresenter">
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:not(ToggleButton#ExpanderHeader):checked:pointerover:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.PointerOver.WindowInactive}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.PointerOver.WindowInactive}"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] ToggleButton:checked:disabled:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]):not(ToggleButton#ExpanderHeader) /template/ ContentPresenter#PART_ContentPresenter">
+	<Style Selector=":is(Window)[IsActive=False] ToggleButton:not(ToggleButton#ExpanderHeader):checked:disabled:not(.InPlaceAction_ToggleButton):not(.InPlaceAction_ToggleButton_Large):not(.InPlaceAction_ToggleButton_Medium):not(.StatusBar_ToggleButton):not(ToggleButton[(controls|StatusBarElement.Role)=Button]) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/ToggleButton.Background.Checked.Disabled.WindowInactive}"/>
 		<Setter Property="BorderBrush" Value="{DynamicResource Brush/ToggleButton.Border.Checked.Disabled.WindowInactive}"/>
 	</Style>

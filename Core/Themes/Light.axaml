@@ -27,10 +27,10 @@
 	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] :is(ListBoxItem):selected :is(TextBlock)[(controls|DialogElement.TextRole)=Description]:not(:is(abControls|LinkTextBlock))">
+	<Style Selector=":is(Window)[IsActive=False] :is(ListBoxItem):selected :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|DialogElement.TextRole)=Description]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected.WindowInactive}"/>
 	</Style>
-	<Style Selector=":is(Window)[IsActive=False] :is(ListBoxItem):selected :is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]:not(:is(abControls|LinkTextBlock))">
+	<Style Selector=":is(Window)[IsActive=False] :is(ListBoxItem):selected :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|DialogElement.TextRole)=DescriptionBelowLabel]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected.WindowInactive}"/>
 	</Style>
 	<Style Selector=":is(Window)[IsActive=False] :is(ListBoxItem):selected:not(:disabled) :is(abControls|LinkTextBlock)">
