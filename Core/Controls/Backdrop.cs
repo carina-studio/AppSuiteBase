@@ -11,14 +11,10 @@ using System.Reflection;
 namespace CarinaStudio.AppSuite.Controls;
 
 /// <summary>
-/// <see cref="Decorator"/> which draws the backdrop provided by a <see cref="BackdropTarget"/> behind its content.
+/// <see cref="Decorator"/> which blurs the content behind it and draws <see cref="Tint"/> over the blurred backdrop, behind its child.
 /// </summary>
 public class Backdrop : Decorator
 {
-    /// <summary>
-    /// Define <see cref="BackdropEffect"/> property.
-    /// </summary>
-    public static readonly StyledProperty<BackdropEffect> BackdropEffectProperty = AvaloniaProperty.Register<Backdrop, BackdropEffect>(nameof(BackdropEffect), BackdropEffect.None);
     /// <summary>
     /// Define <see cref="IsBackdropEffectActive"/> property.
     /// </summary>
@@ -28,58 +24,37 @@ public class Backdrop : Decorator
     /// </summary>
     public static readonly StyledProperty<double> StrengthProperty = AvaloniaProperty.Register<Backdrop, double>(nameof(Strength), SettingKeys.DefaultBackdropEffectStrength.DefaultValue, coerce: (_, strength) => CoerceStrength(strength));
     /// <summary>
-    /// Define <see cref="Target"/> property.
+    /// Define <see cref="Tint"/> property.
     /// </summary>
-    public static readonly StyledProperty<BackdropTarget?> TargetProperty = AvaloniaProperty.Register<Backdrop, BackdropTarget?>(nameof(Target));
-
-
-    // Visual which draws the backdrop and applies the blur effect, kept behind the content so the content stays sharp.
-    class BackdropLayer(Backdrop owner) : Control
-    {
-        /// <inheritdoc/>
-        public override void Render(DrawingContext context)
-        {
-            if (this.Opacity > 0)
-                owner.RenderBackdrop(context);
-        }
-    }
+    public static readonly StyledProperty<IBrush?> TintProperty = AvaloniaProperty.Register<Backdrop, IBrush?>(nameof(Tint));
 
 
     // Constants.
-    const double BlurRadius = 96;
-    const double LayerOpacityGamma = 0.8;
-    const double LensBlurExpansion = 16;
-    const double MaxLayerOpacity = 0.5;
+    const double ClearBlurRadius = 16;
+    const double ClearTintOpacity = 0.6;
+    const double RegularBlurRadius = 32;
+    const double RegularStrength = 0.5;
+    const double RegularTintOpacity = 0.8;
 
 
     // Static fields.
     static bool? isSupported;
-    static readonly ImmutableBlurEffect SharedBlurEffect = new(BlurRadius);
 
 
     // Fields.
-    readonly BackdropLayer backdropLayer;
+    IDisposable? backdropEffectToken;
+    ImmutableBlurEffect? blurEffect;
     ISettings? configuration;
     IDisposable? defaultStrengthToken;
-    bool isAttachedToVisualTree;
     bool isBackdropEffectActive;
     bool isBackdropEffectEnabled = ConfigurationKeys.EnableBackdropEffect.DefaultValue;
-    BackdropTarget? registeredTarget;
     ISettings? settings;
 
 
-    /// <summary>
-    /// Initialize new <see cref="Backdrop"/> instance.
-    /// </summary>
-    public Backdrop()
+    // Static initializer.
+    static Backdrop()
     {
-        // create the backdrop layer behind the content (added before Child, which Decorator appends)
-        this.backdropLayer = new(this);
-        this.VisualChildren.Add(this.backdropLayer);
-        this.UpdateBackdropLayer();
-
-        // apply the initial strength as the opacity of the backdrop layer
-        this.UpdateBackdropLayerOpacity();
+        AffectsRender<Backdrop>(StrengthProperty, TintProperty);
     }
 
 
@@ -92,28 +67,6 @@ public class Backdrop : Decorator
     }
 
 
-    /// <inheritdoc/>
-    protected override Size ArrangeOverride(Size finalSize)
-    {
-        // arrange content
-        var size = base.ArrangeOverride(finalSize);
-
-        // arrange the backdrop layer to fill the whole control
-        this.backdropLayer.Arrange(new(finalSize));
-        return size;
-    }
-
-
-    /// <summary>
-    /// Get or set the effect applied to the backdrop.
-    /// </summary>
-    public BackdropEffect BackdropEffect
-    {
-        get => this.GetValue(BackdropEffectProperty);
-        set => this.SetValue(BackdropEffectProperty, value);
-    }
-
-
     // Coerce given backdrop effect strength to a valid value within [0, 1].
     static double CoerceStrength(double strength)
     {
@@ -123,13 +76,33 @@ public class Backdrop : Decorator
     }
 
 
+    // Get the blur radius for given strength: Liquid Glass 'Regular' up to RegularStrength, easing to 'Clear' at strength 1.
+    static double GetBlurRadius(double strength)
+    {
+        strength = CoerceStrength(strength);
+        if (strength <= RegularStrength)
+            return RegularBlurRadius;
+        return RegularBlurRadius + (ClearBlurRadius - RegularBlurRadius) * (strength - RegularStrength) / (1 - RegularStrength);
+    }
+
+
+    // Get the opacity of the tint for given strength: opaque at 0, Liquid Glass 'Regular' at RegularStrength, and 'Clear' at 1.
+    static double GetTintOpacity(double strength)
+    {
+        strength = CoerceStrength(strength);
+        if (strength <= RegularStrength)
+            return 1 + (RegularTintOpacity - 1) * strength / RegularStrength;
+        return RegularTintOpacity + (ClearTintOpacity - RegularTintOpacity) * (strength - RegularStrength) / (1 - RegularStrength);
+    }
+
+
     // Get a valid default strength from settings.
     static double GetValidDefaultStrength(ISettings settings) =>
         CoerceStrength(settings.GetValueOrDefault(SettingKeys.DefaultBackdropEffectStrength));
 
 
     /// <summary>
-    /// Check whether the backdrop effect is active, i.e. <see cref="Target"/> is set, <see cref="BackdropEffect"/> is not <see cref="BackdropEffect.None"/>, and the application is rendering with the GPU pipeline.
+    /// Check whether the backdrop effect is active, i.e. the application is rendering with the GPU pipeline and the effect is enabled by <see cref="ConfigurationKeys.EnableBackdropEffect"/>.
     /// </summary>
     public bool IsBackdropEffectActive
     {
@@ -156,32 +129,11 @@ public class Backdrop : Decorator
     }
 
 
-    // Map strength [0, 1] to the internal opacity [0, MaxLayerOpacity] of the backdrop layer.
-    static double MapStrengthToOpacity(double strength) =>
-        Math.Pow(CoerceStrength(strength), LayerOpacityGamma) * MaxLayerOpacity;
-
-
-    /// <inheritdoc/>
-    protected override Size MeasureOverride(Size availableSize)
-    {
-        // measure content
-        var size = base.MeasureOverride(availableSize);
-
-        // measure the backdrop layer
-        this.backdropLayer.Measure(availableSize);
-        return size;
-    }
-
-
     /// <inheritdoc/>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        // register to the target
-        base.OnAttachedToVisualTree(e);
-        this.isAttachedToVisualTree = true;
-        this.UpdateRegistration();
-
         // start applying the default backdrop strength from the application setting
+        base.OnAttachedToVisualTree(e);
         if (IAppSuiteApplication.CurrentOrNull is { } app)
         {
             this.configuration = app.Configuration;
@@ -195,50 +147,7 @@ public class Backdrop : Decorator
             this.isBackdropEffectEnabled = ConfigurationKeys.EnableBackdropEffect.DefaultValue;
 
         // update state
-        this.UpdateIsBackdropEffectActive();
-    }
-
-
-    /// <inheritdoc/>
-    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
-    {
-        // stop applying the default backdrop strength
-        if (this.configuration is not null)
-        {
-            this.configuration.SettingChanged -= this.OnConfigChanged;
-            this.configuration = null;
-        }
-        if (this.settings is not null)
-        {
-            this.settings.SettingChanged -= this.OnSettingChanged;
-            this.settings = null;
-        }
-        this.defaultStrengthToken = this.defaultStrengthToken.DisposeAndReturnNull();
-
-        // unregister from the target
-        this.isAttachedToVisualTree = false;
-        this.UpdateRegistration();
-        base.OnDetachedFromVisualTree(e);
-    }
-
-
-    /// <inheritdoc/>
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        var property = change.Property;
-        if (property == StrengthProperty)
-            this.UpdateBackdropLayerOpacity();
-        else if (property == TargetProperty)
-        {
-            this.UpdateRegistration();
-            this.UpdateIsBackdropEffectActive();
-        }
-        else if (property == BackdropEffectProperty)
-        {
-            this.UpdateBackdropLayer();
-            this.UpdateIsBackdropEffectActive();
-        }
+        this.UpdateBackdropEffect();
     }
 
 
@@ -258,9 +167,37 @@ public class Backdrop : Decorator
         if (e.Key == ConfigurationKeys.EnableBackdropEffect)
         {
             this.isBackdropEffectEnabled = (bool)e.Value;
-            this.UpdateIsBackdropEffectActive();
-            this.backdropLayer.InvalidateVisual();
+            this.UpdateBackdropEffect();
+            this.InvalidateVisual();
         }
+    }
+
+
+    /// <inheritdoc/>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        // stop applying the default backdrop strength
+        if (this.configuration is not null)
+        {
+            this.configuration.SettingChanged -= this.OnConfigChanged;
+            this.configuration = null;
+        }
+        if (this.settings is not null)
+        {
+            this.settings.SettingChanged -= this.OnSettingChanged;
+            this.settings = null;
+        }
+        this.defaultStrengthToken = this.defaultStrengthToken.DisposeAndReturnNull();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+
+    /// <inheritdoc/>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == StrengthProperty)
+            this.UpdateBackdropEffect();
     }
 
 
@@ -282,22 +219,20 @@ public class Backdrop : Decorator
     }
 
 
-    // Draw the backdrop into the backdrop layer according to the current backdrop effect.
-    void RenderBackdrop(DrawingContext context)
+    /// <inheritdoc/>
+    public override void Render(DrawingContext context)
     {
-        // skip if there is nothing to draw, or the GPU pipeline is not used (snapshot + blur is only worthwhile on the GPU)
-        var target = this.registeredTarget;
-        if (target is null || this.BackdropEffect == BackdropEffect.None || !IsSupported || !this.isBackdropEffectEnabled)
+        // check the tint to draw
+        var tint = this.Tint;
+        if (tint is null)
             return;
 
-        // extend the region on all sides so the blur effect has real content to sample at the edges, otherwise the blur weakens towards the edges (the layer does not clip to bounds, so the extra drawing is included in the effect)
-        var destRect = new Rect(this.backdropLayer.Bounds.Size).Inflate(BlurRadius);
-
-        // sample a larger region for lens blur, otherwise sample the region directly behind
-        var srcRect = this.BackdropEffect == BackdropEffect.LensBlur ? destRect.Inflate(LensBlurExpansion) : destRect;
-
-        // draw (the target fills its background color first, then the blur is applied by the layer's effect, so the content drawn on top stays sharp)
-        target.DrawBackdrop(context, this.backdropLayer, srcRect, destRect);
+        // draw the tint over the blurred backdrop, letting the backdrop show through according to the strength (fully opaque when the backdrop effect is inactive)
+        var opacity = this.isBackdropEffectActive
+            ? GetTintOpacity(this.Strength)
+            : 1;
+        using (context.PushOpacity(opacity))
+            context.FillRectangle(tint, new Rect(this.Bounds.Size));
     }
 
 
@@ -312,51 +247,31 @@ public class Backdrop : Decorator
 
 
     /// <summary>
-    /// Get or set the <see cref="BackdropTarget"/> which provides the backdrop.
+    /// Get or set the brush drawn over the blurred backdrop and behind the child. The blurred backdrop shows through it according to <see cref="Strength"/>, and it is drawn fully opaque when the backdrop effect is inactive.
     /// </summary>
-    public BackdropTarget? Target
+    public IBrush? Tint
     {
-        get => this.GetValue(TargetProperty);
-        set => this.SetValue(TargetProperty, value);
+        get => this.GetValue(TintProperty);
+        set => this.SetValue(TintProperty, value);
     }
 
 
-    // Update the effect of the backdrop layer according to the current backdrop effect, and request it to redraw.
-    void UpdateBackdropLayer()
+    // Update IsBackdropEffectActive and the blur applied to the backdrop by the compositor.
+    void UpdateBackdropEffect()
     {
-        this.backdropLayer.Effect = this.BackdropEffect switch
-        {
-            BackdropEffect.Blur or BackdropEffect.LensBlur => SharedBlurEffect,
-            _ => null,
-        };
-        this.backdropLayer.InvalidateVisual();
-    }
+        // update state
+        this.IsBackdropEffectActive = IsSupported && this.isBackdropEffectEnabled;
 
-
-    // Update the opacity of the backdrop layer from the current strength.
-    void UpdateBackdropLayerOpacity() =>
-        this.backdropLayer.Opacity = MapStrengthToOpacity(this.Strength);
-
-
-    // Update IsBackdropEffectActive according to the current target, effect and rendering pipeline.
-    void UpdateIsBackdropEffectActive() =>
-        this.IsBackdropEffectActive = this.Target is not null && this.BackdropEffect != BackdropEffect.None && IsSupported && this.isBackdropEffectEnabled;
-
-
-    // Register the backdrop layer to or unregister it from the target according to the current attachment state and Target property.
-    void UpdateRegistration()
-    {
-        // resolve the target to register to (only while attached to the visual tree)
-        var target = this.isAttachedToVisualTree ? this.Target : null;
-        if (this.registeredTarget == target)
+        // skip the blur when it is inactive or the tint would fully cover the blurred backdrop
+        this.backdropEffectToken = this.backdropEffectToken.DisposeAndReturnNull();
+        var strength = this.Strength;
+        if (!this.isBackdropEffectActive || GetTintOpacity(strength) >= 1)
             return;
 
-        // re-register
-        this.registeredTarget?.Unregister(this.backdropLayer);
-        this.registeredTarget = target;
-        target?.Register(this.backdropLayer);
-
-        // redraw with the new target
-        this.backdropLayer.InvalidateVisual();
+        // apply the blur for the strength at Style priority so an explicit BackdropEffect on the consumer overrides it, creating a new effect only when the radius changes
+        var blurRadius = GetBlurRadius(strength);
+        if (this.blurEffect is null || this.blurEffect.Radius != blurRadius)
+            this.blurEffect = new(blurRadius);
+        this.backdropEffectToken = this.SetValue(BackdropEffectProperty, this.blurEffect, BindingPriority.Style);
     }
 }

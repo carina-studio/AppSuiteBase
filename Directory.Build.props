@@ -10,7 +10,7 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Authors>Carina Studio</Authors>
         <AppBaseVersion>2.4.11.1208</AppBaseVersion>
-        <AvaloniaVersion>12.1.5</AvaloniaVersion>
+        <AvaloniaVersion>12.2.1</AvaloniaVersion>
         <AvaloniaNameGeneratorFilterByNamespace>Dummy</AvaloniaNameGeneratorFilterByNamespace> <!-- Prevent generating InitializeComponents() and fields -->
 		<Company>Carina Studio</Company>
         <Copyright>© 2021-$([System.DateTime]::Now.Year) Carina Studio</Copyright>
