@@ -472,9 +472,11 @@
 	</Style>
 	<Style Selector="ComboBoxItem /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="False"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="False"/>
 	</Style>
 	<Style Selector="ComboBox:dropdownopen ComboBoxItem:selected:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="True"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="True"/>
 	</Style>
 	<Style Selector="ComboBox:not(:dropdownopen) ComboBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Foreground" Value="{DynamicResource ComboBoxItemForeground}"/>
@@ -2257,11 +2259,13 @@
 	</Style>
 	<Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="False"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="False"/>
 	</Style>
 	<Style Selector="ListBoxItem:selected:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background}"/>
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground}"/>
 		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="True"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="True"/>
 	</Style>
 	<Style Selector="ListBoxItem:selected:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background.PointerOver}"/>
@@ -5378,10 +5382,12 @@
 	</Style>
 	<Style Selector="TreeViewItem /template/ ContentPresenter#PART_HeaderPresenter">
 		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="False"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="False"/>
 	</Style>
 	<Style Selector="TreeViewItem:selected:not(:disabled) /template/ ContentPresenter#PART_HeaderPresenter">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground}"/>
 		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="True"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="True"/>
 	</Style>
 	<Style Selector="TreeViewItem:selected:not(:disabled) /template/ ToggleButton#PART_ExpandCollapseChevron /template/ Path#ChevronPath">
 		<Setter Property="Fill" Value="{DynamicResource Brush/Selection.Foreground}"/>

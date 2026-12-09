@@ -26,6 +26,7 @@
 	<!-- ListBoxItem -->
 	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="False"/>
 	</Style>
 	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|DialogElement.TextRole)=Description]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Dialog.TextBlock.Foreground.Description.Selected.WindowInactive}"/>
@@ -40,6 +41,7 @@
 	<!-- TreeViewItem -->
 	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ ContentPresenter#PART_HeaderPresenter">
 		<Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="False"/>
 	</Style>
 	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ ToggleButton#PART_ExpandCollapseChevron /template/ Path#ChevronPath">
 		<Setter Property="Fill" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
