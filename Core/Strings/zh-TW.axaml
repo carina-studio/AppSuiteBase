@@ -159,8 +159,11 @@
 	<sys:String x:Key="String/Common.Cancel">取消</sys:String>
 	<sys:String x:Key="String/Common.Clear">清除</sys:String>
 	<sys:String x:Key="String/Common.Close">關閉</sys:String>
+	<sys:String x:Key="String/Common.CloseAllTabs">關閉所有分頁</sys:String>
+	<sys:String x:Key="String/Common.CloseOtherTabs">關閉其他分頁</sys:String>
 	<sys:String x:Key="String/Common.CloseTab">關閉分頁</sys:String>
 	<sys:String x:Key="String/Common.CloseTab.WithGesture">關閉分頁 (Ctrl+W)</sys:String>
+	<sys:String x:Key="String/Common.CloseTabsRight">關閉右側分頁</sys:String>
 	<sys:String x:Key="String/Common.CloseWindow">關閉視窗</sys:String>
 	<sys:String x:Key="String/Common.Complete">完成</sys:String>
 	<sys:String x:Key="String/Common.Complete.WithDialog">完成…</sys:String>

@@ -165,8 +165,11 @@
 	<sys:String x:Key="String/Common.Cancel">Cancel</sys:String>
 	<sys:String x:Key="String/Common.Clear">Clear</sys:String>
 	<sys:String x:Key="String/Common.Close">Close</sys:String>
+	<sys:String x:Key="String/Common.CloseAllTabs">Close All Tabs</sys:String>
+	<sys:String x:Key="String/Common.CloseOtherTabs">Close Other Tabs</sys:String>
 	<sys:String x:Key="String/Common.CloseTab">Close Tab</sys:String>
 	<sys:String x:Key="String/Common.CloseTab.WithGesture">Close Tab (Ctrl+W)</sys:String>
+	<sys:String x:Key="String/Common.CloseTabsRight">Close Tabs to the Right</sys:String>
 	<sys:String x:Key="String/Common.CloseWindow">Close Window</sys:String>
 	<sys:String x:Key="String/Common.Complete">Complete</sys:String>
 	<sys:String x:Key="String/Common.Complete.WithDialog">Complete…</sys:String>

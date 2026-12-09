@@ -158,8 +158,11 @@
 	<sys:String x:Key="String/Common.Cancel">キャンセル</sys:String>
 	<sys:String x:Key="String/Common.Clear">クリア</sys:String>
 	<sys:String x:Key="String/Common.Close">閉じる</sys:String>
+	<sys:String x:Key="String/Common.CloseAllTabs">すべてのタブを閉じる</sys:String>
+	<sys:String x:Key="String/Common.CloseOtherTabs">他のタブを閉じる</sys:String>
 	<sys:String x:Key="String/Common.CloseTab">タブを閉じる</sys:String>
 	<sys:String x:Key="String/Common.CloseTab.WithGesture">タブを閉じる (Ctrl+W)</sys:String>
+	<sys:String x:Key="String/Common.CloseTabsRight">右側のタブを閉じる</sys:String>
 	<sys:String x:Key="String/Common.CloseWindow">ウィンドウを閉じる</sys:String>
 	<sys:String x:Key="String/Common.Complete">完了</sys:String>
 	<sys:String x:Key="String/Common.Complete.WithDialog">完了…</sys:String>
