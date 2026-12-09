@@ -11,6 +11,44 @@ public static class ColorExtensions
     extension(Color color)
     {
         /// <summary>
+        /// Create a color with given perceived lightness and scaled chroma in OKLCH color space while keeping the hue of the color.
+        /// The chroma is reduced further when needed to keep the color inside the sRGB gamut.
+        /// </summary>
+        /// <param name="lightness">OKLCH lightness of the created color, in range of [0.0, 1.0].</param>
+        /// <param name="chromaScale">Scale of chroma relative to the color, in range of [0.0, 1.0].</param>
+        /// <returns>Created color.</returns>
+        public Color AdjustOklch(double lightness, double chromaScale)
+        {
+            // convert to OKLab
+            var (_, okA, okB) = LinearToOklab(ToLinear(color.R), ToLinear(color.G), ToLinear(color.B));
+            okA *= chromaScale;
+            okB *= chromaScale;
+
+            // use the color directly if it is inside the sRGB gamut
+            var (r, g, b) = OklabToLinear(lightness, okA, okB);
+            if (IsInsideGamut(r, g, b))
+                return Color.FromArgb(color.A, ToSrgb(r), ToSrgb(g), ToSrgb(b));
+
+            // find the largest chroma inside the sRGB gamut
+            var minScale = 0.0;
+            var maxScale = 1.0;
+            for (var i = 0; i < 20; ++i)
+            {
+                var scale = (minScale + maxScale) / 2;
+                (r, g, b) = OklabToLinear(lightness, okA * scale, okB * scale);
+                if (IsInsideGamut(r, g, b))
+                    minScale = scale;
+                else
+                    maxScale = scale;
+            }
+
+            // convert back to sRGB
+            (r, g, b) = OklabToLinear(lightness, okA * minScale, okB * minScale);
+            return Color.FromArgb(color.A, ToSrgb(r), ToSrgb(g), ToSrgb(b));
+        }
+
+
+        /// <summary>
         /// Blend the color into the target color with given ratio of target color.
         /// </summary>
         /// <param name="targetColor">Target color to blend into.</param>
@@ -64,6 +102,16 @@ public static class ColorExtensions
                 (byte)(Math.Min(255, b * scale * 255) + 0.5)
             );
         }
+    }
+
+
+    // Check whether given linear RGB color is inside the sRGB gamut.
+    static bool IsInsideGamut(double r, double g, double b)
+    {
+        const double tolerance = 0.000001;
+        return r >= -tolerance && r <= 1 + tolerance
+            && g >= -tolerance && g <= 1 + tolerance
+            && b >= -tolerance && b <= 1 + tolerance;
     }
 
 

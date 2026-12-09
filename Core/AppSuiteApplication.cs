@@ -359,6 +359,10 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     const string PersistentStateFileName = "PersistentState.json";
     const int RemainingWindowsCheckingInterval = 5000;
     const string RestartedBySystemArgument = "-restarted-by-system";
+    const double SelectionBackgroundLightness = 0.48;
+    const double SelectionBackgroundLightnessWindowInactiveLight = 0.82;
+    const double SelectionBackgroundPointerOverLightness = 0.44;
+    const double SelectionBackgroundPointerOverLightnessWindowInactiveLight = 0.78;
     const string SettingsFileName = "Settings.json";
     const bool SimulateFirstLaunch = false;
     const bool SimulateImportInitSettingsFailure = false;
@@ -6144,7 +6148,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         this.DefineExtraStyles();
 
         // update accent color
-        if (this.Styles.TryGetResource("Color/Accent", out Color? color))
+        if (this.TryFindResource<Color>("Color/Accent", out var color))
         {
             // create resources
             if (this.accentColorResources is null)
@@ -6171,7 +6175,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             this.accentColorResources["Color/Accent.Transparent"] = Color.FromArgb(0, accentColor.R, accentColor.G, accentColor.B);
 
             // inactive accent colors
-            if (this.Styles.TryGetResource("Color/Accent.Inactive", out Color? inactiveColor))
+            if (this.TryFindResource<Color>("Color/Accent.Inactive", out var inactiveColor))
             {
                 var (inactiveDark1, inactiveDark2, inactiveDark3, inactiveLight1, inactiveLight2, inactiveLight3) = CreateAccentColorVariants(inactiveColor.Value);
                 this.accentColorResources["Color/Accent.Inactive.Dark.1"] = inactiveDark1;
@@ -6213,6 +6217,34 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             this.accentColorResources["Brush/MarkdownViewer.Markdown.Heading2.Foreground"] = markdownHeadingBrush;
             this.accentColorResources["Brush/MarkdownViewer.Markdown.Heading3.Foreground"] = new SolidColorBrush(markdownHeading3Color);
             this.accentColorResources["Brush/MarkdownViewer.Markdown.Heading4.Foreground"] = new SolidColorBrush(markdownHeading4Color);
+
+            // colors of selection background
+            var selectionColor = accentColor.AdjustOklch(SelectionBackgroundLightness, 1);
+            var selectionPointerOverColor = accentColor.AdjustOklch(SelectionBackgroundPointerOverLightness, 1);
+            var selectionInactiveColor = accentColor.AdjustOklch(isLightThemeMode
+                ? SelectionBackgroundLightnessWindowInactiveLight
+                : SelectionBackgroundLightness, 0);
+            var selectionPointerOverInactiveColor = accentColor.AdjustOklch(isLightThemeMode
+                ? SelectionBackgroundPointerOverLightnessWindowInactiveLight
+                : SelectionBackgroundPointerOverLightness, 0);
+            var selectionBrush = new SolidColorBrush(selectionColor);
+            var selectionPointerOverBrush = new SolidColorBrush(selectionPointerOverColor);
+            this.accentColorResources["Color/Selection.Background"] = selectionColor;
+            this.accentColorResources["Color/Selection.Background.PointerOver"] = selectionPointerOverColor;
+            this.accentColorResources["Color/Selection.Background.PointerOver.WindowInactive"] = selectionPointerOverInactiveColor;
+            this.accentColorResources["Color/Selection.Background.WindowInactive"] = selectionInactiveColor;
+            this.accentColorResources["Brush/Selection.Background"] = selectionBrush;
+            this.accentColorResources["Brush/Selection.Background.PointerOver"] = selectionPointerOverBrush;
+            this.accentColorResources["Brush/Selection.Background.PointerOver.WindowInactive"] = new SolidColorBrush(selectionPointerOverInactiveColor);
+            this.accentColorResources["Brush/Selection.Background.WindowInactive"] = new SolidColorBrush(selectionInactiveColor);
+
+            // background brushes of selected items
+            this.accentColorResources["ComboBoxItemBackgroundSelected"] = selectionBrush;
+            this.accentColorResources["ComboBoxItemBackgroundSelectedPointerOver"] = selectionPointerOverBrush;
+            this.accentColorResources["ComboBoxItemBackgroundSelectedPressed"] = selectionPointerOverBrush;
+            this.accentColorResources["TreeViewItemBackgroundSelected"] = selectionBrush;
+            this.accentColorResources["TreeViewItemBackgroundSelectedPointerOver"] = selectionPointerOverBrush;
+            this.accentColorResources["TreeViewItemBackgroundSelectedPressed"] = selectionPointerOverBrush;
 
             // [Workaround] Brushes of ToggleSwitch
             this.accentColorResources["ToggleSwitchFillOnPointerOver"] = new SolidColorBrush(sysAccentColorLight1);

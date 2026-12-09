@@ -98,6 +98,11 @@
 	<SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{DynamicResource Color/Control.Border.Dark}"/>
 	<SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{DynamicResource Color/Control.Border}"/>
 
+	<!-- ComboBoxItem -->
+	<SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="{DynamicResource Color/Selection.Foreground}"/>
+	<SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPointerOver" Color="{DynamicResource Color/Selection.Foreground}"/>
+	<SolidColorBrush x:Key="ComboBoxItemForegroundSelectedPressed" Color="{DynamicResource Color/Selection.Foreground}"/>
+
 	<!-- Control -->
 	<SolidColorBrush x:Key="Brush/Control.Border" Color="{DynamicResource Color/Control.Border}"/>
 	<SolidColorBrush x:Key="Brush/Control.Border.Dark" Color="{DynamicResource Color/Control.Border.Dark}"/>
@@ -138,6 +143,7 @@
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Border.Header2.Focused" Color="{DynamicResource SystemAccentColor}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Description" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Description}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Description.Selected" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Description.Selected}"/>
+	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Description.Selected.WindowInactive" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Description.Selected.WindowInactive}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Error" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Error}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Error.Selected" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Error.Selected}"/>
 	<SolidColorBrush x:Key="Brush/Dialog.TextBlock.Foreground.Warning" Color="{DynamicResource Color/Dialog.TextBlock.Foreground.Warning}"/>
@@ -154,6 +160,7 @@
 	<Color x:Key="Color/Dialog.TextBlock.Border.Header2">#ffffff</Color>
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description">#000000</Color>
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description.Selected">#000000</Color>
+	<Color x:Key="Color/Dialog.TextBlock.Foreground.Description.Selected.WindowInactive">#000000</Color>
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Error">#ff3232</Color>
 	<StaticResourceExtension x:Key="Color/Dialog.TextBlock.Foreground.Error.Selected" ResourceKey="Color/Dialog.TextBlock.Foreground.Error"/>
 	<Color x:Key="Color/Dialog.TextBlock.Foreground.Warning">#ff8432</Color>
@@ -362,6 +369,10 @@
 
 	<!-- SelectableTextBlock -->
 	<SolidColorBrush x:Key="Brush/SelectableTextBlock.Selection.Background" Color="{DynamicResource SystemAccentColor}" Opacity="0.5" />
+
+	<!-- Selection -->
+	<Color x:Key="Color/Selection.Foreground">#ffffff</Color>
+	<SolidColorBrush x:Key="Brush/Selection.Foreground" Color="{DynamicResource Color/Selection.Foreground}"/>
 
 	<!-- Separator -->
 	<Color x:Key="Color/Separator.Background">#000000</Color>
@@ -605,21 +616,18 @@
 	<SolidColorBrush x:Key="ToolTipBorderBrush" Color="{DynamicResource Color/ToolTip.Border}"/>
 
 	<!-- TreeViewItem -->
-	<SolidColorBrush x:Key="Brush/TreeViewItem.Background.Selected.PointerOver.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.8"/>
-	<SolidColorBrush x:Key="Brush/TreeViewItem.Background.Selected.WindowInactive" Color="{DynamicResource Color/Accent.Inactive}" Opacity="0.6"/>
 	<CornerRadius x:Key="CornerRadius/TreeViewItem">4</CornerRadius>
 	<Thickness x:Key="Thickness/TreeViewItem.Icon.Margin">0,0,9,0</Thickness>
 	<Thickness x:Key="Thickness/TreeViewItem.Margin">0,1,0,1</Thickness>
 	<Thickness x:Key="Thickness/TreeViewItem.Padding">0,6,15,6</Thickness>
 	<SolidColorBrush x:Key="TreeViewItemBackgroundPointerOver" Color="{DynamicResource SystemListLowColor}"/>
 	<SolidColorBrush x:Key="TreeViewItemBackgroundPressed" Color="{DynamicResource SystemListMediumColor}"/>
-	<SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPointerOver" Color="{DynamicResource SystemAccentColor}" Opacity="0.8" />
-	<SolidColorBrush x:Key="TreeViewItemBackgroundSelectedPressed" Color="{DynamicResource SystemAccentColor}" Opacity="0.9" />
 	<SolidColorBrush x:Key="TreeViewItemForegroundDisabled" Color="{DynamicResource SystemBaseMediumLowColor}"/>
 	<SolidColorBrush x:Key="TreeViewItemForegroundPointerOver" Color="{DynamicResource SystemBaseHighColor}"/>
 	<SolidColorBrush x:Key="TreeViewItemForegroundPressed" Color="{DynamicResource SystemBaseHighColor}"/>
-	<SolidColorBrush x:Key="TreeViewItemForegroundSelectedPointerOver" Color="{DynamicResource SystemBaseHighColor}"/>
-	<SolidColorBrush x:Key="TreeViewItemForegroundSelectedPressed" Color="{DynamicResource SystemBaseHighColor}"/>
+	<SolidColorBrush x:Key="TreeViewItemForegroundSelected" Color="{DynamicResource Color/Selection.Foreground}"/>
+	<SolidColorBrush x:Key="TreeViewItemForegroundSelectedPointerOver" Color="{DynamicResource Color/Selection.Foreground}"/>
+	<SolidColorBrush x:Key="TreeViewItemForegroundSelectedPressed" Color="{DynamicResource Color/Selection.Foreground}"/>
 
 	<!-- ValueTextBox -->
     <SolidColorBrush x:Key="ValueTextBoxBackgroundInvalid" Color="#402626"/>
