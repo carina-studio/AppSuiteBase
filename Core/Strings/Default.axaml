@@ -89,7 +89,7 @@
 	<sys:String x:Key="String/ApplicationOptions.ApplySystemTextScaleFactor.Description">Apply the system text size to selected parts of user interface.</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.Culture">Language</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.CustomScreenScaleFactor">User Interface Scale Factor</sys:String>
-	<sys:String x:Key="String/ApplicationOptions.DefaultBackdropEffectStrength">Backdrop Effect</sys:String>
+	<sys:String x:Key="String/ApplicationOptions.DefaultBackdropEffectStrength">Glass Effect</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DefaultScriptLanguage">Default Language</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DefaultTextShell">Default Command-Line Shell for Command Execution</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DisableAngle">Disable ANGLE Rendering</sys:String>

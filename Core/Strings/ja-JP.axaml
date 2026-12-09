@@ -82,7 +82,7 @@
 	<sys:String x:Key="String/ApplicationOptions.ApplySystemTextScaleFactor.Description">システムの文字サイズをユーザーインターフェイスの一部に適用します。</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.Culture">言語</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.CustomScreenScaleFactor">ユーザーインターフェイスの拡大率</sys:String>
-	<sys:String x:Key="String/ApplicationOptions.DefaultBackdropEffectStrength">背景効果</sys:String>
+	<sys:String x:Key="String/ApplicationOptions.DefaultBackdropEffectStrength">ガラス効果</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DefaultScriptLanguage">既定の言語</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DefaultTextShell">コマンド実行時のデフォルトコマンドラインシェル</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DisableAngle">ANGLE レンダリングを無効にする</sys:String>

@@ -83,7 +83,7 @@
 	<sys:String x:Key="String/ApplicationOptions.ApplySystemTextScaleFactor.Description">套用系統文字大小至特定使用者介面元素。</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.Culture">語言</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.CustomScreenScaleFactor">使用者介面縮放比例</sys:String>
-	<sys:String x:Key="String/ApplicationOptions.DefaultBackdropEffectStrength">背景效果</sys:String>
+	<sys:String x:Key="String/ApplicationOptions.DefaultBackdropEffectStrength">玻璃效果</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DefaultScriptLanguage">預設腳本語言</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DefaultTextShell">預設執行指令之命令列殼層 (Command-line Shell)</sys:String>
 	<sys:String x:Key="String/ApplicationOptions.DisableAngle">停止使用 ANGLE 繪製</sys:String>
