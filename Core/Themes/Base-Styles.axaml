@@ -4578,6 +4578,9 @@
 		<Setter Property="VerticalAlignment" Value="Center"/>
 		<Setter Property="Width" Value="{DynamicResource Double/Toolbar.DropDownButton.Icon.Size}"/>
 	</Style>
+	<Style Selector=":is(Image)[(controls|ToolbarElement.Role)=DropDownIcon]:disabled">
+		<Setter Property="Opacity" Value="{DynamicResource Double/Icon.Opacity.Disabled}"/>
+	</Style>
 	<Style Selector=":is(Image)[(controls|ToolbarElement.Role)=Icon]">
 		<Setter Property="Height" Value="{DynamicResource Double/Toolbar.Button.Icon.Size}"/>
 		<Setter Property="HorizontalAlignment" Value="Center"/>
@@ -4610,6 +4613,10 @@
 		<Setter Property="Stretch" Value="Uniform"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 		<Setter Property="Width" Value="{DynamicResource Double/Toolbar.DropDownButton.Icon.Size}"/>
+	</Style>
+	<!-- Deprecated -->
+	<Style Selector=":is(Image).ToolBar_DropDownButtonIcon:disabled">
+		<Setter Property="Opacity" Value="{DynamicResource Double/Icon.Opacity.Disabled}"/>
 	</Style>
 	<!-- Deprecated -->
 	<Style Selector=":is(Image).ToolBar_NotificationIndicator">
