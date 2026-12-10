@@ -937,48 +937,66 @@
 									<Image Classes="Icon" Source="{StaticResource Image/Icon.Folder}"/>
 								</Border>
 
-								<appControls:ListBox Name="listBox1" DoubleClickOnItem="OnListBoxDoubleClickOnItem" HorizontalAlignment="Left" Width="150" Margin="5" SelectionMode="Multiple">
-									<appControls:ListBox.ItemsSource>
-										<avCollections:AvaloniaList x:TypeArguments="sys:Object">
-											<appControls:SyntaxHighlightingTextBlock DefinitionSet="{Binding #window.RegexSyntaxHighlightingDefinitionSet}" Text="[0-9]abc(123)"/>
-											<Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
-												<TextBlock Text="Item 1" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-												<appControls:Image Classes="Icon" Grid.Column="1" Height="14" VerticalAlignment="Center" Width="14">
-													<DrawingImage>
-														<GeometryDrawing Brush="{Binding $parent[Grid].(TextElement.Foreground)}" Geometry="{StaticResource Geometry/Icon.Star}"/>
-													</DrawingImage>
-												</appControls:Image>
-											</Grid>
-											<sys:String>Item 2 Item 2 Item 2 Item 2 Item 2</sys:String>
-											<TextBlock IsEnabled="False">Item 3</TextBlock>
-											<sys:String>Item 4 Item 4 Item 4 Item 4 Item 4</sys:String>
-											<StackPanel>
-												<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
-												<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
-											</StackPanel>
-											<StackPanel>
-												<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
-												<TextBlock appControls:TextElement.Role="ErrorDescriptionBelowLabel" Text="Error"/>
-											</StackPanel>
-											<StackPanel>
-												<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
-												<TextBlock appControls:TextElement.Role="WarningDescriptionBelowLabel" Text="Warning"/>
-											</StackPanel>
-											<StackPanel>
-												<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
-												<abControls:LinkTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Link" Uri="https://localhost"/>
-											</StackPanel>
-										</avCollections:AvaloniaList>
-									</appControls:ListBox.ItemsSource>
-								</appControls:ListBox>
+								<StackPanel Orientation="Horizontal" Margin="5">
+									<appControls:ListBox Name="listBox1" DoubleClickOnItem="OnListBoxDoubleClickOnItem" Width="150" SelectionMode="Multiple">
+										<appControls:ListBox.ItemsSource>
+											<avCollections:AvaloniaList x:TypeArguments="sys:Object">
+												<appControls:SyntaxHighlightingTextBlock DefinitionSet="{Binding #window.RegexSyntaxHighlightingDefinitionSet}" Text="[0-9]abc(123)"/>
+												<Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Stretch">
+													<TextBlock Text="Item 1" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+													<appControls:Image Classes="Icon" Grid.Column="1" Height="14" VerticalAlignment="Center" Width="14">
+														<DrawingImage>
+															<GeometryDrawing Brush="{Binding $parent[Grid].(TextElement.Foreground)}" Geometry="{StaticResource Geometry/Icon.Star}"/>
+														</DrawingImage>
+													</appControls:Image>
+												</Grid>
+												<sys:String>Item 2 Item 2 Item 2 Item 2 Item 2</sys:String>
+												<TextBlock IsEnabled="False">Item 3</TextBlock>
+												<sys:String>Item 4 Item 4 Item 4 Item 4 Item 4</sys:String>
+												<StackPanel>
+													<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+													<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
+												</StackPanel>
+												<StackPanel>
+													<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+													<TextBlock appControls:TextElement.Role="ErrorDescriptionBelowLabel" Text="Error"/>
+												</StackPanel>
+												<StackPanel>
+													<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+													<TextBlock appControls:TextElement.Role="WarningDescriptionBelowLabel" Text="Warning"/>
+												</StackPanel>
+												<StackPanel>
+													<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+													<abControls:LinkTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Link" Uri="https://localhost"/>
+												</StackPanel>
+											</avCollections:AvaloniaList>
+										</appControls:ListBox.ItemsSource>
+									</appControls:ListBox>
 
-								<appControls:ListBox HorizontalAlignment="Left" ItemsSource="{Binding #window.StringItems}" Width="150" Margin="5" SelectionMode="Multiple">
-									<ListBox.ItemTemplate>
-										<DataTemplate>
-											<appControls:SyntaxHighlightingTextBlock DefinitionSet="{Binding #window.RegexSyntaxHighlightingDefinitionSet}" Text="{Binding}"/>
-										</DataTemplate>
-									</ListBox.ItemTemplate>
-								</appControls:ListBox>
+									<appControls:ListBox ItemsSource="{Binding #window.StringItems}" Width="150" Margin="5,0,0,0" SelectionMode="Multiple">
+										<ListBox.ItemTemplate>
+											<DataTemplate>
+												<appControls:SyntaxHighlightingTextBlock DefinitionSet="{Binding #window.RegexSyntaxHighlightingDefinitionSet}" Text="{Binding}"/>
+											</DataTemplate>
+										</ListBox.ItemTemplate>
+									</appControls:ListBox>
+									
+									<appControls:ListBox IsEnabled="False" Width="150" Margin="5,0,0,0">
+										<sys:String>Item</sys:String>
+										<StackPanel>
+											<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+											<TextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Description"/>
+										</StackPanel>
+										<StackPanel>
+											<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+											<TextBlock appControls:TextElement.Role="WarningDescriptionBelowLabel" Text="Warning"/>
+										</StackPanel>
+										<StackPanel>
+											<TextBlock appControls:TextElement.Role="Label" Text="Label"/>
+											<abControls:LinkTextBlock appControls:TextElement.Role="DescriptionBelowLabel" Text="Link" Uri="https://localhost"/>
+										</StackPanel>
+									</appControls:ListBox>
+								</StackPanel>
 
 								<ComboBox HorizontalAlignment="Left" Width="200" Margin="5">
 									<ComboBoxItem HorizontalAlignment="Stretch">

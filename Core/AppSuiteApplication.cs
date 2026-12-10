@@ -360,6 +360,8 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     const int RemainingWindowsCheckingInterval = 5000;
     const string RestartedBySystemArgument = "-restarted-by-system";
     const double SelectionBackgroundLightness = 0.48;
+    const double SelectionBackgroundLightnessDisabledDark = 0.36;
+    const double SelectionBackgroundLightnessDisabledLight = 0.90;
     const double SelectionBackgroundLightnessWindowInactiveLight = 0.82;
     const double SelectionBackgroundPointerOverLightness = 0.44;
     const double SelectionBackgroundPointerOverLightnessWindowInactiveLight = 0.78;
@@ -6221,6 +6223,9 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             // colors of selection background
             var selectionColor = accentColor.AdjustOklch(SelectionBackgroundLightness, 1);
             var selectionPointerOverColor = accentColor.AdjustOklch(SelectionBackgroundPointerOverLightness, 1);
+            var selectionDisabledColor = accentColor.AdjustOklch(isLightThemeMode
+                ? SelectionBackgroundLightnessDisabledLight
+                : SelectionBackgroundLightnessDisabledDark, 0);
             var selectionInactiveColor = accentColor.AdjustOklch(isLightThemeMode
                 ? SelectionBackgroundLightnessWindowInactiveLight
                 : SelectionBackgroundLightness, 0);
@@ -6228,21 +6233,26 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
                 ? SelectionBackgroundPointerOverLightnessWindowInactiveLight
                 : SelectionBackgroundPointerOverLightness, 0);
             var selectionBrush = new SolidColorBrush(selectionColor);
+            var selectionDisabledBrush = new SolidColorBrush(selectionDisabledColor);
             var selectionPointerOverBrush = new SolidColorBrush(selectionPointerOverColor);
             this.accentColorResources["Color/Selection.Background"] = selectionColor;
+            this.accentColorResources["Color/Selection.Background.Disabled"] = selectionDisabledColor;
             this.accentColorResources["Color/Selection.Background.PointerOver"] = selectionPointerOverColor;
             this.accentColorResources["Color/Selection.Background.PointerOver.WindowInactive"] = selectionPointerOverInactiveColor;
             this.accentColorResources["Color/Selection.Background.WindowInactive"] = selectionInactiveColor;
             this.accentColorResources["Brush/Selection.Background"] = selectionBrush;
+            this.accentColorResources["Brush/Selection.Background.Disabled"] = selectionDisabledBrush;
             this.accentColorResources["Brush/Selection.Background.PointerOver"] = selectionPointerOverBrush;
             this.accentColorResources["Brush/Selection.Background.PointerOver.WindowInactive"] = new SolidColorBrush(selectionPointerOverInactiveColor);
             this.accentColorResources["Brush/Selection.Background.WindowInactive"] = new SolidColorBrush(selectionInactiveColor);
 
             // background brushes of selected items
             this.accentColorResources["ComboBoxItemBackgroundSelected"] = selectionBrush;
+            this.accentColorResources["ComboBoxItemBackgroundSelectedDisabled"] = selectionDisabledBrush;
             this.accentColorResources["ComboBoxItemBackgroundSelectedPointerOver"] = selectionPointerOverBrush;
             this.accentColorResources["ComboBoxItemBackgroundSelectedPressed"] = selectionPointerOverBrush;
             this.accentColorResources["TreeViewItemBackgroundSelected"] = selectionBrush;
+            this.accentColorResources["TreeViewItemBackgroundSelectedDisabled"] = selectionDisabledBrush;
             this.accentColorResources["TreeViewItemBackgroundSelectedPointerOver"] = selectionPointerOverBrush;
             this.accentColorResources["TreeViewItemBackgroundSelectedPressed"] = selectionPointerOverBrush;
 

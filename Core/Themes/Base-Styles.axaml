@@ -1229,11 +1229,17 @@
 	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=Description]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected}"/>
 	</Style>
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.Role)=Description]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
+	</Style>
 	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.UseDescriptionForeground)=True]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description}"/>
 	</Style>
 	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.UseDescriptionForeground)=True]:is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected}"/>
+	</Style>
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.UseDescriptionForeground)=True]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=Description]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
@@ -1243,6 +1249,9 @@
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=Description]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
+	</Style>
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=Description]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundDisabled}"/>
 	</Style>
 	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]">
 		<Setter Property="ClipToBounds" Value="False"/>
@@ -1254,6 +1263,9 @@
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
+	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
@@ -1262,6 +1274,9 @@
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
+	</Style>
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowCheckBox]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundDisabled}"/>
 	</Style>
 	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]">
 		<Setter Property="ClipToBounds" Value="False"/>
@@ -1273,6 +1288,9 @@
 		<Setter Property="TextWrapping" Value="Wrap"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
+	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
@@ -1281,6 +1299,9 @@
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
+	</Style>
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowInputControl]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundDisabled}"/>
 	</Style>
 	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
 		<Setter Property="ClipToBounds" Value="False"/>
@@ -1295,6 +1316,9 @@
 	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected}"/>
 	</Style>
+	<Style Selector=":not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
+	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
 	</Style>
@@ -1303,6 +1327,9 @@
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
+	</Style>
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundDisabled}"/>
 	</Style>
 	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=ErrorDescriptionBelowCheckBox]">
 		<Setter Property="ClipToBounds" Value="False"/>
@@ -1383,6 +1410,9 @@
 	</Style>
 	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=LabelNextToIcon]:pressed">
 		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundPressed}"/>
+	</Style>
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|TextElement.Role)=LabelNextToIcon]:disabled">
+		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForegroundDisabled}"/>
 	</Style>
 	<Style Selector=":is(TextBlock)[(controls|TextElement.Role)=WarningDescriptionBelowCheckBox]">
 		<Setter Property="ClipToBounds" Value="False"/>
@@ -2272,6 +2302,10 @@
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground}"/>
 		<Setter Property="controls:SelectionElement.IsInSelectedItem" Value="True"/>
 		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="True"/>
+	</Style>
+	<Style Selector="ListBoxItem:selected:disabled /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background.Disabled}"/>
+		<Setter Property="Foreground" Value="{DynamicResource SystemControlDisabledBaseMediumLowBrush}"/>
 	</Style>
 	<Style Selector="ListBoxItem:selected:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background.PointerOver}"/>
@@ -5404,6 +5438,9 @@
 	</Style>
 	<Style Selector="TreeViewItem:selected:not(:disabled) /template/ ToggleButton#PART_ExpandCollapseChevron /template/ Path#ChevronPath">
 		<Setter Property="Fill" Value="{DynamicResource Brush/Selection.Foreground}"/>
+	</Style>
+	<Style Selector="TreeViewItem:disabled /template/ ToggleButton#PART_ExpandCollapseChevron /template/ Path#ChevronPath">
+		<Setter Property="Fill" Value="{DynamicResource TreeViewItemForegroundDisabled}"/>
 	</Style>
 	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ Border#PART_LayoutRoot">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background.WindowInactive}"/>
