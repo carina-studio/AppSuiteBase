@@ -363,23 +363,8 @@ public abstract class MainWindow : Window
     public event EventHandler? DesktopChanged;
 
 
-    // Get ID of the desktop which contains the window, or null if it is unknown.
-    object? GetDesktopId()
-    {
-        // get from virtual desktop on Windows
-        if (Platform.IsWindows)
-            return (this.Application as AppSuiteApplication)?.GetWindowsVirtualDesktopId(this);
-        
-        // get from space on macOS
-        var nsWindow = this.GetOrCreateNSWindow();
-        if (nsWindow is not null && Native.MacOS.TryGetWindowSpaceId(nsWindow, out var spaceId))
-            return spaceId;
-        return null;
-    }
-
-
     // Get NSWindow of the window on macOS, the wrapper is created on demand.
-    NSWindow? GetOrCreateNSWindow()
+    internal NSWindow? GetOrCreateNSWindow()
     {
         // check state
         if (this.nsWindow is not null)
@@ -425,9 +410,8 @@ public abstract class MainWindow : Window
     public virtual bool IsExtendingClientAreaAllowed => true;
 
 
-    // Check whether the given main window is in the same desktop as this window or not. Windows with unknown desktop are treated as in the same desktop.
-    internal bool IsInSameDesktop(MainWindow mainWindow) =>
-        this.desktopId is null || mainWindow.desktopId is null || this.desktopId.Equals(mainWindow.desktopId);
+    // Get ID of the desktop which contains the window which was found by the latest successful check, or null if it is unknown.
+    internal object? KnownDesktopId => this.desktopId;
 
 
     // Layout main windows.
