@@ -2172,17 +2172,28 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             this.Logger.LogError("Cannot layout main windows when shutting down");
             return;
         }
-        var mainWindowCount = this.mainWindows.Count;
-        if (mainWindowCount <= 0)
+        if (this.mainWindows.Count <= 0)
         {
             this.Logger.LogWarning("No main window to layout");
+            return;
+        }
+
+        // select main windows in the same desktop as the active one
+        activeMainWindow ??= this.LatestActiveMainWindow ?? this.mainWindows[0];
+        foreach (var mainWindow in this.mainWindows)
+            mainWindow.CheckDesktop();
+        var mainWindows = this.mainWindows.Where(activeMainWindow.IsInSameDesktop).ToArray();
+        var mainWindowCount = mainWindows.Length;
+        if (mainWindowCount <= 0)
+        {
+            this.Logger.LogWarning("No main window in the same desktop to layout");
             return;
         }
 
         // layout single main window
         if (mainWindowCount == 1)
         {
-            this.mainWindows.First().Let(it =>
+            mainWindows[0].Let(it =>
             {
                 it.CancelRestoringWindowState();
                 switch (it.WindowState)
@@ -2202,7 +2213,6 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         }
 
         // confirm layout of lots of main windows
-        activeMainWindow ??= this.LatestActiveMainWindow ?? this.mainWindows[0];
         if (mainWindowCount > 4)
         {
             // ReSharper disable InvokeAsExtensionMethod
@@ -2286,7 +2296,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         // ReSharper disable InvokeAsExtensionMethod
         for (var i = mainWindowCount - 1; i >= 0; --i)
         {
-            this.mainWindows[i].Let(it =>
+            mainWindows[i].Let(it =>
             {
                 var bounds = windowBounds[i];
                 var sysDecorSizes = it.IsExtendedIntoWindowDecorations
@@ -3217,6 +3227,8 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             this.activeMainWindowList.Remove(mainWindow);
         this.mainWindows.Remove(mainWindow);
         this.windows.Remove(mainWindow);
+        if (Platform.IsWindows)
+            this.UpdateWindowsCloakingEventHook();
         if (this.mainWindowClosedHandler is not null)
             mainWindow.Closed -= this.mainWindowClosedHandler;
         if (this.mainWindowOpenedHandler is not null)
@@ -5092,6 +5104,8 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         this.mainWindowHolders[mainWindow] = mainWindowHolder;
         this.mainWindows.Add(mainWindow);
         this.windows.Add(mainWindow);
+        if (Platform.IsWindows)
+            this.UpdateWindowsCloakingEventHook();
         mainWindow.Closed += this.mainWindowClosedHandler ?? new EventHandler((sender, e) =>
         {
             if (sender is MainWindow mainWindow)

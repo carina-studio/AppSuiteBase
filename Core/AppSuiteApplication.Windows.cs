@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Threading;
@@ -27,7 +28,9 @@ partial class AppSuiteApplication
     // Fields.
     readonly Dictionary<object, nint> baseWndProcPointers = new();
     bool isMessageWindowWndProcAttached;
+    IntPtr windowsCloakingEventHook;
     Win32.ITaskbarList3? windowsTaskbarList;
+    Win32.IVirtualDesktopManager? windowsVirtualDesktopManager;
     // ReSharper disable once CollectionNeverQueried.Local
     readonly Dictionary<object, Win32.WNDPROC> wndProcStubDelegates = new();
 
@@ -254,6 +257,30 @@ partial class AppSuiteApplication
 
 #pragma warning disable CA1416
     // Check whether the process is running as Administrator or not.
+    // Get ID of virtual desktop which contains the window.
+    internal Guid? GetWindowsVirtualDesktopId(Window window)
+    {
+        // check state
+        if (!this.SetupWindowsVirtualDesktopManager())
+            return null;
+        var hWnd = (window.TryGetPlatformHandle()?.Handle).GetValueOrDefault();
+        if (hWnd == IntPtr.Zero)
+            return null;
+        
+        // get ID of virtual desktop
+        try
+        {
+            var desktopId = this.windowsVirtualDesktopManager.GetWindowDesktopId(hWnd);
+            return desktopId != Guid.Empty ? desktopId : null;
+        }
+        catch (Exception ex)
+        {
+            this.Logger.LogWarning(ex, "Unable to get ID of virtual desktop of window");
+            return null;
+        }
+    }
+
+
     static bool IsRunningAsAdministratorOnWindows()
     {
         if (Platform.IsNotWindows)
@@ -285,6 +312,34 @@ partial class AppSuiteApplication
     {
         if (Platform.IsWindows && sender is TopLevel topLevel)
             this.DetachWndProc(topLevel);
+    }
+
+
+    // Called when window was cloaked or uncloaked by system, which happens when the window is moved to another virtual desktop or virtual desktop is switched.
+    [UnmanagedCallersOnly(CallConvs = [ typeof(CallConvStdcall) ])]
+    static void OnWindowsCloakingEvent(IntPtr hWinEventHook, uint eventType, IntPtr hWnd, int idObject, int idChild, uint idEventThread, uint dwmsEventTime)
+    {
+        // check parameters
+        if (idObject != (int)Win32.OBJID.WINDOW || hWnd == IntPtr.Zero)
+            return;
+        if (IAppSuiteApplication.CurrentOrNull is not AppSuiteApplication app)
+            return;
+        
+        // notify main window, exception must not be thrown back to system
+        try
+        {
+            foreach (var mainWindow in app.mainWindows)
+            {
+                if ((mainWindow.TryGetPlatformHandle()?.Handle).GetValueOrDefault() != hWnd)
+                    continue;
+                mainWindow.OnDesktopMayHaveChanged();
+                break;
+            }
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogError(ex, "Error occurred while handling cloaking event of window");
+        }
     }
 
 
@@ -388,6 +443,80 @@ partial class AppSuiteApplication
             this.windowsTaskbarList = null;
             return false;
         }
+    }
+
+
+    // Setup object to access virtual desktops.
+    [MemberNotNullWhen(true, nameof(windowsVirtualDesktopManager))]
+    bool SetupWindowsVirtualDesktopManager()
+    {
+        // check state
+        if (this.windowsVirtualDesktopManager is not null)
+            return true;
+        if (!Platform.IsWindows10OrAbove)
+            return false;
+        try
+        {
+            // create COM object
+            Win32.CoInitialize();
+            var result = Win32.CoCreateInstance(in Win32.CLSID_VirtualDesktopManager, IntPtr.Zero, Win32.CLSCTX.INPROC_SERVER, in Win32.IID_VirtualDesktopManager, out var managerPtr);
+            if (managerPtr == IntPtr.Zero)
+            {
+                this.Logger.LogError("Unable to create IVirtualDesktopManager object, result: {result}", result);
+                return false;
+            }
+
+            // create runtime callable wrapper
+            try
+            {
+                // the wrapper takes its own reference to the COM object
+                this.windowsVirtualDesktopManager = Win32.ComWrappers.GetOrCreateObjectForComInstance(managerPtr, CreateObjectFlags.None) as Win32.IVirtualDesktopManager;
+            }
+            finally
+            {
+                Marshal.Release(managerPtr);
+            }
+            if (this.windowsVirtualDesktopManager is null)
+            {
+                this.Logger.LogError("Unable to get implementation of IVirtualDesktopManager");
+                return false;
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // failed to setup
+            this.Logger.LogError(ex, "Unable to setup IVirtualDesktopManager");
+            this.windowsVirtualDesktopManager = null;
+            return false;
+        }
+    }
+
+
+    // Hook or unhook cloaking events of windows according to number of main windows.
+    void UpdateWindowsCloakingEventHook()
+    {
+        // unhook if there is no main window
+        if (this.mainWindows.IsEmpty() || !Platform.IsWindows10OrAbove)
+        {
+            if (this.windowsCloakingEventHook != IntPtr.Zero)
+            {
+                Win32.UnhookWinEvent(this.windowsCloakingEventHook);
+                this.windowsCloakingEventHook = IntPtr.Zero;
+            }
+            return;
+        }
+        
+        // hook cloaking events of windows in all processes because cloaking is performed by system
+        if (this.windowsCloakingEventHook != IntPtr.Zero)
+            return;
+        unsafe
+        {
+            delegate* unmanaged[Stdcall]<IntPtr, uint, IntPtr, int, int, uint, uint, void> callback = &OnWindowsCloakingEvent;
+            this.windowsCloakingEventHook = Win32.SetWinEventHook(Win32.EVENT.OBJECT_CLOAKED, Win32.EVENT.OBJECT_UNCLOAKED, IntPtr.Zero, (IntPtr)callback, 0, 0, Win32.WINEVENT.OUTOFCONTEXT);
+        }
+        if (this.windowsCloakingEventHook == IntPtr.Zero)
+            this.Logger.LogError("Unable to hook cloaking events of windows, error: {error}", Marshal.GetLastPInvokeError());
     }
 
 

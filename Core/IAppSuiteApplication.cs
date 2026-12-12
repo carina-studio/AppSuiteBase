@@ -402,6 +402,7 @@ public interface IAppSuiteApplication : IAvaloniaApplication
     /// <param name="screen"><see cref="Avalonia.Platform.Screen"/> to layout main windows.</param>
     /// <param name="layout">Layout.</param>
     /// <param name="activeMainWindow">Main window which should be active one after layout.</param>
+    /// <remarks>Only main windows in the same desktop as <paramref name="activeMainWindow"/> (or the latest active main window) will be laid out on platforms which support getting the desktop of window.</remarks>
     void LayoutMainWindows(Avalonia.Platform.Screen screen, Controls.MultiWindowLayout layout, Controls.MainWindow? activeMainWindow);
 
 

@@ -404,6 +404,13 @@ namespace CarinaStudio.AppSuite.Tests
         //public override bool IsExtendingClientAreaAllowed => false;
 
 
+        public void LayOutMainWindows()
+        {
+            if (this.Screen is { } screen)
+                this.Application.LayoutMainWindows(screen, MultiWindowLayout.Tile, this);
+        }
+
+
         protected override void OnApplicationPropertyChanged(PropertyChangedEventArgs e)
         {
             base.OnApplicationPropertyChanged(e);
@@ -420,6 +427,27 @@ namespace CarinaStudio.AppSuite.Tests
             this.logAction.Cancel();
             this.Application.LoadingStrings -= this.OnAppLoadingStrings;
             base.OnClosed(e);
+        }
+
+
+        protected override void OnDesktopChanged()
+        {
+            base.OnDesktopChanged();
+            var dialog = new MessageDialog
+            {
+                Icon = MessageDialogIcon.Information,
+                Message = $"Desktop changed\nHasMultipleMainWindows: {this.HasMultipleMainWindows}\nHasMultipleMainWindowsInSameDesktop: {this.HasMultipleMainWindowsInSameDesktop}"
+            };
+            if (this.IsActive)
+                _ = dialog.ShowDialog(this);
+            else
+            {
+                this.SynchronizationContext.Post(async () =>
+                {
+                    await this.WaitForPropertyChangeAsync(IsActiveProperty, true);
+                    _ = dialog.ShowDialog(this);
+                });
+            }
         }
 
 

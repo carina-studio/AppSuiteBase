@@ -7,8 +7,10 @@ namespace CarinaStudio.AppSuite.Native;
 static partial class Win32
 {
     public static readonly Guid CLSID_TaskBarList = new("56fdf344-fd6d-11d0-958a-006097c9a090");
+    public static readonly Guid CLSID_VirtualDesktopManager = new("aa509086-5ca9-4c25-8f95-589d3c07b48a");
     public static readonly StrategyBasedComWrappers ComWrappers = new(); // Built-in COM interop is unavailable with Native AOT, RCWs must be created explicitly
     public static readonly Guid IID_TaskBarList3 = new("ea1afb91-9e28-4b86-90e9-9e9f8a5eefaf");
+    public static readonly Guid IID_VirtualDesktopManager = new("a5cd92ff-29be-454c-8d04-d82879fb3f1b");
 
 
     public enum CLSCTX : uint
@@ -28,6 +30,13 @@ static partial class Win32
     {
         ROUND = 2,
     }
+
+    public enum EVENT : uint
+    {
+        OBJECT_CLOAKED = 0x8017,
+        OBJECT_UNCLOAKED = 0x8018,
+    }
+
 
     public enum GWL : int
     {
@@ -72,6 +81,24 @@ static partial class Win32
     }
 
 
+    // Methods must be kept in vtable order.
+    [GeneratedComInterface]
+    [Guid("a5cd92ff-29be-454c-8d04-d82879fb3f1b")]
+    public partial interface IVirtualDesktopManager
+    {
+        [return: MarshalAs(UnmanagedType.Bool)]
+        bool IsWindowOnCurrentVirtualDesktop(IntPtr topLevelWindow);
+        Guid GetWindowDesktopId(IntPtr topLevelWindow);
+        void MoveWindowToDesktop(IntPtr topLevelWindow, in Guid desktopId);
+    }
+
+
+    public enum OBJID : int
+    {
+        WINDOW = 0,
+    }
+
+
     [StructLayout(LayoutKind.Sequential)]
     public struct RECT
     {
@@ -90,6 +117,13 @@ static partial class Win32
         NOPROGRESS = 0x0,
         NORMAL = 0x2,
         PAUSED = 0x8,
+    }
+
+
+    [Flags]
+    public enum WINEVENT : uint
+    {
+        OUTOFCONTEXT = 0x0,
     }
 
 
@@ -174,4 +208,13 @@ static partial class Win32
     // Must not be called in 32-bit process, the entry point is exported by 64-bit user32 only.
     [DllImport("User32", CharSet = CharSet.Unicode, EntryPoint = "SetWindowLongPtr", SetLastError = true)]
     static extern nint SetWindowLongPtr64(IntPtr hWnd, GWL nIndex, [MarshalAs(UnmanagedType.FunctionPtr)] WNDPROC dwNewLong);
+
+
+    [DllImport("User32", SetLastError = true)]
+    public static extern IntPtr SetWinEventHook(EVENT eventMin, EVENT eventMax, IntPtr hmodWinEventProc, IntPtr pfnWinEventProc, uint idProcess, uint idThread, WINEVENT dwFlags);
+
+
+    [DllImport("User32", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool UnhookWinEvent(IntPtr hWinEventHook);
 }

@@ -4,6 +4,7 @@ using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Rendering;
 using Avalonia.Threading;
 using CarinaStudio.Animation;
@@ -47,12 +48,26 @@ public abstract class MainWindow : Window
     /// </summary>
     public static readonly DirectProperty<MainWindow, bool> HasMultipleMainWindowsProperty = AvaloniaProperty.RegisterDirect<MainWindow, bool>(nameof(HasMultipleMainWindows), w => w.hasMultipleMainWindows);
     /// <summary>
+    /// Property of <see cref="HasMultipleMainWindowsInSameDesktop"/>.
+    /// </summary>
+    public static readonly DirectProperty<MainWindow, bool> HasMultipleMainWindowsInSameDesktopProperty = AvaloniaProperty.RegisterDirect<MainWindow, bool>(nameof(HasMultipleMainWindowsInSameDesktop), w => w.hasMultipleMainWindowsInSameDesktop);
+    /// <summary>
     /// Property of <see cref="IsApplicationUpdateFoundNotificationShown"/>.
     /// </summary>
     public static readonly DirectProperty<MainWindow, bool> IsApplicationUpdateFoundNotificationShownProperty = AvaloniaProperty.RegisterDirect<MainWindow, bool>(nameof(IsApplicationUpdateFoundNotificationShown), w => w.isAppUpdateFoundNotificationShown);
+    /// <summary>
+    /// Property of <see cref="Screen"/>.
+    /// </summary>
+    public static readonly DirectProperty<MainWindow, Screen?> ScreenProperty = AvaloniaProperty.RegisterDirect<MainWindow, Screen?>(nameof(Screen), w => w.screen);
+    
+    
+    // Values of screen which are compared to know whether the screen has been changed or not.
+    readonly record struct ScreenState(PixelRect Bounds, PixelRect WorkingArea, double Scaling, ScreenOrientation Orientation, bool IsPrimary);
     
     
     // Constants.
+    const int CheckDesktopDelay = 500;
+    const int CheckScreenDelay = 500;
     const int InitialDialogsDelay = 1000;
     const int RestartingMainWindowsDelay = 500;
     const int RestoringWindowStateOnLinuxDuration = 500;
@@ -78,16 +93,22 @@ public abstract class MainWindow : Window
     // Fields.
     Notification? appUpdateNotification;
     bool areInitialDialogsClosed;
+    readonly ScheduledAction checkDesktopAction;
+    bool checkDesktopImmediatelyInNextOSCallback;
+    readonly ScheduledAction checkScreenAction;
     Thickness contentPadding;
     ThicknessRenderingAnimator? contentPaddingAnimator;
     ContentPresenter? contentPresenter;
+    object? desktopId;
     FullScreenWindowControls? fullScreenWindowControls;
     bool hasMultipleMainWindows;
+    bool hasMultipleMainWindowsInSameDesktop;
     bool isAppUpdateFoundNotificationShown;
     bool isClosingScheduled;
     bool isFirstContentPaddingUpdate = true;
     bool isRestoringWindowStateCancelled;
     bool isShowingInitialDialogs;
+    MacOSSpaceChangeMonitor? macOSSpaceChangeMonitor;
     readonly ScheduledAction notifyNetworkConnForActivatingProVersionAction;
     NSWindow? nsWindow;
     long openedTimestamp;
@@ -98,6 +119,8 @@ public abstract class MainWindow : Window
     double restoredWidth;
     WindowState restoredWindowState;
     readonly ScheduledAction saveWindowSizeAction;
+    Screen? screen;
+    ScreenState? screenState;
     readonly ScheduledAction showInitDialogsAction;
     readonly ScheduledAction updateContentPaddingAction;
     
@@ -109,9 +132,30 @@ public abstract class MainWindow : Window
     internal MainWindow()
     {
         // create commands
-        this.LayoutMainWindowsCommand = new Command<MultiWindowLayout>(this.LayoutMainWindows, this.GetObservable(HasMultipleMainWindowsProperty));
+        this.LayoutMainWindowsCommand = new Command<MultiWindowLayout>(this.LayoutMainWindows, this.GetObservable(HasMultipleMainWindowsInSameDesktopProperty));
 
         // create scheduled actions
+        this.checkDesktopAction = new(this.CheckDesktop);
+        this.checkScreenAction = new(() =>
+        {
+            // check state
+            if (this.IsClosed)
+                return;
+            
+            // get current screen and its state
+            var newScreen = this.Screens.ScreenFromWindow(this);
+            ScreenState? newScreenState = newScreen is not null
+                ? new(newScreen.Bounds, newScreen.WorkingArea, newScreen.Scaling, newScreen.CurrentOrientation, newScreen.IsPrimary)
+                : null;
+            if (Equals(newScreen, this.screen) && newScreenState == this.screenState)
+                return;
+            
+            // update screen
+            var oldScreen = this.screen;
+            this.screen = newScreen;
+            this.screenState = newScreenState;
+            this.RaisePropertyChanged(ScreenProperty, oldScreen, newScreen);
+        });
         this.notifyNetworkConnForActivatingProVersionAction = new(this.NotifyNetworkConnectionForActivatingProVersion);
         this.reactivateProVersionAction = new(this.ReactivateProVersionAsync);
         this.restartingRootWindowsAction = new ScheduledAction(() =>
@@ -131,6 +175,9 @@ public abstract class MainWindow : Window
         });
         this.showInitDialogsAction = new ScheduledAction(this.ShowInitialDialogsAsync);
         this.updateContentPaddingAction = new ScheduledAction(this.UpdateClientPadding);
+        
+        // monitor position of window
+        this.PositionChanged += this.OnPositionChanged;
 
         // restore window state
         this.PersistentState.Let(it =>
@@ -180,6 +227,34 @@ public abstract class MainWindow : Window
     public void CancelSavingSize() =>
         this.saveWindowSizeAction.Cancel();
     
+
+    // Check the desktop which contains the window.
+    internal void CheckDesktop()
+    {
+        // check state
+        this.checkDesktopAction.Cancel();
+        if (!this.IsOpened || this.IsClosed || !IsDesktopCheckingSupported)
+            return;
+        
+        // get desktop, keep the known one if failed
+        var desktopId = this.GetDesktopId();
+        if (desktopId is null)
+            return;
+        
+        // stop checking immediately in OS callbacks once the desktop can be read after switching between full-screen mode
+        this.checkDesktopImmediatelyInNextOSCallback = false;
+        if (desktopId.Equals(this.desktopId))
+            return;
+        
+        // update desktop
+        var isFirstDesktop = this.desktopId is null;
+        this.desktopId = desktopId;
+        foreach (var mainWindow in this.Application.MainWindows)
+            mainWindow.UpdateHasMultipleMainWindowsInSameDesktop();
+        if (!isFirstDesktop)
+            this.OnDesktopChanged();
+    }
+
 
     // Check whether Pro-version reactivation is needed or not.
     void CheckIsReactivatingProVersionNeeded()
@@ -282,9 +357,56 @@ public abstract class MainWindow : Window
 
 
     /// <summary>
+    /// Raised when the window has been moved to another desktop (virtual desktop on Windows, space on macOS).
+    /// </summary>
+    /// <remarks>The event won't be raised on platforms which don't support getting the desktop of window.</remarks>
+    public event EventHandler? DesktopChanged;
+
+
+    // Get ID of the desktop which contains the window, or null if it is unknown.
+    object? GetDesktopId()
+    {
+        // get from virtual desktop on Windows
+        if (Platform.IsWindows)
+            return (this.Application as AppSuiteApplication)?.GetWindowsVirtualDesktopId(this);
+        
+        // get from space on macOS
+        var nsWindow = this.GetOrCreateNSWindow();
+        if (nsWindow is not null && Native.MacOS.TryGetWindowSpaceId(nsWindow, out var spaceId))
+            return spaceId;
+        return null;
+    }
+
+
+    // Get NSWindow of the window on macOS, the wrapper is created on demand.
+    NSWindow? GetOrCreateNSWindow()
+    {
+        // check state
+        if (this.nsWindow is not null)
+            return this.nsWindow;
+        if (Platform.IsNotMacOS || this.IsClosed)
+            return null;
+        
+        // create wrapper of NSWindow
+        var handle = (this.TryGetPlatformHandle()?.Handle).GetValueOrDefault();
+        if (handle == IntPtr.Zero)
+            return null;
+        this.nsWindow = NSObject.FromHandle<NSWindow>(handle);
+        return this.nsWindow;
+    }
+
+
+    /// <summary>
     /// Check whether multiple main windows were opened or not.
     /// </summary>
     public bool HasMultipleMainWindows => this.hasMultipleMainWindows;
+
+
+    /// <summary>
+    /// Check whether multiple main windows were opened in the desktop which contains this window or not.
+    /// </summary>
+    /// <remarks>It is same as <see cref="HasMultipleMainWindows"/> on platforms which don't support getting the desktop of window.</remarks>
+    public bool HasMultipleMainWindowsInSameDesktop => this.hasMultipleMainWindowsInSameDesktop;
 
 
     /// <summary>
@@ -293,10 +415,19 @@ public abstract class MainWindow : Window
     public bool IsApplicationUpdateFoundNotificationShown => this.isAppUpdateFoundNotificationShown;
 
 
+    // Check whether getting the desktop which contains a window is supported or not.
+    static bool IsDesktopCheckingSupported => Platform.IsWindows10OrAbove || Native.MacOS.IsWindowSpaceIdSupported;
+
+
     /// <summary>
     /// Check whether extending client area to title bar is allowed or not.
     /// </summary>
     public virtual bool IsExtendingClientAreaAllowed => true;
+
+
+    // Check whether the given main window is in the same desktop as this window or not. Windows with unknown desktop are treated as in the same desktop.
+    internal bool IsInSameDesktop(MainWindow mainWindow) =>
+        this.desktopId is null || mainWindow.desktopId is null || this.desktopId.Equals(mainWindow.desktopId);
 
 
     // Layout main windows.
@@ -304,7 +435,7 @@ public abstract class MainWindow : Window
     {
         // check state
         this.VerifyAccess();
-        if (this.IsClosed || !this.HasMultipleMainWindows)
+        if (this.IsClosed || !this.HasMultipleMainWindowsInSameDesktop)
             return;
 
         // layout
@@ -520,7 +651,11 @@ public abstract class MainWindow : Window
         this.Application.PropertyChanged -= this.OnApplicationPropertyChanged;
         this.Application.ProductManager.ProductStateChanged -= this.OnProductStateChanged;
         NetworkManager.Default.PropertyChanged -= this.OnNetworkManagerPropertyChanged;
+        this.Screens.Changed -= this.OnScreensChanged;
         this.RemoveHandler(DragDrop.DragEnterEvent, this.OnDragEnter);
+        this.checkDesktopAction.Cancel();
+        this.macOSSpaceChangeMonitor = this.macOSSpaceChangeMonitor.DisposeAndReturnNull();
+        this.checkScreenAction.Cancel();
         this.notifyNetworkConnForActivatingProVersionAction.Cancel();
         this.restartingRootWindowsAction.Cancel();
         this.reactivateProVersionAction.Cancel();
@@ -562,6 +697,21 @@ public abstract class MainWindow : Window
     /// </summary>
     /// <returns>View-model for application update dialog.</returns>
     protected virtual ApplicationUpdater OnCreateApplicationUpdater() => new();
+
+
+    /// <summary>
+    /// Called when the window has been moved to another desktop. The default implementation raises <see cref="DesktopChanged"/>.
+    /// </summary>
+    protected virtual void OnDesktopChanged() =>
+        this.DesktopChanged?.Invoke(this, EventArgs.Empty);
+
+
+    // Called when the desktop which contains the window may have been changed.
+    internal void OnDesktopMayHaveChanged()
+    {
+        if (this.IsOpened && !this.IsClosed)
+            this.checkDesktopAction.Reschedule(CheckDesktopDelay);
+    }
     
     
     // Called when data dragged into window,
@@ -587,8 +737,11 @@ public abstract class MainWindow : Window
 
 
     // Called when list of main window changed.
-    void OnMainWindowsChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+    void OnMainWindowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
         this.SetAndRaise(HasMultipleMainWindowsProperty, ref this.hasMultipleMainWindows, this.Application.MainWindows.Count > 1);
+        this.UpdateHasMultipleMainWindowsInSameDesktop();
+    }
     
 
     // Called when property of network manager changed.
@@ -699,6 +852,12 @@ public abstract class MainWindow : Window
     /// <inheritdoc/>
     protected override void OnOpened(EventArgs e)
     {
+        // get screen
+        this.checkScreenAction.Execute();
+        
+        // start monitoring screens
+        this.Screens.Changed += this.OnScreensChanged;
+        
         // keep time
         this.openedTimestamp = Stopwatch.GetTimestamp();
 
@@ -715,6 +874,20 @@ public abstract class MainWindow : Window
 
         // check main window count
         this.SetAndRaise(HasMultipleMainWindowsProperty, ref this.hasMultipleMainWindows, this.Application.MainWindows.Count > 1);
+        this.UpdateHasMultipleMainWindowsInSameDesktop();
+        
+        // get desktop and monitor changes of desktop
+        this.checkDesktopAction.Execute();
+        if (Native.MacOS.IsWindowSpaceIdSupported)
+        {
+            this.GetOrCreateNSWindow()?.Let(it => this.macOSSpaceChangeMonitor = new(it, () =>
+            {
+                if (this.checkDesktopImmediatelyInNextOSCallback)
+                    this.checkDesktopAction.Reschedule();
+                else
+                    this.OnDesktopMayHaveChanged();
+            }));
+        }
 
         // notify application update found
         if (this.Application.MainWindows.Count == 1)
@@ -738,12 +911,26 @@ public abstract class MainWindow : Window
     /// <inheritdoc/>
     protected override void OnOpening(EventArgs e)
     {
+        // get screen
+        this.checkScreenAction.Execute();
+        
         // call base
         base.OnOpening(e);
         
         // restore to saved state and size
         if (!this.RestoreToSavedWindowState())
             this.RestoreToSavedSize();
+    }
+
+
+    // Called when position of window changed.
+    void OnPositionChanged(object? sender, PixelPointEventArgs e)
+    {
+        if (this.IsOpened && !this.IsClosed)
+        {
+            this.OnDesktopMayHaveChanged();
+            this.checkScreenAction.Schedule(CheckScreenDelay);
+        }
     }
 
 
@@ -761,7 +948,12 @@ public abstract class MainWindow : Window
     {
         base.OnPropertyChanged(change);
         var property = change.Property;
-        if (property == ContentProperty)
+        if (property == BoundsProperty)
+        {
+            if (this.IsOpened && !this.IsClosed)
+                this.checkScreenAction.Schedule(CheckScreenDelay);
+        }
+        else if (property == ContentProperty)
         {
             if (!this.Application.IsPrivacyPolicyAgreed || !this.Application.IsUserAgreementAgreed)
                 (change.NewValue as Control)?.Let(it => it.IsEnabled = false);
@@ -812,6 +1004,11 @@ public abstract class MainWindow : Window
             this.saveWindowSizeAction.Reschedule(SaveWindowSizeDelay);
         else if (property == IsActiveProperty)
         {
+            // check desktop because the window may have been moved to another desktop while it was inactive
+            if ((bool)change.NewValue!)
+                this.checkDesktopAction.Execute();
+            
+            // handle activation
             if ((bool)change.NewValue!)
             {
                 if (!this.AreInitialDialogsClosed)
@@ -861,12 +1058,18 @@ public abstract class MainWindow : Window
                     this.updateContentPaddingAction.Reschedule();
                 else
                     this.updateContentPaddingAction.Reschedule(UpdateContentPaddingDelay);
+                if (Platform.IsMacOS && (windowState == WindowState.FullScreen || (WindowState)change.OldValue! == WindowState.FullScreen))
+                    this.checkDesktopImmediatelyInNextOSCallback = true;
             }
             this.RestoreToSavedSize();
             this.InvalidateTransparencyLevelHint();
             this.UpdateExtendClientAreaChromeHints(false);
         }
     }
+    
+    
+    // Called when screens changed.
+    void OnScreensChanged(object? sender, EventArgs e) => this.checkScreenAction.Execute();
 
 
     /// <summary>
@@ -976,6 +1179,16 @@ public abstract class MainWindow : Window
         }
         return false;
     }
+
+
+    /// <summary>
+    /// Get the <see cref="Screen"/> which currently displays the window.
+    /// </summary>
+    /// <remarks>
+    /// The change of property will also be raised when the window stays on the same screen but the bounds, working area, scaling, orientation or primary state of the screen changed.
+    /// In that case the old and new values of the property can be the same instance.
+    /// </remarks>
+    public Screen? Screen => this.screen;
 
 
     // Show dialogs which are needed to be shown after showing main window.
@@ -1307,16 +1520,9 @@ public abstract class MainWindow : Window
         var isFullScreen = willBeFullScreen || this.WindowState == WindowState.FullScreen;
         this.IsMacOSThickTitleBarEnabled = !isFullScreen;
 
-        // setup NSWindow and controller to show window buttons in full-screen mode
-        if (this.nsWindow is null)
-        {
-            var handle = (this.TryGetPlatformHandle()?.Handle).GetValueOrDefault();
-            if (handle != IntPtr.Zero)
-            {
-                this.nsWindow = NSObject.FromHandle<NSWindow>(handle);
-                this.nsWindow?.Let(it => this.fullScreenWindowControls = new FullScreenWindowControls(it));
-            }
-        }
+        // setup controller to show window buttons in full-screen mode
+        if (this.fullScreenWindowControls is null)
+            this.GetOrCreateNSWindow()?.Let(it => this.fullScreenWindowControls = new FullScreenWindowControls(it));
 
         // use compact toolbar style to keep system title bar thin so that window buttons align with the title bar area drawn by application
         this.nsWindow?.Let(it => it.ToolbarStyle = NSWindowToolbarStyle.UnifiedCompact);
@@ -1335,6 +1541,22 @@ public abstract class MainWindow : Window
             return;
         }
         this.ExtendClientAreaToDecorationsHint = true;
+    }
+
+
+    // Update whether multiple main windows are in the same desktop as this window or not.
+    void UpdateHasMultipleMainWindowsInSameDesktop()
+    {
+        var count = 0;
+        foreach (var mainWindow in this.Application.MainWindows)
+        {
+            if (!this.IsInSameDesktop(mainWindow))
+                continue;
+            ++count;
+            if (count > 1)
+                break;
+        }
+        this.SetAndRaise(HasMultipleMainWindowsInSameDesktopProperty, ref this.hasMultipleMainWindowsInSameDesktop, count > 1);
     }
 }
 

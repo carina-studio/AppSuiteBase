@@ -907,6 +907,7 @@
 									<Button Command="{Binding #window.FindCommandPath}" Content="Find command path" Margin="5"/>
 									<Button Command="{Binding #window.UpdateTaskbarIconProgressState}" Content="Update Taskbar icon progress" Margin="5"/>
 									<Button Command="{Binding #window.Application.ShowMainWindowAsync}" Content="Open New Window" Margin="5"/>
+									<Button Command="{Binding #window.LayOutMainWindows}" Content="Lay out windows" Margin="5"/>
 									<Button Command="{Binding #window.RestartApp}" Content="Restart App" Margin="5"/>
 									<Button Command="{Binding #window.EditConfiguration}" Content="Edit Configuration" Margin="5"/>
 									<Button Command="{Binding #window.Application.ShowSelfTestingWindow}" Content="Self Testing" Margin="5"/>
