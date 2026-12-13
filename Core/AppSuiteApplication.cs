@@ -417,8 +417,11 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     ScheduledAction? checkUpdateInfoAction;
     volatile ISettings? configuration;
     readonly string configurationFilePath;
+    Styles? coreThemeResourcesHost;
     readonly long creationTimestamp;
     volatile CultureInfo cultureInfo = CultureInfo.GetCultureInfo("en-US");
+    IStyle? customTheme;
+    Styles? customThemeHost;
     ScheduledAction? deactivateAction;
     CancellationTokenSource? deactivationActionCancellationTokenSource;
     string defaultFontFamilyName = "";
@@ -446,11 +449,15 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     readonly CancellationTokenSource multiInstancesServerCancellationTokenSource = new();
     NamedPipeServerStream? multiInstancesServerStream;
     string multiInstancesServerStreamName = "";
+    IStyle? pendingCustomTheme;
+    ThemeMode? pendingCustomThemeMode;
     readonly List<MainWindowHolder> pendingMainWindowHolders = new();
     ScheduledAction? performFullGCAction;
     volatile PersistentSettings? persistentState;
     readonly string persistentStateFilePath;
     int persistentStateLoadingCounter;
+    Styles? platformThemeResourcesHost;
+    string? platformThemeSuffix;
     long prepareStartingTimestamp;
     volatile ProcessInfo? processInfo;
     IDisposable? processInfoHfUpdateToken;
@@ -467,11 +474,12 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     ScheduledAction? stopUserInteractionAction;
     ResourceDictionary? stringResource;
     CultureInfo? stringResourceCulture;
-    IStyle? styles;
+    Styles? styles;
     ThemeMode stylesThemeMode = ThemeMode.System;
     ThemeMode systemThemeMode = ThemeMode.Dark;
     IList<object>? textScaleFactorAwareResourceKeys;
     ResourceDictionary? textScaleFactorAwareResources;
+    readonly Dictionary<string, IResourceDictionary> themeResources = new();
     readonly Dictionary<TopLevel, IDisposable> topLevelFontSizeBindingTokens = new();
     volatile TracingSession? tracingSession;
     readonly Lock tracingSyncLock = new();
@@ -1078,26 +1086,9 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             return;
         var isRestartingNeeded = Global.Run(() =>
         {
-            if (this.windows.IsEmpty())
+            if (!this.HasRootWindows())
                 return false;
-            var hasRootWindows = false;
-            foreach (var window in this.windows)
-            {
-                if (window.Parent == null)
-                {
-                    hasRootWindows = true;
-                    break;
-                }
-            }
-            if (!hasRootWindows)
-                return false;
-            var themeMode = this.Settings.GetValueOrDefault(SettingKeys.ThemeMode).Let(it =>
-            {
-                if (it == ThemeMode.System)
-                    return this.systemThemeMode;
-                return it;
-            });
-            return themeMode != this.stylesThemeMode;
+            return this.IsRestartingRootWindowsNeededForThemeChange && this.SelectCurrentThemeMode() != this.stylesThemeMode;
         });
         if (this.IsRestartingRootWindowsNeeded != isRestartingNeeded)
         {
@@ -1948,6 +1939,39 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     public HardwareInfo HardwareInfo => this.hardwareInfo ?? throw new InvalidOperationException("Application is not initialized yet.");
 
 
+    // Check whether at least one root window is opened or not.
+    bool HasRootWindows()
+    {
+        foreach (var window in this.windows)
+        {
+            if (window.Parent is null)
+                return true;
+        }
+        return false;
+    }
+
+
+    // Check whether given style or its children contain setters or animations or not.
+    static bool HasSettersOrAnimations(IStyle? style)
+    {
+        // check style
+        if (style is null)
+            return false;
+        if (style is StyleBase styleBase && (styleBase.Setters.Count > 0 || styleBase.Animations.Count > 0))
+            return true;
+        if (style is StyleInclude styleInclude)
+            return HasSettersOrAnimations(styleInclude.Loaded);
+
+        // check children
+        foreach (var child in style.Children)
+        {
+            if (HasSettersOrAnimations(child))
+                return true;
+        }
+        return false;
+    }
+
+
     //  import application data from specific directory asynchronously.
     async Task ImportApplicationDataAsync(string directory)
     {
@@ -2056,6 +2080,13 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     /// Check whether restarting all main windows is needed or not.
     /// </summary>
     public bool IsRestartingRootWindowsNeeded { get; private set; }
+
+
+    /// <summary>
+    /// Check whether restarting root windows is needed to apply the change of theme mode or not. The default value is False, which applies the change to all opened windows immediately.
+    /// </summary>
+    /// <remarks>Override and return True if the styles loaded by <see cref="OnLoadTheme"/> cannot be replaced while windows are opened, for example, because they change templates of controls.</remarks>
+    protected virtual bool IsRestartingRootWindowsNeededForThemeChange => false;
 
 
     /// <summary>
@@ -2639,6 +2670,24 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     }
 
 
+    // Load resources of theme from given file in Themes folder.
+    [RequiresUnreferencedCode("Load Avalonia resource dynamically.")]
+    IResourceDictionary LoadThemeResources(string fileName)
+    {
+        // use loaded resources
+        if (this.themeResources.TryGetValue(fileName, out var resources))
+            return resources;
+
+        // load resources
+        resources = new ResourceInclude(new Uri("avares://CarinaStudio.AppSuite.Core/"))
+        {
+            Source = new Uri($"avares://CarinaStudio.AppSuite.Core/Themes/{fileName}"),
+        }.Loaded;
+        this.themeResources[fileName] = resources;
+        return resources;
+    }
+
+
     // Write log to describe why application update is not supported.
     void LogApplicationUpdateNotSupported()
     {
@@ -3178,10 +3227,18 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
 
 
     /// <summary>
-    /// Called to load <see cref="IStyle"/> for given theme mode.
+    /// Called to load <see cref="IStyle"/> which doesn't depend on theme mode. It will be called only once, and the styles will be placed before the styles loaded by <see cref="OnLoadTheme"/>.
+    /// </summary>
+    /// <returns><see cref="IStyle"/>.</returns>
+    protected virtual IStyle? OnLoadStyles() => null;
+
+
+    /// <summary>
+    /// Called to load <see cref="IStyle"/> for given theme mode. It will be called every time theme mode changes, and the returned styles will replace the ones returned last time.
     /// </summary>
     /// <param name="themeMode">Theme mode.</param>
     /// <returns><see cref="IStyle"/>.</returns>
+    /// <remarks>Replacing styles which contain setters or animations while windows are opened makes all controls apply styles again, which may also apply their templates again. Put the styles which don't depend on theme mode into <see cref="OnLoadStyles"/>, or override <see cref="IsRestartingRootWindowsNeededForThemeChange"/> to restart root windows instead.</remarks>
     protected virtual IStyle? OnLoadTheme(ThemeMode themeMode) => null;
 
 
@@ -3904,11 +3961,17 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
                 Dispatcher.UIThread.Post(async () =>
                 {
                     await this.UpdateSystemThemeModeAsync(false);
-                    this.CheckRestartingRootWindowsNeeded();
+#pragma warning disable IL2026
+                    this.UpdateStylesForThemeModeChange();
+#pragma warning restore IL2026
                 }, DispatcherPriority.Send);
             }
             else
-                this.CheckRestartingRootWindowsNeeded();
+            {
+#pragma warning disable IL2026
+                this.UpdateStylesForThemeModeChange();
+#pragma warning restore IL2026
+            }
         }
         if (this.settingsLoadingCounter <= 0)
         {
@@ -6048,10 +6111,67 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         // get theme mode
         var themeMode = this.SelectCurrentThemeMode();
 
-        // update styles
+        // load styles
         var timestamp = this.IsDebugMode ? Stopwatch.GetTimestamp() : 0L;
-        if (this.styles is null 
-            || this.stylesThemeMode != themeMode)
+        var subTimestamp = timestamp;
+        var isStylesLoaded = false;
+        if (this.styles is null)
+        {
+            // load base styles
+            this.styles = new Styles();
+#pragma warning disable IL2026
+            this.styles.Add(new StyleInclude(new Uri("avares://CarinaStudio.AppSuite.Core/"))
+            {
+                Source = new Uri("avares://CarinaStudio.AppSuite.Core/Themes/Base.axaml"),
+            });
+#pragma warning restore IL2026
+            this.coreThemeResourcesHost = new Styles();
+            this.styles.Add(this.coreThemeResourcesHost);
+
+            // load platform-specific styles
+            if (Platform.IsMacOS || this.Configuration.GetValueOrDefault(ConfigurationKeys.ForceUsingMacOSStyles))
+                this.platformThemeSuffix = "OSX";
+            else if (Platform.IsWindows || this.Configuration.GetValueOrDefault(ConfigurationKeys.ForceUsingWindowsStyles))
+                this.platformThemeSuffix = "Windows";
+            if (this.platformThemeSuffix is not null)
+            {
+#pragma warning disable IL2026
+                this.styles.Add(new StyleInclude(new Uri("avares://CarinaStudio.AppSuite.Core/"))
+                {
+                    Source = new Uri($"avares://CarinaStudio.AppSuite.Core/Themes/Base-{this.platformThemeSuffix}.axaml"),
+                });
+#pragma warning restore IL2026
+                this.platformThemeResourcesHost = new Styles();
+                this.styles.Add(this.platformThemeResourcesHost);
+            }
+
+            // load styles for windows without transparency
+            if (!this.AllowTransparentWindows)
+            {
+#pragma warning disable IL2026
+                this.styles.Add(new StyleInclude(new Uri("avares://CarinaStudio.AppSuite.Core/"))
+                {
+                    Source = new Uri("avares://CarinaStudio.AppSuite.Core/Themes/Base-NoTransparentWindows.axaml"),
+                });
+#pragma warning restore IL2026
+            }
+
+            // load custom styles
+            this.OnLoadStyles()?.Let(it => this.styles.Add(it));
+            this.customThemeHost = new Styles();
+            this.styles.Add(this.customThemeHost);
+            isStylesLoaded = true;
+            if (subTimestamp != 0)
+            {
+                var currentTimestamp = Stopwatch.GetTimestamp();
+                this.Logger.LogTrace("[Performance] Took {time} ms to load styles", (long)Stopwatch.GetElapsedTime(subTimestamp, currentTimestamp).TotalMilliseconds);
+                subTimestamp = currentTimestamp;
+            }
+        }
+
+        // apply theme mode
+        var isThemeModeChanged = false;
+        if (isStylesLoaded || this.stylesThemeMode != themeMode)
         {
             // setup base theme
             this.RequestedThemeVariant = themeMode switch
@@ -6059,105 +6179,48 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
                 ThemeMode.Light => ThemeVariant.Light,
                 _ => ThemeVariant.Dark,
             };
-            if (timestamp != 0)
-            {
-                var currentTimestamp = Stopwatch.GetTimestamp();
-                this.Logger.LogTrace("[Performance] Took {time} ms to setup base theme", (long)Stopwatch.GetElapsedTime(timestamp, currentTimestamp).TotalMilliseconds);
-                timestamp = currentTimestamp;
-            }
-            
-            // remove current styles
-            if (this.styles is not null)
-            {
-                this.Styles.Remove(this.styles);
-                this.styles = null;
-            }
 
-            // load styles
-            var subTimestamp = this.IsDebugMode ? Stopwatch.GetTimestamp() : 0L;
-#pragma warning disable IL2026
-            this.styles = new StyleInclude(new Uri("avares://CarinaStudio.AppSuite.Core/"))
-            {
-                Source = new Uri($"avares://CarinaStudio.AppSuite.Core/Themes/{themeMode}.axaml"),
-            };
-#pragma warning restore IL2026
-            if (Platform.IsMacOS || this.Configuration.GetValueOrDefault(ConfigurationKeys.ForceUsingMacOSStyles))
-            {
-                this.styles = new Styles().Also(styles =>
-                {
-                    styles.Add(this.styles);
-#pragma warning disable IL2026
-                    styles.Add(new StyleInclude(new Uri("avares://CarinaStudio.AppSuite.Core/"))
-                    {
-                        Source = new Uri($"avares://CarinaStudio.AppSuite.Core/Themes/{themeMode}-OSX.axaml"),
-                    });
-#pragma warning restore IL2026
-                });
-            }
-            else if (Platform.IsWindows || this.Configuration.GetValueOrDefault(ConfigurationKeys.ForceUsingWindowsStyles))
-            {
-                this.styles = new Styles().Also(styles =>
-                {
-                    styles.Add(this.styles);
-#pragma warning disable IL2026
-                    styles.Add(new StyleInclude(new Uri("avares://CarinaStudio.AppSuite.Core/"))
-                    {
-                        Source = new Uri($"avares://CarinaStudio.AppSuite.Core/Themes/{themeMode}-Windows.axaml"),
-                    });
-#pragma warning restore IL2026
-                });
-            }
-            if (subTimestamp != 0)
-            {
-                var currentTimestamp = Stopwatch.GetTimestamp();
-                this.Logger.LogTrace("[Performance] Took {time} ms to load default theme", (long)Stopwatch.GetElapsedTime(subTimestamp, currentTimestamp).TotalMilliseconds);
-                subTimestamp = currentTimestamp;
-            }
-            if (!this.AllowTransparentWindows)
-            {
-#pragma warning disable IL2026
-                var noTransparentWindowsStyles = new StyleInclude(new Uri("avares://CarinaStudio.AppSuite.Core/"))
-                {
-                    Source = new Uri("avares://CarinaStudio.AppSuite.Core/Themes/Base-NoTransparentWindows.axaml"),
-                };
-#pragma warning restore IL2026
-                if (this.styles is Styles styles)
-                    styles.Add(noTransparentWindowsStyles);
-                else
-                {
-                    this.styles = new Styles().Also(styles =>
-                    {
-                        styles.Add(this.styles);
-                        styles.Add(noTransparentWindowsStyles);
-                    });
-                }
-            }
-            this.styles = this.OnLoadTheme(themeMode)?.Let(it =>
-            {
-                var styles = (this.styles as Styles)?.Also(styles =>
-                {
-                    styles.Add(it);
-                }) ?? [ this.styles, it ];
-                if (subTimestamp != 0)
-                {
-                    var currentTimestamp = Stopwatch.GetTimestamp();
-                    this.Logger.LogTrace("[Performance] Took {time} ms to load theme", (long)Stopwatch.GetElapsedTime(subTimestamp, currentTimestamp).TotalMilliseconds);
-                    subTimestamp = currentTimestamp;
-                }
-                return (IStyle)styles;
-            }) ?? this.styles;
+            // apply theme resources
+            this.coreThemeResourcesHost.AsNonNull().Resources = this.LoadThemeResources($"{themeMode}.axaml");
+            if (this.platformThemeResourcesHost is not null)
+                this.platformThemeResourcesHost.Resources = this.LoadThemeResources($"{themeMode}-{this.platformThemeSuffix}.axaml");
 
-            // apply styles
-            this.Styles.Add(this.styles);
+            // load custom theme
+            var customTheme = this.pendingCustomThemeMode == themeMode
+                ? this.pendingCustomTheme
+                : this.OnLoadTheme(themeMode);
+            this.pendingCustomTheme = null;
+            this.pendingCustomThemeMode = null;
+
+            // apply custom theme
+            if (!ReferenceEquals(this.customTheme, customTheme))
+            {
+                if (this.IsDebugMode 
+                    && !isStylesLoaded 
+                    && this.HasRootWindows() 
+                    && (HasSettersOrAnimations(this.customTheme) || HasSettersOrAnimations(customTheme)))
+                {
+                    this.Logger.LogWarning("Replacing theme styles which contain setters or animations, templates of controls may be applied again");
+                }
+                var customThemeHost = this.customThemeHost.AsNonNull();
+                if (this.customTheme is not null)
+                    customThemeHost.Remove(this.customTheme);
+                if (customTheme is not null)
+                    customThemeHost.Add(customTheme);
+                this.customTheme = customTheme;
+            }
             this.stylesThemeMode = themeMode;
+            isThemeModeChanged = true;
             if (subTimestamp != 0)
             {
                 var currentTimestamp = Stopwatch.GetTimestamp();
-                this.Logger.LogTrace("[Performance] Took {time} ms to apply theme", (long)Stopwatch.GetElapsedTime(subTimestamp, currentTimestamp).TotalMilliseconds);
+                this.Logger.LogTrace("[Performance] Took {time} ms to apply theme mode {themeMode}", (long)Stopwatch.GetElapsedTime(subTimestamp, currentTimestamp).TotalMilliseconds, themeMode);
                 subTimestamp = currentTimestamp;
             }
         }
-        else if (!this.Styles.Contains(this.styles))
+
+        // add styles to application
+        if (!this.Styles.Contains(this.styles))
             this.Styles.Add(this.styles);
 
         // define extra styles
@@ -6284,9 +6347,14 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             this.OnPropertyChanged(nameof(EffectiveThemeMode));
         }
 
-        // apply theme mode
+        // apply theme mode to system
         if (Platform.IsMacOS)
             this.ApplyThemeModeOnMacOS();
+        else if (Platform.IsWindows && isThemeModeChanged)
+        {
+            foreach (var window in this.windows)
+                this.ApplyThemeModeOnWindows(window);
+        }
 
         // check state
         this.CheckRestartingRootWindowsNeeded();
@@ -6299,8 +6367,43 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     }
 
 
+    // Update styles after changing theme mode.
+    [RequiresUnreferencedCode("Get internal state from Avalonia.")]
+    void UpdateStylesForThemeModeChange()
+    {
+        // check state
+        if (this.styles is null || this.IsShutdownStarted)
+            return;
+
+        // no need to change theme mode
+        var themeMode = this.SelectCurrentThemeMode();
+        if (themeMode == this.stylesThemeMode)
+        {
+            this.pendingCustomTheme = null;
+            this.pendingCustomThemeMode = null;
+            this.CheckRestartingRootWindowsNeeded();
+            return;
+        }
+
+        // update styles directly
+        if (!this.IsRestartingRootWindowsNeededForThemeChange || !this.HasRootWindows())
+        {
+            this.UpdateStyles();
+            return;
+        }
+
+        // load custom theme and wait for restarting root windows
+        if (this.pendingCustomThemeMode != themeMode)
+        {
+            this.pendingCustomTheme = this.OnLoadTheme(themeMode);
+            this.pendingCustomThemeMode = themeMode;
+        }
+        this.CheckRestartingRootWindowsNeeded();
+    }
+
+
     // Update system theme mode.
-    async Task UpdateSystemThemeModeAsync(bool checkRestartingMainWindows)
+    async Task UpdateSystemThemeModeAsync(bool updateStyles)
     {
         // check performance
         var timestamp = this.IsDebugMode ? Stopwatch.GetTimestamp() : 0L;
@@ -6315,8 +6418,12 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         // update state
         this.systemThemeMode = themeMode;
         this.OnPropertyChanged(nameof(SystemThemeMode));
-        if (checkRestartingMainWindows)
-            this.CheckRestartingRootWindowsNeeded();
+        if (updateStyles)
+        {
+#pragma warning disable IL2026
+            this.UpdateStylesForThemeModeChange();
+#pragma warning restore IL2026
+        }
         
         // check performance
         if (timestamp != 0)

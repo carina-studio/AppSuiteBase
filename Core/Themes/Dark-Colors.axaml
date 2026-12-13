@@ -127,6 +127,7 @@
 	<!-- TextBlock -->
 	<Color x:Key="Color/TextBlock.Foreground.Description">#a0a0a0</Color>
 	<Color x:Key="Color/TextBlock.Foreground.Description.Selected">#e0e0e0</Color>
+	<Color x:Key="Color/TextBlock.Foreground.Description.Selected.WindowInactive">#e0e0e0</Color>
 
 	<!-- TextBox -->
 	<SolidColorBrush x:Key="TextControlBackground" Color="#1e1e1e"/>
@@ -161,16 +162,9 @@
 	<Color x:Key="Color/ToolTip.Border">#444444</Color>
 
 	<!-- Window -->
-	<DrawingBrush x:Key="Brush/Window.Background.Tabbed" Stretch="Fill">
-		<DrawingBrush.Drawing>
-			<ImageDrawing Rect="{x:Static media:WindowBackgroundImage.HorizontalBounds}">
-				<ImageDrawing.ImageSource>
-					<media:WindowBackgroundImage DarkColor="{DynamicResource Color/Window.Background.Tabbed.Dark}"
-					                             LightColor="{DynamicResource Color/Window.Background.Tabbed.Light}"/>
-				</ImageDrawing.ImageSource>
-			</ImageDrawing>
-		</DrawingBrush.Drawing>
-	</DrawingBrush>
+	<media:WindowBackgroundImage x:Key="Image/Window.Background.Tabbed"
+	                             DarkColor="{DynamicResource Color/Window.Background.Tabbed.Dark}"
+	                             LightColor="{DynamicResource Color/Window.Background.Tabbed.Light}"/>
 	<Color x:Key="Color/Window.Background">#373737</Color>
 	<Color x:Key="Color/Window.Background.Dark">#303030</Color>
 	<Color x:Key="Color/Window.Background.Light">#3f3f3f</Color>

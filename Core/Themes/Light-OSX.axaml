@@ -1,16 +1,8 @@
-﻿<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-	<!-- Base styles -->
-	<StyleInclude Source="/Themes/Base-OSX.axaml"/>
+	<!-- Window -->
+	<Color x:Key="Color/Window.Background.Tabbed.Transparent">#80e7e7e7</Color>
+	<Color x:Key="Color/Window.Background.Transparent">#80f0f0f0</Color>
 	
-	<!-- Resources -->
-	<Styles.Resources>
-
-		<!-- Window -->
-		<Color x:Key="Color/Window.Background.Tabbed.Transparent">#80e7e7e7</Color>
-		<Color x:Key="Color/Window.Background.Transparent">#80f0f0f0</Color>
-
-	</Styles.Resources>
-	
-</Styles>
+</ResourceDictionary>

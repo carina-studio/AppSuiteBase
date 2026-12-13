@@ -61,6 +61,9 @@
 	<!-- FullWindowTutorialPresenter -->
 	<Color x:Key="Color/FullWindowTutorialPresenter.Background">#cfffffff</Color>
 
+	<!-- GridSplitter -->
+	<SolidColorBrush x:Key="Brush/GridSplitter.Background.Pressed" Color="{DynamicResource SystemAccentColorLight1}"/>
+
 	<!-- Icon -->
 	<Color x:Key="Color/Icon">#333333</Color>
 	<Color x:Key="Color/Icon.Error.Tint">#e52e2e</Color>
@@ -102,6 +105,9 @@
 	
 	<!-- SelectableTextBlock -->
 	<SolidColorBrush x:Key="Brush/SelectableTextBlock.Selection.Background" Color="{DynamicResource SystemAccentColor}" Opacity="0.44" />
+
+	<!-- Selection -->
+	<SolidColorBrush x:Key="Brush/Selection.Foreground.WindowInactive" Color="{DynamicResource SystemBaseHighColor}"/>
 
 	<!-- Separator -->
 	<Color x:Key="Color/Separator.Background">#4f000000</Color>
@@ -190,16 +196,9 @@
     <SolidColorBrush x:Key="ValueTextBoxBackgroundInvalidPointerOver" Color="#ffd9d9"/>
 
 	<!-- Window -->
-	<DrawingBrush x:Key="Brush/Window.Background.Tabbed" Stretch="Fill">
-		<DrawingBrush.Drawing>
-			<ImageDrawing Rect="{x:Static media:WindowBackgroundImage.HorizontalBounds}">
-				<ImageDrawing.ImageSource>
-					<media:WindowBackgroundImage DarkColor="{DynamicResource Color/Window.Background.Tabbed.Dark}"
-					                             LightColor="{DynamicResource Color/Window.Background.Tabbed.Light}"/>
-				</ImageDrawing.ImageSource>
-			</ImageDrawing>
-		</DrawingBrush.Drawing>
-	</DrawingBrush>
+	<media:WindowBackgroundImage x:Key="Image/Window.Background.Tabbed"
+	                             DarkColor="{DynamicResource Color/Window.Background.Tabbed.Dark}"
+	                             LightColor="{DynamicResource Color/Window.Background.Tabbed.Light}"/>
 	<Color x:Key="Color/Window.Background">#ececec</Color>
 	<Color x:Key="Color/Window.Background.Tabbed">#ececec</Color>
 	<Color x:Key="Color/Window.Background.Tabbed.Dark">#e6e6e6</Color>

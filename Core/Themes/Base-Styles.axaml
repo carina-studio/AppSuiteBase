@@ -1961,9 +1961,7 @@
 		<Setter Property="Background" Value="{DynamicResource Brush/Accent.Inactive}"/>
 	</Style>
 	<Style Selector="GridSplitter:pressed /template/ Border#PART_Root">
-		<Setter Property="Background">
-			<SolidColorBrush Color="{DynamicResource SystemAccentColorDark1}"/>
-		</Setter>
+		<Setter Property="Background" Value="{DynamicResource Brush/GridSplitter.Background.Pressed}"/>
 	</Style>
 	<Style Selector="GridSplitter.Splitter_Horizontal">
 		<Setter Property="VerticalAlignment" Value="Stretch"/>
@@ -2321,7 +2319,7 @@
 	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource Brush/Selection.Background.PointerOver.WindowInactive}"/>
 	</Style>
-	<Style Selector=":is(abControls|LinkTextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
+	<Style Selector=":is(abControls|LinkTextBlock)[(controls|SelectionElement.IsLightContentNeeded)=True]">
 		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground}"/>
 	</Style>
 	<Style Selector="Border.ListBoxItem_Icon">
@@ -5533,6 +5531,28 @@
 		<Setter Property="MaxLines" Value="1"/>
 		<Setter Property="TextTrimming" Value="CharacterEllipsis"/>
 		<Setter Property="VerticalAlignment" Value="Center"/>
+	</Style>
+	
+	<!-- Selection in inactive windows (keep after all other styles so they override the selection styles above) -->
+	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground.WindowInactive}"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="{DynamicResource Boolean/Selection.IsLightContentNeeded.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=Description]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.UseDescriptionForeground)=True]:is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ ContentPresenter#PART_HeaderPresenter">
+		<Setter Property="Foreground" Value="{DynamicResource Brush/Selection.Foreground.WindowInactive}"/>
+		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="{DynamicResource Boolean/Selection.IsLightContentNeeded.WindowInactive}"/>
+	</Style>
+	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ ToggleButton#PART_ExpandCollapseChevron /template/ Path#ChevronPath">
+		<Setter Property="Fill" Value="{DynamicResource Brush/Selection.Foreground.WindowInactive}"/>
 	</Style>
 	
 </Styles>

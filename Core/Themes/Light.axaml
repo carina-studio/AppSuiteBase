@@ -1,53 +1,14 @@
-﻿<Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:abControls="using:CarinaStudio.Controls"
-        xmlns:controls="using:CarinaStudio.AppSuite.Controls">
-
-	<!-- Base styles -->
-	<StyleInclude Source="/Themes/Base.axaml"/>
+﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="using:System">
 
 	<!-- Resources -->
-	<Styles.Resources>
-		<ResourceDictionary>
-			<ResourceDictionary.MergedDictionaries>
-				<ResourceInclude Source="/Themes/Light-Colors.axaml"/>
-				<ResourceInclude Source="/Themes/Light-Dimensions.axaml"/>
-			</ResourceDictionary.MergedDictionaries>
-		</ResourceDictionary>
-	</Styles.Resources>
+	<ResourceDictionary.MergedDictionaries>
+		<ResourceInclude Source="/Themes/Light-Colors.axaml"/>
+		<ResourceInclude Source="/Themes/Light-Dimensions.axaml"/>
+	</ResourceDictionary.MergedDictionaries>
 
-	<!-- GridSplitter -->
-	<Style Selector="GridSplitter:pressed /template/ Border#PART_Root">
-		<Setter Property="Background">
-			<SolidColorBrush Color="{DynamicResource SystemAccentColorLight1}"/>
-		</Setter>
-	</Style>
-
-	<!-- ListBoxItem -->
-	<Style Selector=":is(Window)[IsActive=False] ListBoxItem:selected:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
-		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="False"/>
-	</Style>
-	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=Description]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
-	</Style>
-	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]:is(TextBlock)[(controls|TextElement.Role)=DescriptionBelowLabel]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
-	</Style>
-	<Style Selector=":is(Window)[IsActive=False] :not(:is(abControls|LinkTextBlock)):is(TextBlock)[(controls|TextElement.UseDescriptionForeground)=True]:is(TextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
-		<Setter Property="Foreground" Value="{DynamicResource Brush/TextBlock.Foreground.Description.Selected.WindowInactive}"/>
-	</Style>
-	<Style Selector=":is(Window)[IsActive=False] :is(abControls|LinkTextBlock)[(controls|SelectionElement.IsInSelectedItem)=True]">
-		<Setter Property="Foreground" Value="{DynamicResource LinkTextBlockForeground}"/>
-	</Style>
-
-	<!-- TreeViewItem -->
-	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ ContentPresenter#PART_HeaderPresenter">
-		<Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
-		<Setter Property="controls:SelectionElement.IsLightContentNeeded" Value="False"/>
-	</Style>
-	<Style Selector=":is(Window)[IsActive=False] TreeViewItem:selected:not(:disabled) /template/ ToggleButton#PART_ExpandCollapseChevron /template/ Path#ChevronPath">
-		<Setter Property="Fill" Value="{DynamicResource SystemControlHighlightAltBaseHighBrush}"/>
-	</Style>
+	<!-- Selection -->
+	<sys:Boolean x:Key="Boolean/Selection.IsLightContentNeeded.WindowInactive">False</sys:Boolean>
 	
-</Styles>
+</ResourceDictionary>

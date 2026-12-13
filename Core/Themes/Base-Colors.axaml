@@ -1,5 +1,6 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:media="using:CarinaStudio.AppSuite.Media">
 
 	<!-- Accent -->
 	<Color x:Key="Color/Accent">#912fbf</Color>
@@ -199,6 +200,9 @@
 	<Color x:Key="Color/FullWindowTutorialPresenter.Background">#cf000000</Color>
 	<SolidColorBrush x:Key="Brush/FullWindowTutorialPresenter.Background" Color="{DynamicResource Color/FullWindowTutorialPresenter.Background}"/>
 	
+	<!-- GridSplitter -->
+	<SolidColorBrush x:Key="Brush/GridSplitter.Background.Pressed" Color="{DynamicResource SystemAccentColorDark1}"/>
+	
 	<!-- Icon -->
 	<Color x:Key="Color/Icon">#000000</Color>
 	<Color x:Key="Color/Icon.Alert">#ff3232</Color>
@@ -387,6 +391,7 @@
 	<!-- Selection -->
 	<Color x:Key="Color/Selection.Foreground">#ffffff</Color>
 	<SolidColorBrush x:Key="Brush/Selection.Foreground" Color="{DynamicResource Color/Selection.Foreground}"/>
+	<SolidColorBrush x:Key="Brush/Selection.Foreground.WindowInactive" Color="{DynamicResource Color/Selection.Foreground}"/>
 
 	<!-- Separator -->
 	<Color x:Key="Color/Separator.Background">#000000</Color>
@@ -665,7 +670,11 @@
 
 	<!-- Window -->
 	<SolidColorBrush x:Key="Brush/Window.Background" Color="{DynamicResource Color/Window.Background}"/>
-	<SolidColorBrush x:Key="Brush/Window.Background.Tabbed" Color="{DynamicResource Color/Window.Background.Tabbed}"/>
+	<DrawingBrush x:Key="Brush/Window.Background.Tabbed" Stretch="Fill">
+		<DrawingBrush.Drawing>
+			<ImageDrawing ImageSource="{DynamicResource Image/Window.Background.Tabbed}" Rect="{x:Static media:WindowBackgroundImage.HorizontalBounds}"/>
+		</DrawingBrush.Drawing>
+	</DrawingBrush>
 	<SolidColorBrush x:Key="Brush/Window.Background.Tabbed.Transparent" Color="{DynamicResource Color/Window.Background.Tabbed.Transparent}"/>
 	<SolidColorBrush x:Key="Brush/Window.Background.Transparent" Color="{DynamicResource Color/Window.Background.Transparent}"/>
 	<SolidColorBrush x:Key="Brush/Window.Border" Color="{DynamicResource Color/Window.Border}"/>

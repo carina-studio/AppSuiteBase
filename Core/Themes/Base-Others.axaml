@@ -25,6 +25,9 @@
 	<!-- NotificationPresenter -->
 	<StaticResourceExtension x:Key="TimeSpan/NotificationPresenter.Notification" ResourceKey="TimeSpan/Animation"/>
 
+	<!-- Selection -->
+	<sys:Boolean x:Key="Boolean/Selection.IsLightContentNeeded.WindowInactive">True</sys:Boolean>
+
 	<!-- TextBox -->
 	<sys:Double x:Key="Double/TextBox.Assistance.MenuItem.Description.Opacity">0.5</sys:Double>
 

@@ -131,6 +131,9 @@ namespace CarinaStudio.AppSuite.Tests
         }
 
 
+        //protected override bool IsRestartingRootWindowsNeededForThemeChange => true;
+
+
         [STAThread]
         static void Main(string[] args)
         {
@@ -152,7 +155,7 @@ namespace CarinaStudio.AppSuite.Tests
         }
 
 
-        protected override IStyle OnLoadTheme(ThemeMode themeMode)
+        protected override IStyle OnLoadStyles()
         {
             return new StyleInclude(new Uri($"avares://{this.Assembly.GetName().Name}"))
             {
