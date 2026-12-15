@@ -15,14 +15,8 @@ static class MacOS
 
 
     // Static fields.
-    static unsafe readonly delegate*<uint, IntPtr> CGDisplayCopyDisplayMode;
-    static unsafe readonly delegate*<IntPtr, uint> CGDisplayModeGetPixelWidth;
-    static unsafe readonly delegate*<IntPtr, void> CGDisplayModeRelease;
-    static unsafe readonly delegate*<CGRect, uint, uint*, uint*, int> CGGetDisplaysWithRect;
-    static unsafe readonly delegate*<uint> CGMainDisplayID;
     static unsafe readonly delegate* unmanaged<int, int, IntPtr, IntPtr> CGSCopySpacesForWindows; // Private API
     static unsafe readonly delegate* unmanaged<int> CGSMainConnectionID; // Private API
-    static Selector? WindowNumberSelector;
     
     
     // Static constructor.
@@ -35,14 +29,8 @@ static class MacOS
         // find functions
         unsafe
         {
-            var libHandle = NativeLibraryHandles.CoreGraphics;
-            CGDisplayCopyDisplayMode = (delegate*<uint, IntPtr>)NativeLibrary.GetExport(libHandle, nameof(CGDisplayCopyDisplayMode));
-            CGDisplayModeGetPixelWidth = (delegate*<IntPtr, uint>)NativeLibrary.GetExport(libHandle, nameof(CGDisplayModeGetPixelWidth));
-            CGDisplayModeRelease = (delegate*<IntPtr, void>)NativeLibrary.GetExport(libHandle, nameof(CGDisplayModeRelease));
-            CGGetDisplaysWithRect = (delegate*<CGRect, uint, uint*, uint*, int>)NativeLibrary.GetExport(libHandle, nameof(CGGetDisplaysWithRect));
-            CGMainDisplayID = (delegate*<uint>)NativeLibrary.GetExport(libHandle, nameof(CGMainDisplayID));
-            
             // find private functions to get spaces of window, they may be unavailable on future versions of macOS
+            var libHandle = NativeLibraryHandles.CoreGraphics;
             if (NativeLibrary.TryGetExport(libHandle, nameof(CGSCopySpacesForWindows), out var funcPtr))
                 CGSCopySpacesForWindows = (delegate* unmanaged<int, int, IntPtr, IntPtr>)funcPtr;
             if (NativeLibrary.TryGetExport(libHandle, nameof(CGSMainConnectionID), out funcPtr))
@@ -58,29 +46,13 @@ static class MacOS
         if (Platform.IsNotMacOS)
             return 0;
         
-        // get width of the display
-        unsafe
-        {
-            // find the display which contains the rectangle
-            var displayId = 0u;
-            var displayCount = 0u;
-            CGGetDisplaysWithRect(rect, 1, &displayId, &displayCount);
-            if (displayCount == 0)
-                displayId = CGMainDisplayID();
-            
-            // get width from the mode of the display
-            var displayModeRef = CGDisplayCopyDisplayMode(displayId);
-            if (displayModeRef == IntPtr.Zero)
-                return 0;
-            try
-            {
-                return CGDisplayModeGetPixelWidth(displayModeRef);
-            }
-            finally
-            {
-                CGDisplayModeRelease(displayModeRef);
-            }
-        }
+        // find the display which contains the rectangle
+        var display = Display.GetDisplayFromRect(rect);
+        if (display == Display.Invalid)
+            display = Display.GetMainDisplay();
+
+        // get width from the mode of the display
+        return (uint)Display.GetDisplayPixelSize(display).Width;
     }
 
 
@@ -108,8 +80,7 @@ static class MacOS
             return false;
         
         // get number of window
-        WindowNumberSelector ??= Selector.FromName("windowNumber");
-        var windowNumber = window.SendMessage<long>(WindowNumberSelector);
+        var windowNumber = window.WindowNumber;
         if (windowNumber <= 0 || windowNumber > int.MaxValue)
             return false;
         

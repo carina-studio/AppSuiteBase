@@ -391,17 +391,11 @@ partial class AppSuiteApplication
         switch (this.shutdownSource)
         {
             case ShutdownSource.Application:
-            {
-                var selector = ObjCSelector.FromName("terminate:");
-                NSApplication.Current?.SendMessage(selector, IntPtr.Zero);
+                NSApplication.Current?.Terminate();
                 break;
-            }
             case ShutdownSource.System:
-            {
-                var selector = ObjCSelector.FromName("replyToApplicationShouldTerminate:");
-                NSApplication.Current?.SendMessage(selector, true);
+                NSApplication.Current?.ReplyToApplicationShouldTerminate(true);
                 break;
-            }
             default:
                 throw new NotSupportedException($"Unknown source of shutting down: {this.shutdownSource}.");
         }

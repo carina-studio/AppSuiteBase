@@ -32,11 +32,8 @@ class FullScreenWindowControls : IDisposable
     static double CapturedThickTitleBarHeight;
     static NSRect CapturedZoomButtonFrame;
     static Selector? FillSelector;
-    static Selector? IgnoresMouseEventsSelector;
     static Selector? SetFillSelector;
-    static Selector? SetFrameSelector;
     static Selector? SetHighlightedSelector;
-    static Selector? SetIgnoresMouseEventsSelector;
     static Selector? WindowDidEnterFullScreenSelector;
     static Selector? WindowWillEnterFullScreenSelector;
     static Selector? WindowWillExitFullScreenSelector;
@@ -111,10 +108,8 @@ class FullScreenWindowControls : IDisposable
         });
 
         // let mouse events pass through overlay window, which stays over title bar area drawn by application while the menu bar is shown
-        IgnoresMouseEventsSelector ??= Selector.FromName("ignoresMouseEvents");
-        SetIgnoresMouseEventsSelector ??= Selector.FromName("setIgnoresMouseEvents:");
-        this.overlayWindowIgnoredMouseEvents = this.overlayWindow.SendMessage<bool>(IgnoresMouseEventsSelector);
-        this.overlayWindow.SendMessage(SetIgnoresMouseEventsSelector, true);
+        this.overlayWindowIgnoredMouseEvents = this.overlayWindow.IgnoresMouseEvents;
+        this.overlayWindow.IgnoresMouseEvents = true;
 
         // create new buttons with same frames as shown in thick title bar in windowed mode
         var style = this.window.Style;
@@ -129,8 +124,7 @@ class FullScreenWindowControls : IDisposable
 
         // layout view of buttons over the title bar area drawn by application and pin it to top-left corner
         var contentView = this.window.ContentView.AsNonNull();
-        SetFrameSelector ??= Selector.FromName("setFrame:");
-        this.buttonsView.SendMessage(SetFrameSelector, new NSRect(0, contentView.Bounds.Size.Height - titleBarHeight, Controls.ExtendedClientAreaWindowConfiguration.SystemChromeWidth, titleBarHeight));
+        this.buttonsView.Frame = new NSRect(0, contentView.Bounds.Size.Height - titleBarHeight, Controls.ExtendedClientAreaWindowConfiguration.SystemChromeWidth, titleBarHeight);
         this.buttonsView.AutoresizingMask = NSView.AutoresizingMaskOptions.MaxXMargin | NSView.AutoresizingMaskOptions.MinYMargin;
 
         // attach buttons with mouse tracking to content view, buttons are hidden and represented as circles until mouse entering the view
@@ -176,9 +170,8 @@ class FullScreenWindowControls : IDisposable
     // Create a standard window button for given style of window.
     static NSControl CreateStandardWindowButton(NSWindow.ButtonType button, NSWindow.StyleMask style, NSRect frame)
     {
-        SetFrameSelector ??= Selector.FromName("setFrame:");
         return NSWindow.StandardWindowButton(button, style).AsNonNull().Also(it =>
-            it.SendMessage(SetFrameSelector, frame));
+            it.Frame = frame);
     }
 
 
@@ -191,8 +184,7 @@ class FullScreenWindowControls : IDisposable
 
         // restore content and mouse event handling of overlay window
         this.overlayWindow.ContentView?.IsHidden = false;
-        SetIgnoresMouseEventsSelector ??= Selector.FromName("setIgnoresMouseEvents:");
-        this.overlayWindow.SendMessage(SetIgnoresMouseEventsSelector, this.overlayWindowIgnoredMouseEvents);
+        this.overlayWindow.IgnoresMouseEvents = this.overlayWindowIgnoredMouseEvents;
         this.overlayWindow = this.overlayWindow.DisposeAndReturnNull();
 
         // detach view of buttons from content view

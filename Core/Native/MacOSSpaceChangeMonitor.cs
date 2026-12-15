@@ -19,11 +19,8 @@ class MacOSSpaceChangeMonitor : IDisposable
 
 
     // Static fields.
-    static NSString? ActiveSpaceDidChangeNotification;
     static Selector? ActiveSpaceDidChangeSelector;
-    static Selector? NotificationCenterSelector;
     static Class? ObserverClass;
-    static Selector? SharedWorkspaceSelector;
     static NSString? WindowDidChangeOcclusionStateNotification;
     static Selector? WindowDidChangeOcclusionStateSelector;
 
@@ -32,7 +29,6 @@ class MacOSSpaceChangeMonitor : IDisposable
     readonly Action callback;
     bool isDisposed;
     readonly NSObject observer;
-    readonly NSNotificationCenter workspaceNotificationCenter;
 
 
     // Constructor.
@@ -51,14 +47,8 @@ class MacOSSpaceChangeMonitor : IDisposable
         cls.TrySetClrObject(observerHandle, this);
 
         // observe switching of active space
-        ActiveSpaceDidChangeNotification ??= new NSString("NSWorkspaceActiveSpaceDidChangeNotification");
         ActiveSpaceDidChangeSelector ??= Selector.FromName("activeSpaceDidChange:");
-        NotificationCenterSelector ??= Selector.FromName("notificationCenter");
-        SharedWorkspaceSelector ??= Selector.FromName("sharedWorkspace");
-        var workspaceHandle = NSObject.SendMessage<IntPtr>(Class.GetClass("NSWorkspace").AsNonNull().Handle, SharedWorkspaceSelector);
-        var workspaceNotificationCenterHandle = NSObject.SendMessage<IntPtr>(workspaceHandle, NotificationCenterSelector);
-        this.workspaceNotificationCenter = NSObject.FromHandle<NSNotificationCenter>(workspaceNotificationCenterHandle).AsNonNull();
-        this.workspaceNotificationCenter.AddObserver(this.observer, ActiveSpaceDidChangeSelector, ActiveSpaceDidChangeNotification, null);
+        NSWorkspace.Shared.NotificationCenter.AddObserver(this.observer, ActiveSpaceDidChangeSelector, NSWorkspace.ActiveSpaceDidChangeNotification, null);
 
         // observe occlusion state of window
         WindowDidChangeOcclusionStateNotification ??= new NSString("NSWindowDidChangeOcclusionStateNotification");
@@ -77,12 +67,11 @@ class MacOSSpaceChangeMonitor : IDisposable
 
         // unregister from notifications
         NSNotificationCenter.Default.RemoveObserver(this.observer);
-        this.workspaceNotificationCenter.RemoveObserver(this.observer);
+        NSWorkspace.Shared.NotificationCenter.RemoveObserver(this.observer);
 
         // release objects
         GetObserverClass().TrySetClrObject(this.observer.Handle, null);
         ((IDisposable)this.observer).Dispose();
-        ((IDisposable)this.workspaceNotificationCenter).Dispose();
     }
 
 
