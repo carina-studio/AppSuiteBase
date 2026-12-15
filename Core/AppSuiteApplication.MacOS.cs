@@ -26,6 +26,7 @@ partial class AppSuiteApplication
     {
         // Static fields.
         static readonly Class? AppSuiteAppDelegateClass;
+        static ObjCSelector? RespondsToSelectorSelector;
 
         // Fields.
         readonly AppSuiteApplication app = app;
@@ -37,27 +38,6 @@ partial class AppSuiteApplication
                 return;
             AppSuiteAppDelegateClass = Class.DefineClass(nameof(AppSuiteAppDelegate), cls =>
             {
-                cls.DefineMethod<IntPtr, IntPtr>("application:openFiles:", (_, cmd, app, fileName) =>
-                {
-                    ((AppSuiteApplication)Current).macOSAppDelegate?.SendMessageToBaseAppDelegate(cmd, app, fileName);
-                });
-                cls.DefineMethod<IntPtr, IntPtr>("application:openURLs:", (_, cmd, app, urls) =>
-                {
-                    ((AppSuiteApplication)Current).macOSAppDelegate?.SendMessageToBaseAppDelegate(cmd, app, urls);
-                });
-                cls.DefineMethod<IntPtr>("applicationDidFinishLaunching:", (_, cmd, notification) =>
-                {
-                    ((AppSuiteApplication)Current).macOSAppDelegate?.SendMessageToBaseAppDelegate(cmd, notification);
-                });
-                cls.DefineMethod<IntPtr>("applicationDidHide:", (_, cmd, notification) =>
-                {
-                    ((AppSuiteApplication)Current).macOSAppDelegate?.SendMessageToBaseAppDelegate(cmd, notification);
-                });
-                // ReSharper disable once StringLiteralTypo
-                cls.DefineMethod<IntPtr>("applicationDidUnhide:", (_, cmd, notification) =>
-                {
-                    ((AppSuiteApplication)Current).macOSAppDelegate?.SendMessageToBaseAppDelegate(cmd, notification);
-                });
                 cls.DefineMethod<IntPtr, NSApplication.TerminateReply>("applicationShouldTerminate:", (_, cmd, app) =>
                 {
                     return ((AppSuiteApplication)Current).macOSAppDelegate.Let(it =>
@@ -82,10 +62,6 @@ partial class AppSuiteApplication
                     ((AppSuiteApplication)Current).macOSAppDelegate?.SendMessageToBaseAppDelegate(cmd, app, flag);
                     return true;
                 });
-                cls.DefineMethod<IntPtr>("applicationWillFinishLaunching:", (_, cmd, notification) =>
-                {
-                    ((AppSuiteApplication)Current).macOSAppDelegate?.SendMessageToBaseAppDelegate(cmd, notification);
-                });
                 cls.DefineMethod<IntPtr>("applicationWillTerminate:", (_, cmd, notification) =>
                 {
                     // restore base delegate so that it can release its resources before terminating
@@ -95,7 +71,33 @@ partial class AppSuiteApplication
                     // forward to base delegate
                     appDelegate?.SendMessageToBaseAppDelegate(cmd, notification);
                 });
+
+                // forward messages which are not handled by this class to base delegate, so that base delegate receives all messages it can handle
+                cls.DefineMethod<IntPtr, IntPtr>("forwardingTargetForSelector:", (_, _, selector) => ((AppSuiteApplication)Current).macOSAppDelegate?.GetForwardingTarget(selector) ?? IntPtr.Zero);
+                cls.DefineMethod<IntPtr, bool>("respondsToSelector:", (self, cmd, selector) =>
+                {
+                    if (SendMessageToSuper<bool>(self, cmd, selector))
+                        return true;
+                    return ((AppSuiteApplication)Current).macOSAppDelegate?.CanBaseAppDelegateRespond(selector) == true;
+                });
             });
+        }
+
+        // Check whether base delegate can respond to given selector or not.
+        bool CanBaseAppDelegateRespond(IntPtr selector)
+        {
+            if (baseAppDelegate is null || selector == IntPtr.Zero)
+                return false;
+            RespondsToSelectorSelector ??= ObjCSelector.FromName("respondsToSelector:");
+            return SendMessage<bool>(baseAppDelegate.Handle, RespondsToSelectorSelector, selector);
+        }
+
+        // Get object to receive message which is not handled by this class.
+        IntPtr GetForwardingTarget(IntPtr selector)
+        {
+            if (!this.CanBaseAppDelegateRespond(selector))
+                return IntPtr.Zero;
+            return baseAppDelegate!.Handle;
         }
 
         // Restore base delegate as delegate of application.
