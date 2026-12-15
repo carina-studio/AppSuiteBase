@@ -74,6 +74,7 @@ class ApplicationInfoDialogImpl : Dialog
 
 
 	// Fields.
+	ApplicationInfo? appInfo;
 	string? appName;
 	readonly Panel badgesPanel;
 	readonly double bannerImageBaseHeight;
@@ -390,6 +391,22 @@ class ApplicationInfoDialogImpl : Dialog
 	}
 
 
+	// Called when property of application info changed.
+	void OnAppInfoPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+	{
+		switch (e.PropertyName)
+		{
+			case nameof(ApplicationInfo.Badges):
+				this.UpdateBadges();
+				break;
+			case nameof(ApplicationInfo.BannerImageHeightScale):
+			case nameof(ApplicationInfo.BannerImageOpacity):
+				this.UpdateBannerImageProperties();
+				break;
+		}
+	}
+
+
 	// Called when application string resources updated.
 	void OnAppStringsUpdated(object? sender, EventArgs e)
 	{
@@ -406,6 +423,11 @@ class ApplicationInfoDialogImpl : Dialog
 	/// <inheritdoc/>
 	protected override void OnClosed(EventArgs e)
 	{
+		// detach from application info
+		this.appInfo?.PropertyChanged -= this.OnAppInfoPropertyChanged;
+		this.appInfo = null;
+
+		// release resources
 		this.processInfoHfuToken.Dispose();
 		this.Application.StringsUpdated -= this.OnAppStringsUpdated;
 		this.Application.ProductManager.ProductStateChanged -= this.OnProductStateChanged;
@@ -417,28 +439,23 @@ class ApplicationInfoDialogImpl : Dialog
 	/// <inheritdoc/>
 	protected override void OnDataContextChanged(EventArgs e)
 	{
+		// call base
 		base.OnDataContextChanged(e);
-		if (this.DataContext is ApplicationInfo appInfo)
+
+		// attach to application info
+		this.appInfo?.PropertyChanged -= this.OnAppInfoPropertyChanged;
+		this.appInfo = this.DataContext as ApplicationInfo;
+		this.appInfo?.PropertyChanged += this.OnAppInfoPropertyChanged;
+
+		// update UI
+		if (this.appInfo is { } appInfo)
 		{
 			// sync state
 			this.UpdateTitle();
 			this.UpdateVersionString();
 			
 			// update banner image properties
-			var bannerImageOpacity = appInfo.BannerImageOpacity.Let(it =>
-			{
-				if (double.IsFinite(it))
-					return Math.Clamp(it, 0.0, 1.0);
-				return 1.0;
-			});
-			var bannerImageHeightScale = appInfo.BannerImageHeightScale.Let(it =>
-			{
-				if (double.IsFinite(it))
-					return Math.Max(0.0, it);
-				return 1.0;
-			});
-			this.SetAndRaise(BannerImageOpacityMaskEndPointProperty, ref this.bannerImageOpacityMaskEndPoint, new(new(0, Math.Round(this.bannerImageBaseHeight * bannerImageHeightScale)), RelativeUnit.Absolute));
-			this.SetAndRaise(BannerImageOpacityMaskStartColorProperty, ref this.bannerImageOpacityMaskStartColor, Color.FromArgb((byte)(bannerImageOpacity * 255 + 0.5), 0, 0, 0));
+			this.UpdateBannerImageProperties();
 			
 			// update application name
 			var appName = appInfo.IsOpenSourceBased && !this.isProprietaryApp
@@ -447,20 +464,7 @@ class ApplicationInfoDialogImpl : Dialog
 			this.SetAndRaise(ApplicationNameProperty, ref this.appName, appName);
 
 			// show badges
-			this.badgesPanel.Children.Clear();
-			this.TryFindResource<double>("Double/ApplicationInfoDialog.AppBadge.Size", out var badgeSize);
-			this.TryFindResource<Thickness>("Thickness/ApplicationInfoDialog.AppBadge.Margin", out var badgeMargin);
-			foreach (var badge in appInfo.Badges)
-			{
-				this.badgesPanel.Children.Add(new Image
-				{
-					Height = badgeSize.GetValueOrDefault(),
-					Margin = badgeMargin.GetValueOrDefault(),
-					Source = badge,
-					Stretch = Stretch.Uniform,
-					Width = badgeSize.GetValueOrDefault(),
-				});
-			}
+			this.UpdateBadges();
 
 			// check change list
 			this.SetValue(HasApplicationChangeListProperty, this.Application.ChangeList is not null);
@@ -776,6 +780,58 @@ class ApplicationInfoDialogImpl : Dialog
 	/// </summary>
 	public void TakeMemorySnapshot() =>
 		(this.Application as AppSuiteApplication)?.TakeMemorySnapshotAsync(this);
+
+
+	// Update badges of application.
+	void UpdateBadges()
+	{
+		// clear badges
+		this.badgesPanel.Children.Clear();
+		if (this.appInfo is not { } appInfo)
+			return;
+
+		// show badges
+		this.TryFindResource<double>("Double/ApplicationInfoDialog.AppBadge.Size", out var badgeSize);
+		this.TryFindResource<Thickness>("Thickness/ApplicationInfoDialog.AppBadge.Margin", out var badgeMargin);
+		foreach (var badge in appInfo.Badges)
+		{
+			this.badgesPanel.Children.Add(new Image
+			{
+				Height = badgeSize.GetValueOrDefault(),
+				Margin = badgeMargin.GetValueOrDefault(),
+				Source = badge,
+				Stretch = Stretch.Uniform,
+				Width = badgeSize.GetValueOrDefault(),
+			});
+		}
+	}
+
+
+	// Update properties of banner image.
+	void UpdateBannerImageProperties()
+	{
+		// check state
+		if (this.appInfo is not { } appInfo)
+			return;
+
+		// get opacity and height scale
+		var bannerImageOpacity = appInfo.BannerImageOpacity.Let(it =>
+		{
+			if (double.IsFinite(it))
+				return Math.Clamp(it, 0.0, 1.0);
+			return 1.0;
+		});
+		var bannerImageHeightScale = appInfo.BannerImageHeightScale.Let(it =>
+		{
+			if (double.IsFinite(it))
+				return Math.Max(0.0, it);
+			return 1.0;
+		});
+
+		// update opacity mask
+		this.SetAndRaise(BannerImageOpacityMaskEndPointProperty, ref this.bannerImageOpacityMaskEndPoint, new(new(0, Math.Round(this.bannerImageBaseHeight * bannerImageHeightScale)), RelativeUnit.Absolute));
+		this.SetAndRaise(BannerImageOpacityMaskStartColorProperty, ref this.bannerImageOpacityMaskStartColor, Color.FromArgb((byte)(bannerImageOpacity * 255 + 0.5), 0, 0, 0));
+	}
 
 
 	// Update title of window.

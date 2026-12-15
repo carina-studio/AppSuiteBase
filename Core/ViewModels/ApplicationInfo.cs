@@ -24,6 +24,24 @@ namespace CarinaStudio.AppSuite.ViewModels;
 public class ApplicationInfo : ViewModel<IAppSuiteApplication>
 {
     /// <summary>
+    /// Define property of <see cref="Badges"/>.
+    /// </summary>
+    public static readonly ObservableProperty<IList<IImage>> BadgesProp = ObservableProperty.Register<ApplicationInfo, IList<IImage>>(nameof(Badges), Array.Empty<IImage>());
+    /// <summary>
+    /// Define property of <see cref="BannerImage"/>.
+    /// </summary>
+    public static readonly ObservableProperty<IImage?> BannerImageProp = ObservableProperty.Register<ApplicationInfo, IImage?>(nameof(BannerImage), null);
+    /// <summary>
+    /// Define property of <see cref="BannerImageHeightScale"/>.
+    /// </summary>
+    public static readonly ObservableProperty<double> BannerImageHeightScaleProp = ObservableProperty.Register<ApplicationInfo, double>(nameof(BannerImageHeightScale), 1.0);
+    /// <summary>
+    /// Define property of <see cref="BannerImageOpacity"/>.
+    /// </summary>
+    public static readonly ObservableProperty<double> BannerImageOpacityProp = ObservableProperty.Register<ApplicationInfo, double>(nameof(BannerImageOpacity), 1.0);
+    
+    
+    /// <summary>
     /// Creator of application icon.
     /// </summary>
     public enum ApplicationIconCreator
@@ -58,10 +76,6 @@ public class ApplicationInfo : ViewModel<IAppSuiteApplication>
     // Static fields.
     static readonly IValueConverter AppReleasingTypeConverter = new Converters.EnumConverter(IAppSuiteApplication.Current, typeof(ApplicationReleasingType));
     static readonly Regex InformationalVersionRegex = new("^(?<Version>.+)(\\+[a-z0-9]+)$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-
-    // Fields.
-    Bitmap? icon;
 
 
     /// <summary>
@@ -110,7 +124,7 @@ public class ApplicationInfo : ViewModel<IAppSuiteApplication>
         // ReSharper disable InvokeAsExtensionMethod
         this.Assemblies = ListExtensions.AsReadOnly(AppDomain.CurrentDomain.GetAssemblies()
             .Where(it => it != appAssembly && !it.IsDynamic && it.GetName().Name?.StartsWith("ℛ*") == false)
-            .OrderBy(it => it.GetName().Name)
+            .OrderBy(it => it.GetName().Name, StringComparer.InvariantCulture)
             .ToArray());
         // ReSharper restore InvokeAsExtensionMethod
     }
@@ -125,25 +139,25 @@ public class ApplicationInfo : ViewModel<IAppSuiteApplication>
     /// <summary>
     /// Get list of badge of application.
     /// </summary>
-    public virtual IList<IImage> Badges { get; } = Array.Empty<IImage>();
+    public IList<IImage> Badges => this.GetValue(BadgesProp);
 
 
     /// <summary>
     /// Get image for the banner.
     /// </summary>
-    public virtual IImage? BannerImage => null;
+    public IImage? BannerImage => this.GetValue(BannerImageProp);
 
 
     /// <summary>
     /// Get scale applied on the height of banner image.
     /// </summary>
-    public virtual double BannerImageHeightScale => 1.0;
+    public double BannerImageHeightScale => this.GetValue(BannerImageHeightScaleProp);
 
 
     /// <summary>
     /// Get opacity applied on the <see cref="BannerImage"/>.
     /// </summary>
-    public virtual double BannerImageOpacity => 1.0;
+    public double BannerImageOpacity => this.GetValue(BannerImageOpacityProp);
 
 
     /// <summary>
@@ -230,13 +244,13 @@ public class ApplicationInfo : ViewModel<IAppSuiteApplication>
     {
         get
         {
-            if (this.icon is not null)
-                return this.icon;
+            if (field is not null)
+                return field;
             if (this.Application is AppSuiteApplication asApp)
-                this.icon = asApp.OpenApplicationIconStream().Use(it => new Bitmap(it));
+                field = asApp.OpenApplicationIconStream().Use(it => new Bitmap(it));
             else
                 throw new NotImplementedException("Cannot load default icon.");
-            return this.icon;
+            return field;
         }
     }
 
