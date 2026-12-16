@@ -135,6 +135,17 @@ namespace CarinaStudio.AppSuite.Controls
         }
 
 
+        /// <inheritdoc/>
+        /// <remarks>
+        /// The dialog is closed with <see cref="ApplicationUpdateDialogResult.None"/>. It cannot be closed while preparing for update, which is cancelled instead and closes the dialog later.
+        /// </remarks>
+        public override bool TryCloseDialog()
+        {
+            this.VerifyAccess();
+            return TryCloseDialog(this.dialog);
+        }
+
+
         /// <summary>
         /// Wait for closing dialog asynchronously.
         /// </summary>

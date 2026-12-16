@@ -12,6 +12,7 @@ public class ScriptRuntimeErrorDialog : CommonDialog<object?>
     // Fields.
     Exception? error;
     object? message;
+    MessageDialog? shownDialog;
 
 
     /// <summary>
@@ -55,9 +56,12 @@ public class ScriptRuntimeErrorDialog : CommonDialog<object?>
     /// <inheritdoc/>
     protected override async Task<object?> ShowDialogCore(Avalonia.Controls.Window? owner)
     {
+        // check state
         var app = Application.CurrentOrNull;
         if (this.error is null || app is null)
             return null;
+
+        // create dialog
         var dialog = new MessageDialog
         {
             Buttons = MessageDialogButtons.YesNo,
@@ -89,10 +93,34 @@ public class ScriptRuntimeErrorDialog : CommonDialog<object?>
                 });
             }),
         };
-        var result = await dialog.ShowDialog(owner);
+
+        // show dialog, which is kept to be closed by TryCloseDialog()
+        this.shownDialog = dialog;
+        MessageDialogResult result;
+        try
+        {
+            result = await dialog.ShowDialog(owner);
+        }
+        finally
+        {
+            this.shownDialog = null;
+        }
+
+        // complete
         app.Settings.SetValue(SettingKeys.PromptWhenScriptRuntimeErrorOccurred, dialog.DoNotAskOrShowAgain.GetValueOrDefault());
         if (result == MessageDialogResult.Yes)
             Scripting.ScriptManager.Default.OpenLogWindow();
         return null;
+    }
+
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The dialog is closed as its Close button (<see cref="MessageDialogResult.No"/>) was clicked.
+    /// </remarks>
+    public override bool TryCloseDialog()
+    {
+        this.VerifyAccess();
+        return this.shownDialog?.TryCloseDialog(MessageDialogResult.No) ?? false;
     }
 }

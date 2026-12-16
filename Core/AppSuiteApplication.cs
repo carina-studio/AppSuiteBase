@@ -2069,6 +2069,11 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     public bool IsPrivacyPolicyAgreedBefore { get; private set; }
 
 
+    // Check whether given main window is being closed to be restarted or not.
+    internal bool IsRestartingMainWindow(MainWindow mainWindow) =>
+        this.mainWindowHolders.TryGetValue(mainWindow, out var mainWindowHolder) && mainWindowHolder.IsRestartingRequested;
+
+
     /// <summary>
     /// Check whether restarting all main windows is needed or not.
     /// </summary>

@@ -146,6 +146,33 @@ public abstract class CommonDialog<TResult> : IThreadDependent
 
 
     /// <summary>
+    /// Try closing the dialog being shown without decision of user.
+    /// </summary>
+    /// <returns>True if the dialog is being closed, false if the dialog is not being shown or it cannot be closed without decision of user.</returns>
+    /// <remarks>
+    /// The task returned by <see cref="ShowDialog"/> completes with the result which the implementation chooses to represent dismissing the dialog. The default implementation returns false.
+    /// </remarks>
+    public virtual bool TryCloseDialog() => false;
+
+
+    /// <summary>
+    /// Try closing the window of dialog being shown, for implementing <see cref="TryCloseDialog()"/> of dialog whose window gives the result representing dismissing when it is closed.
+    /// </summary>
+    /// <param name="dialog">Window of dialog, or null if dialog is not being shown.</param>
+    /// <returns>True if the window has been closed, false if it is not being shown or it refused to be closed.</returns>
+    protected static bool TryCloseDialog(CarinaStudio.Controls.Window? dialog)
+    {
+        // check state
+        if (dialog is null || !dialog.IsOpened)
+            return false;
+
+        // close
+        dialog.Close();
+        return dialog.IsClosed;
+    }
+
+
+    /// <summary>
     /// Throw <see cref="InvalidOperationException"/> if dialog is showing.
     /// </summary>
     protected void VerifyShowing()

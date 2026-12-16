@@ -1,6 +1,7 @@
 ﻿using Avalonia.Media;
 using CarinaStudio.Controls;
 using CarinaStudio.Threading;
+using System;
 using System.Threading.Tasks;
 
 namespace CarinaStudio.AppSuite.Controls;
@@ -25,6 +26,7 @@ public class MessageDialog : CommonDialog<MessageDialogResult>
 	MessageDialogIcon icon = MessageDialogIcon.Information;
 	object? message;
 	object? secondaryMessage;
+	MessageDialogImpl? shownDialog;
 
 
 	/// <summary>
@@ -244,6 +246,7 @@ public class MessageDialog : CommonDialog<MessageDialogResult>
 	/// <returns>Task to get result of dialog.</returns>
 	protected override async Task<MessageDialogResult> ShowDialogCore(Avalonia.Controls.Window? owner)
 	{
+		// create dialog
 		var dialog = new MessageDialogImpl
 		{
 			Buttons = this.buttons,
@@ -266,11 +269,70 @@ public class MessageDialog : CommonDialog<MessageDialogResult>
 		using var messageBindingToken = this.BindValueToDialog(dialog, MessageDialogImpl.MessageProperty, this.message);
 		using var secondaryMessageBindingToken = this.BindValueToDialog(dialog, MessageDialogImpl.SecondaryMessageProperty, this.secondaryMessage);
 		using var titleBindingToken = this.BindValueToDialog(dialog, Avalonia.Controls.Window.TitleProperty, this.Title ?? Avalonia.Application.Current?.Name);
-		var result = owner != null
-			? await dialog.ShowDialog<MessageDialogResult>(owner)
-			: await dialog.ShowDialog<MessageDialogResult>();
+
+		// show dialog, which is kept to be closed by TryCloseDialog()
+		this.shownDialog = dialog;
+		MessageDialogResult result;
+		try
+		{
+			result = owner != null
+				? await dialog.ShowDialog<MessageDialogResult>(owner)
+				: await dialog.ShowDialog<MessageDialogResult>();
+		}
+		finally
+		{
+			this.shownDialog = null;
+		}
+
+		// complete
 		this.doNotAskOrShowAgain = dialog.DoNotAskOrShowAgain;
 		return result;
+	}
+
+
+	/// <inheritdoc/>
+	/// <remarks>
+	/// The dialog is closed with <see cref="MessageDialogResult.Cancel"/>, or <see cref="MessageDialogResult.OK"/> when <see cref="MessageDialogButtons.OK"/> is the only button. A question of <see cref="MessageDialogButtons.YesNo"/> cannot be closed, because both answers are decisions of user; use <see cref="TryCloseDialog(MessageDialogResult)"/> to choose the result for it.
+	/// </remarks>
+	public override bool TryCloseDialog()
+	{
+		// check state
+		this.VerifyAccess();
+
+		// close with the result of the button which dismisses the dialog
+		var result = this.buttons switch
+		{
+			MessageDialogButtons.OK => MessageDialogResult.OK,
+			MessageDialogButtons.OKCancel or MessageDialogButtons.YesNoCancel => MessageDialogResult.Cancel,
+			_ => (MessageDialogResult?)null,
+		};
+		return result is not null && this.TryCloseDialog(result.Value);
+	}
+
+
+	/// <summary>
+	/// Try closing the dialog being shown with given result, as if the user clicked the button of the result.
+	/// </summary>
+	/// <param name="result">Result, which must be the result of one of <see cref="Buttons"/>.</param>
+	/// <returns>True if the dialog is being closed, false if the dialog is not being shown.</returns>
+	/// <exception cref="ArgumentException"><paramref name="result"/> is not the result of one of <see cref="Buttons"/>.</exception>
+	public bool TryCloseDialog(MessageDialogResult result)
+	{
+		// check state and parameter
+		this.VerifyAccess();
+		var isButtonResult = this.buttons switch
+		{
+			MessageDialogButtons.OK => result == MessageDialogResult.OK,
+			MessageDialogButtons.OKCancel => result is MessageDialogResult.OK or MessageDialogResult.Cancel,
+			MessageDialogButtons.YesNo => result is MessageDialogResult.Yes or MessageDialogResult.No,
+			MessageDialogButtons.YesNoCancel => result is MessageDialogResult.Yes or MessageDialogResult.No or MessageDialogResult.Cancel,
+			_ => false,
+		};
+		if (!isButtonResult)
+			throw new ArgumentException($"{result} is not the result of buttons {this.buttons}.", nameof(result));
+
+		// close
+		return this.shownDialog?.TrySelectResult(result) ?? false;
 	}
 }
 

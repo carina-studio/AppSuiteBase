@@ -16,6 +16,7 @@ public class TextInputDialog : CommonDialog<string?>
     bool? isCheckBoxChecked;
     int maxTextLength = -1;
     object? message;
+    TextInputDialogImpl? shownDialog;
 
 
     /// <summary>
@@ -115,6 +116,7 @@ public class TextInputDialog : CommonDialog<string?>
     /// <returns>Task to get result.</returns>
     protected override async Task<string?> ShowDialogCore(Avalonia.Controls.Window? owner)
     {
+        // create dialog
         var dialog = new TextInputDialogImpl
         {
             IsCheckBoxChecked = this.isCheckBoxChecked,
@@ -129,10 +131,34 @@ public class TextInputDialog : CommonDialog<string?>
         using var messageBindingToken = this.BindValueToDialog(dialog, TextInputDialogImpl.MessageProperty, this.message);
         dialog.Text = this.initialText;
         using var titleBindingToken = this.BindValueToDialog(dialog, Avalonia.Controls.Window.TitleProperty, this.Title ?? Avalonia.Application.Current?.Name);
-        var result = await (owner != null
-            ? dialog.ShowDialog<string?>(owner)
-            : dialog.ShowDialog<string?>());
+
+        // show dialog, which is kept to be closed by TryCloseDialog()
+        this.shownDialog = dialog;
+        string? result;
+        try
+        {
+            result = await (owner != null
+                ? dialog.ShowDialog<string?>(owner)
+                : dialog.ShowDialog<string?>());
+        }
+        finally
+        {
+            this.shownDialog = null;
+        }
+
+        // complete
         this.isCheckBoxChecked = dialog.IsCheckBoxChecked;
         return result;
+    }
+
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The dialog is closed without text, so that <see cref="CommonDialog{TResult}.ShowDialog"/> gives null.
+    /// </remarks>
+    public override bool TryCloseDialog()
+    {
+        this.VerifyAccess();
+        return TryCloseDialog(this.shownDialog);
     }
 }

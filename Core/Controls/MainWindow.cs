@@ -25,6 +25,7 @@ using System;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
@@ -77,15 +78,17 @@ public abstract class MainWindow : Window
     
     // Static fields.
     static Task<bool>? AgreementDialogsTask;
+    static DocumentViewerWindow? AppChangeListWindow;
+    static Task? AppDataImportResultTask;
+    static Task<bool>? AppDataImportTask;
     static readonly SettingKey<int> ConfirmedUsageDataCollectionVersionKey = new("MainWindow.ConfirmedUsageDataCollectionVersion", -1);
     static readonly SettingKey<int> ExtDepDialogShownVersionKey = new("MainWindow.ExternalDependenciesDialogShownVersion", -1);
-    static bool IsAppDataImportResultDialogShown;
-    static bool IsImportAppDataDialogShown;
     static bool IsNetworkConnForActivatingProVersionNotified;
     static bool IsNotifyingAppUpdateFound;
     static bool IsReactivatingProVersion;
     static bool IsReactivatingProVersionNeeded;
     static readonly SettingKey<string> LatestAppChangeListShownVersionKey = new("ApplicationChangeListDialog.LatestShownVersion", "");
+    static Func<bool>? SharedInitialDialogCloser;
     static Task? UsageDataCollectionConfirmationTask;
     static readonly SettingKey<int> WindowHeightSettingKey = new("MainWindow.Height", 600);
     static readonly SettingKey<WindowState> WindowStateSettingKey = new("MainWindow.State", WindowState.Maximized);
@@ -358,7 +361,7 @@ public abstract class MainWindow : Window
         // confirm
         this.Logger.LogDebug("Confirm usage data collection");
         var app = this.Application;
-        var confirmationResult = await new MessageDialog
+        var dialog = new MessageDialog
         {
             Buttons = MessageDialogButtons.YesNo,
             CustomIcon = app.FindResourceOrDefault<IImage?>("Image/Icon.Insights.Colored.Gradient"),
@@ -369,7 +372,10 @@ public abstract class MainWindow : Window
             Message = app.GetObservableString("MainWindow.UsageDataCollection.Message"),
             SecondaryMessage = app.GetObservableString("MainWindow.UsageDataCollection.SecondaryMessage"),
             Title = app.GetObservableString("MainWindow.UsageDataCollection.Title")
-        }.ShowDialog(null);
+        };
+        SharedInitialDialogCloser = dialog.TryCloseDialog;
+        var confirmationResult = await dialog.ShowDialog(null);
+        SharedInitialDialogCloser = null;
 
         // save result
         this.PersistentState.SetValue(ConfirmedUsageDataCollectionVersionKey, udcVersion);
@@ -421,6 +427,42 @@ public abstract class MainWindow : Window
     public bool HasMultipleMainWindowsInSameDesktop => this.hasMultipleMainWindowsInSameDesktop;
 
 
+    // Confirm importing application data without owner window and import it if user wants, then get whether the application is restarting to import it or not.
+    async Task<bool> ImportApplicationDataAsync()
+    {
+        // confirm
+        this.Logger.LogWarning("Show application data import dialog");
+        var app = this.Application;
+        var confirmationDialog = new MessageDialog
+        {
+            Buttons = MessageDialogButtons.YesNo,
+            Icon = MessageDialogIcon.Question,
+            Message = app.GetObservableString("MainWindow.ImportApplicationData.ConfirmationForFirstLaunch"),
+            Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
+        };
+        SharedInitialDialogCloser = () => confirmationDialog.TryCloseDialog(MessageDialogResult.No); // closing with the last main window means not importing
+        var confirmationResult = await confirmationDialog.ShowDialog(null);
+        SharedInitialDialogCloser = null;
+        if (confirmationResult != MessageDialogResult.Yes || app.IsShutdownStarted)
+            return false;
+
+        // select directory, which needs a window to show the folder picker, this window may have been closed while confirming
+        var owner = this.IsOpened && !this.isClosingScheduled ? this : app.LatestActiveMainWindow;
+        if (owner is null)
+            return false;
+        var directory = await new ApplicationDataImportDirectorySelectionDialog { ShowConfirmation = false }.ShowDialog(owner);
+        if (string.IsNullOrEmpty(directory))
+            return false;
+
+        // restart to import application data
+        await Task.Delay(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
+        return app.Restart(new()
+        {
+            DirectoryToImportAppData = directory
+        });
+    }
+
+
     /// <summary>
     /// Check whether notification or dialog for application update found has been shown or not.
     /// </summary>
@@ -435,6 +477,14 @@ public abstract class MainWindow : Window
     /// Check whether extending client area to title bar is allowed or not.
     /// </summary>
     public virtual bool IsExtendingClientAreaAllowed => true;
+
+
+    // Check whether one of the initial dialogs shared by main windows except application change list is being shown or not.
+    static bool IsSharedInitialDialogShown =>
+        AgreementDialogsTask is { IsCompleted: false }
+        || AppDataImportResultTask is { IsCompleted: false }
+        || AppDataImportTask is { IsCompleted: false }
+        || UsageDataCollectionConfirmationTask is { IsCompleted: false };
 
 
     // Get ID of the desktop which contains the window which was found by the latest successful check, or null if it is unknown.
@@ -655,6 +705,7 @@ public abstract class MainWindow : Window
     /// <param name="e"></param>
     protected override void OnClosed(EventArgs e)
     {
+        // detach from objects and release resources
         this.isClosingScheduled = false;
         this.DataContext = null;
         this.Application.Configuration.SettingChanged -= this.OnConfigurationChanged;
@@ -674,6 +725,35 @@ public abstract class MainWindow : Window
         this.fullScreenWindowControls = this.fullScreenWindowControls.DisposeAndReturnNull();
         this.nsWindow = this.nsWindow.DisposeAndReturnNull();
         base.OnClosed(e);
+
+        // close application change list shared by main windows with the last main window, so that the application can shut down
+        if (AppChangeListWindow is { } changeListWindow && !this.Application.MainWindows.Any(it => it != this && it.IsOpened))
+            changeListWindow.Close();
+    }
+
+
+    /// <inheritdoc/>
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        // close shared initial dialog with the last main window closed by user (the close button drawn by Avalonia closes programmatically, so only restarting is excluded), or keep the window if the dialog cannot be closed without decision of user, otherwise the application is left with the dialog only
+        if (!e.Cancel
+            && e.CloseReason == WindowCloseReason.WindowClosing
+            && !this.Application.IsShutdownStarted
+            && !(this.Application is AppSuiteApplication asApp && asApp.IsRestartingMainWindow(this))
+            && IsSharedInitialDialogShown
+            && !this.Application.MainWindows.Any(it => it != this && it.IsOpened && !it.isClosingScheduled))
+        {
+            if (SharedInitialDialogCloser?.Invoke() == true)
+                this.Logger.LogWarning("Close shared initial dialog with the last main window");
+            else
+            {
+                this.Logger.LogWarning("Prevent closing the last main window because shared initial dialog cannot be closed without decision of user");
+                e.Cancel = true;
+            }
+        }
+
+        // call base
+        base.OnClosing(e);
     }
 
 
@@ -1226,7 +1306,10 @@ public abstract class MainWindow : Window
                     }),
                     Title = app.GetObservableString("Common.UserAgreement"),
                 };
-                if (await dialog.ShowDialog(null) == AgreementDialogResult.Declined)
+                SharedInitialDialogCloser = dialog.TryCloseDialog;
+                var result = await dialog.ShowDialog(null);
+                SharedInitialDialogCloser = null;
+                if (result == AgreementDialogResult.Declined)
                 {
                     this.Logger.LogWarning("User decline the current User Agreement");
                     app.Shutdown(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
@@ -1256,7 +1339,10 @@ public abstract class MainWindow : Window
                     }),
                     Title = app.GetObservableString("Common.PrivacyPolicy"),
                 };
-                if (await dialog.ShowDialog(null) == AgreementDialogResult.Declined)
+                SharedInitialDialogCloser = dialog.TryCloseDialog;
+                var result = await dialog.ShowDialog(null);
+                SharedInitialDialogCloser = null;
+                if (result == AgreementDialogResult.Declined)
                 {
                     this.Logger.LogWarning("User decline the current Privacy Policy");
                     app.Shutdown(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
@@ -1266,6 +1352,29 @@ public abstract class MainWindow : Window
             app.AgreePrivacyPolicy();
         }
         return true;
+    }
+
+
+    // Show result of importing application data without owner window.
+    async Task ShowApplicationDataImportResultAsync(bool importResult, string directory)
+    {
+        this.Logger.LogDebug("Show application data import result dialog");
+        var app = this.Application;
+        var dialog = new MessageDialog
+        {
+            Icon = importResult ? MessageDialogIcon.Success : MessageDialogIcon.Error,
+            Message = new FormattedString().Also(it =>
+            {
+                it.Arg1 = directory;
+                it.Bind(FormattedString.FormatProperty, importResult
+                    ? app.GetObservableString("MainWindow.ImportApplicationData.Succeeded")
+                    : app.GetObservableString("MainWindow.ImportApplicationData.Failed"));
+            }),
+            Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
+        };
+        SharedInitialDialogCloser = dialog.TryCloseDialog;
+        await dialog.ShowDialog(null);
+        SharedInitialDialogCloser = null;
     }
 
 
@@ -1288,67 +1397,39 @@ public abstract class MainWindow : Window
             return;
         }
 
-        // import application data
+        // import application data, which may be being confirmed for another main window, the completed task is kept to confirm only once
         var app = this.Application;
         var asApp = app as AppSuiteApplication;
-        if (app.IsFirstLaunch && !IsImportAppDataDialogShown)
+        if (app.IsFirstLaunch && AppDataImportTask is not { IsCompleted: true })
         {
-            // prepare
-            this.Logger.LogWarning("Show application data import dialog");
+            // wait for importing
             this.isShowingInitialDialogs = true;
-            IsImportAppDataDialogShown = true;
-            
-            // confirm
-            var confirmationResult = await new MessageDialog
-            {
-                Buttons = MessageDialogButtons.YesNo,
-                Icon = MessageDialogIcon.Question,
-                Message = app.GetObservableString("MainWindow.ImportApplicationData.ConfirmationForFirstLaunch"),
-                Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
-            }.ShowDialog(this);
-            
-            // select directory
-            var directory = confirmationResult == MessageDialogResult.Yes && !this.IsClosed
-                ? await new ApplicationDataImportDirectorySelectionDialog { ShowConfirmation = false }.ShowDialog(this)
-                : null;
-            
-            // import application data
-            if (!string.IsNullOrEmpty(directory))
-            {
-                await Task.Delay(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
-                app.Restart(new()
-                {
-                    DirectoryToImportAppData = directory
-                });
-                this.isShowingInitialDialogs = false;
-                return;
-            }
+            AppDataImportTask ??= this.ImportApplicationDataAsync();
+            var isRestarting = await AppDataImportTask;
             this.isShowingInitialDialogs = false;
+            if (isRestarting)
+                return;
+
+            // check state again because the window may have been closed or deactivated while showing dialogs
+            if (!this.IsOpened || !this.IsActive || this.isClosingScheduled || app.IsShutdownStarted)
+                return;
         }
-        
-        // show application data import result
-        if (!IsAppDataImportResultDialogShown 
-            && asApp is not null 
+
+        // show application data import result, which may be being shown for another main window, the completed task is kept to show only once
+        if (AppDataImportResultTask is not { IsCompleted: true }
+            && asApp is not null
             && asApp.ApplicationDataImportResult.HasValue
             && asApp.ApplicationDataImportDirectory is { } appDataImportDirectory)
         {
-            this.Logger.LogDebug("Show application data import result dialog");
+            // wait for closing result
             this.isShowingInitialDialogs = true;
-            IsAppDataImportResultDialogShown = true;
-            var importResult = asApp.ApplicationDataImportResult.Value;
-            await new MessageDialog
-            {
-                Icon = importResult ? MessageDialogIcon.Success : MessageDialogIcon.Error,
-                Message = new FormattedString().Also(it =>
-                {
-                    it.Arg1 = appDataImportDirectory;
-                    it.Bind(FormattedString.FormatProperty, importResult 
-                        ? app.GetObservableString("MainWindow.ImportApplicationData.Succeeded")
-                        : app.GetObservableString("MainWindow.ImportApplicationData.Failed"));
-                }),
-                Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
-            }.ShowDialog(this);
+            AppDataImportResultTask ??= this.ShowApplicationDataImportResultAsync(asApp.ApplicationDataImportResult.Value, appDataImportDirectory);
+            await AppDataImportResultTask;
             this.isShowingInitialDialogs = false;
+
+            // check state again because the window may have been closed or deactivated while showing dialog
+            if (!this.IsOpened || !this.IsActive || this.isClosingScheduled || app.IsShutdownStarted)
+                return;
         }
 
         // show user agreement and privacy policy, which may be being shown for another main window
@@ -1387,12 +1468,14 @@ public abstract class MainWindow : Window
             if (changeList is not null)
             {
                 this.PersistentState.SetValue(LatestAppChangeListShownVersionKey, changeListVersion.ToString());
-                await new DocumentViewerWindow
+                AppChangeListWindow = new DocumentViewerWindow
                 {
                     DocumentSource = changeList,
                     IsApplicationTopmost = true,
                     WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                }.ShowDialog<object?>();
+                };
+                await AppChangeListWindow.ShowDialog<object?>();
+                AppChangeListWindow = null;
                 this.isShowingInitialDialogs = false;
                 return;
             }

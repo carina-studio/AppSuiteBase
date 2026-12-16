@@ -1,4 +1,5 @@
 using CarinaStudio.Threading;
+using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,7 +12,9 @@ namespace CarinaStudio.AppSuite.Controls;
 public class ApplicationDataImportDirectorySelectionDialog : CommonDialog<string?>
 {
     // Fields.
+    bool isClosingRequested;
     bool showConfirmation = true;
+    Func<bool>? shownDialogCloser;
 
 
     /// <summary>
@@ -35,19 +38,20 @@ public class ApplicationDataImportDirectorySelectionDialog : CommonDialog<string
         // check state
         if (owner is null || IAppSuiteApplication.CurrentOrNull is not AppSuiteApplication app)
             return null;
+        this.isClosingRequested = false;
         
         // confirm
         if (this.showConfirmation)
         {
-            var confirmationResult = await new MessageDialog
+            var confirmationResult = await this.ShowMessageDialogAsync(new MessageDialog
             {
                 Buttons = MessageDialogButtons.OKCancel,
                 DefaultResult = MessageDialogResult.Cancel,
                 Icon = MessageDialogIcon.Warning,
                 Message = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Confirmation"),
                 Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
-            }.ShowDialog(owner);
-            if (confirmationResult != MessageDialogResult.OK || !owner.IsVisible)
+            }, owner);
+            if (confirmationResult != MessageDialogResult.OK || this.isClosingRequested || !owner.IsVisible)
                 return null;
         }
         
@@ -70,13 +74,13 @@ public class ApplicationDataImportDirectorySelectionDialog : CommonDialog<string
                 directory = directoryUri.LocalPath;
                 break;
             }
-            await new MessageDialog
+            await this.ShowMessageDialogAsync(new MessageDialog
             {
                 Icon = MessageDialogIcon.Warning,
                 Message = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.LocalDirectoriesOnly"),
                 Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
-            }.ShowDialog(owner);
-            if (!owner.IsVisible)
+            }, owner);
+            if (this.isClosingRequested || !owner.IsVisible)
                 return null;
         }
         
@@ -96,7 +100,7 @@ public class ApplicationDataImportDirectorySelectionDialog : CommonDialog<string
             return null;
         if (!isValidDirectory)
         {
-            var confirmationResult = await new MessageDialog
+            var confirmationResult = await this.ShowMessageDialogAsync(new MessageDialog
             {
                 Buttons = MessageDialogButtons.YesNo,
                 DefaultResult = MessageDialogResult.No,
@@ -107,10 +111,45 @@ public class ApplicationDataImportDirectorySelectionDialog : CommonDialog<string
                     it.Bind(FormattedString.FormatProperty, app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.DirectoryValidationFailed"));
                 }),
                 Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
-            }.ShowDialog(owner);
-            if (confirmationResult != MessageDialogResult.Yes)
+            }, owner);
+            if (confirmationResult != MessageDialogResult.Yes || this.isClosingRequested)
                 return null;
         }
         return directory;
+    }
+
+
+    // Show message dialog which is kept to be closed by TryCloseDialog().
+    async Task<MessageDialogResult> ShowMessageDialogAsync(MessageDialog dialog, Avalonia.Controls.Window owner)
+    {
+        this.shownDialogCloser = dialog.TryCloseDialog;
+        try
+        {
+            return await dialog.ShowDialog(owner);
+        }
+        finally
+        {
+            this.shownDialogCloser = null;
+        }
+    }
+
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The dialog is closed without directory, so that <see cref="CommonDialog{TResult}.ShowDialog"/> gives null. It cannot be closed while selecting or validating the directory, or while asking whether to use a directory which failed validation.
+    /// </remarks>
+    public override bool TryCloseDialog()
+    {
+        // check state
+        this.VerifyAccess();
+        if (this.shownDialogCloser is null)
+            return false;
+
+        // close the message dialog being shown, the request is recorded first because selecting may go on right after closing it
+        this.isClosingRequested = true;
+        if (this.shownDialogCloser())
+            return true;
+        this.isClosingRequested = false;
+        return false;
     }
 }

@@ -11,6 +11,7 @@ public class ExternalDependenciesDialog : CommonDialog<object?>
 {
     // Fields.
     ExternalDependency? focusedExternalDependency;
+    ExternalDependenciesDialogImpl? shownDialog;
 
 
     /// <summary>
@@ -37,18 +38,40 @@ public class ExternalDependenciesDialog : CommonDialog<object?>
 
 
     /// <inheritdoc/>
-    protected override Task<object?> ShowDialogCore(Avalonia.Controls.Window? owner)
+    protected override async Task<object?> ShowDialogCore(Avalonia.Controls.Window? owner)
     {
+        // create dialog
         var dialog = new ExternalDependenciesDialogImpl
         {
             FocusedExternalDependency = this.focusedExternalDependency,
-            WindowStartupLocation = owner != null 
+            WindowStartupLocation = owner != null
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
         };
         this.SetUpTopmost(owner, dialog);
-        return owner is not null
-            ? dialog.ShowDialog<object?>(owner)
-            : dialog.ShowDialog<object?>();
+
+        // show dialog, which is kept to be closed by TryCloseDialog()
+        this.shownDialog = dialog;
+        try
+        {
+            return await (owner is not null
+                ? dialog.ShowDialog<object?>(owner)
+                : dialog.ShowDialog<object?>());
+        }
+        finally
+        {
+            this.shownDialog = null;
+        }
+    }
+
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The dialog cannot be closed while a required external dependency is unavailable.
+    /// </remarks>
+    public override bool TryCloseDialog()
+    {
+        this.VerifyAccess();
+        return TryCloseDialog(this.shownDialog);
     }
 }

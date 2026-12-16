@@ -1,4 +1,5 @@
 ﻿using CarinaStudio.Controls;
+using CarinaStudio.Threading;
 using System.Threading.Tasks;
 
 namespace CarinaStudio.AppSuite.Controls;
@@ -8,6 +9,10 @@ namespace CarinaStudio.AppSuite.Controls;
 /// </summary>
 public class PathEnvVarEditorDialog : CommonDialog<bool>
 {
+    // Fields.
+    PathEnvVarEditorDialogImpl? shownDialog;
+
+
     /// <summary>
     /// Initialize new <see cref="PathEnvVarEditorDialog"/> instance.
     /// </summary>
@@ -30,16 +35,38 @@ public class PathEnvVarEditorDialog : CommonDialog<bool>
     {
         if (IsSupported)
         {
+            // create dialog
             var dialog = new PathEnvVarEditorDialogImpl
             {
-                WindowStartupLocation = owner != null 
+                WindowStartupLocation = owner != null
                     ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                     : Avalonia.Controls.WindowStartupLocation.CenterScreen,
             };
             this.SetUpTopmost(owner, dialog);
-            var result = await (owner != null ? dialog.ShowDialog<bool?>(owner) : dialog.ShowDialog<bool?>());
-            return result.GetValueOrDefault();
+
+            // show dialog, which is kept to be closed by TryCloseDialog()
+            this.shownDialog = dialog;
+            try
+            {
+                var result = await (owner != null ? dialog.ShowDialog<bool?>(owner) : dialog.ShowDialog<bool?>());
+                return result.GetValueOrDefault();
+            }
+            finally
+            {
+                this.shownDialog = null;
+            }
         }
         return false;
-    } 
+    }
+
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The dialog is closed without saving, so that <see cref="CommonDialog{TResult}.ShowDialog"/> gives false. It cannot be closed while saving.
+    /// </remarks>
+    public override bool TryCloseDialog()
+    {
+        this.VerifyAccess();
+        return TryCloseDialog(this.shownDialog);
+    }
 }

@@ -468,6 +468,21 @@ class MessageDialogImpl : Dialog
 	public ICommand SelectResultCommand { get; }
 
 
+	// Try closing dialog with given result.
+	internal bool TrySelectResult(MessageDialogResult result)
+	{
+		// check state
+		if (this.result is not null)
+			return true;
+		if (!this.IsOpened)
+			return false;
+
+		// select result
+		this.SelectResult(result);
+		return true;
+	}
+
+
 	// Update text of buttons.
 	void UpdateButtonText()
 	{

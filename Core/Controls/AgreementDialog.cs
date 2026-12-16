@@ -15,6 +15,7 @@ public class AgreementDialog : CommonDialog<AgreementDialogResult>
     DocumentSource? documentSource;
     bool isAgreedBefore;
     object? message;
+    AgreementDialogImpl? shownDialog;
 
 
     /// <summary>
@@ -87,9 +88,12 @@ public class AgreementDialog : CommonDialog<AgreementDialogResult>
     /// <inheritdoc/>
     protected override async Task<AgreementDialogResult> ShowDialogCore(Avalonia.Controls.Window? owner)
     {
+        // check state
         if (documentSource == null)
             return AgreementDialogResult.Declined;
-        var dialog = new AgreementDialogImpl()
+
+        // create dialog
+        var dialog = new AgreementDialogImpl
         {
 			DocumentFontFamily = this.documentFontFamily,
             DocumentSource = this.documentSource,
@@ -101,9 +105,36 @@ public class AgreementDialog : CommonDialog<AgreementDialogResult>
         this.SetUpTopmost(owner, dialog);
         using var messageBindingToken = this.BindValueToDialog(dialog, AgreementDialogImpl.MessageProperty, this.message); 
         using var titleBindingToken = this.BindValueToDialog(dialog, Avalonia.Controls.Window.TitleProperty, this.Title ?? Avalonia.Application.Current?.Name); 
-        return await (owner != null
-			? dialog.ShowDialog<AgreementDialogResult>(owner)
-			: dialog.ShowDialog<AgreementDialogResult>());
+
+        // show dialog, which is kept to be closed by TryCloseDialog()
+        this.shownDialog = dialog;
+        try
+        {
+            return await (owner != null
+                ? dialog.ShowDialog<AgreementDialogResult>(owner)
+                : dialog.ShowDialog<AgreementDialogResult>());
+        }
+        finally
+        {
+            this.shownDialog = null;
+        }
+    }
+
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The dialog is closed with <see cref="AgreementDialogResult.Declined"/>, because closing it without agreeing leaves the agreement not agreed.
+    /// </remarks>
+    public override bool TryCloseDialog()
+    {
+        // check state
+        this.VerifyAccess();
+        if (this.shownDialog is not { IsOpened: true } dialog)
+            return false;
+
+        // decline
+        dialog.Decline();
+        return true;
     }
 }
 

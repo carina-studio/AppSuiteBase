@@ -81,6 +81,14 @@ public class ApplicationInfoDialog : CommonDialog<object?>
     }
 
 
+    /// <inheritdoc/>
+    public override bool TryCloseDialog()
+    {
+        this.VerifyAccess();
+        return TryCloseDialog(this.dialog);
+    }
+
+
     /// <summary>
     /// Wait for closing dialog asynchronously.
     /// </summary>

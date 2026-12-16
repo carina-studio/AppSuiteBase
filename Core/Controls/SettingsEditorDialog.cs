@@ -1,6 +1,7 @@
 using CarinaStudio.Collections;
 using CarinaStudio.Configuration;
 using CarinaStudio.Controls;
+using CarinaStudio.Threading;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -16,6 +17,7 @@ public class SettingsEditorDialog : CommonDialog<object?>
     readonly IEnumerable<SettingKey> readOnlySettingKeys;
     readonly List<SettingKey> settingKeys = new();
     ISettings? settings;
+    SettingsEditorDialogImpl? shownDialog;
 
 
     /// <summary>
@@ -65,23 +67,44 @@ public class SettingsEditorDialog : CommonDialog<object?>
 
 
     /// <inheritdoc/>
-    protected override Task<object?> ShowDialogCore(Avalonia.Controls.Window? owner)
+    protected override async Task<object?> ShowDialogCore(Avalonia.Controls.Window? owner)
     {
+        // check state
         if (this.settings == null)
             throw new InvalidOperationException("No Settings instance specified.");
         if (this.settingKeys.IsEmpty())
-            return Task.FromResult((object?)null);
+            return null;
+
+        // create dialog
         var dialog = new SettingsEditorDialogImpl
         {
             SettingKeys = new HashSet<SettingKey>(this.settingKeys),
             Settings = this.settings,
-            WindowStartupLocation = owner != null 
+            WindowStartupLocation = owner != null
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
         };
         this.SetUpTopmost(owner, dialog);
-        return owner != null 
-            ? dialog.ShowDialog<object?>(owner)
-            : dialog.ShowDialog<object?>();
+
+        // show dialog, which is kept to be closed by TryCloseDialog()
+        this.shownDialog = dialog;
+        try
+        {
+            return await (owner != null
+                ? dialog.ShowDialog<object?>(owner)
+                : dialog.ShowDialog<object?>());
+        }
+        finally
+        {
+            this.shownDialog = null;
+        }
+    }
+
+
+    /// <inheritdoc/>
+    public override bool TryCloseDialog()
+    {
+        this.VerifyAccess();
+        return TryCloseDialog(this.shownDialog);
     }
 }

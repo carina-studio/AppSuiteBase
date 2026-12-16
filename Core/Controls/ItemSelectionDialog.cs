@@ -18,6 +18,7 @@ public class ItemSelectionDialog : CommonDialog<IList<object?>>
     bool? doNotAskAgain;
     IList? items;
     object? message;
+    ItemSelectionDialogImpl? shownDialog;
     
     
     /// <summary>
@@ -119,14 +120,33 @@ public class ItemSelectionDialog : CommonDialog<IList<object?>>
         else
             messageBindingToken = dialog.BindToResource(ItemSelectionDialogImpl.MessageProperty, "String/ItemSelectionDialog.SelectOneItem");
         this.SetUpTopmost(owner, dialog);
-        if (owner is not null)
-            result = await dialog.ShowDialog<IList<object?>>(owner);
-        else
-            result = await dialog.ShowDialog<IList<object?>>();
-        
-        // complete
+        this.shownDialog = dialog;
+        try
+        {
+            if (owner is not null)
+                result = await dialog.ShowDialog<IList<object?>>(owner);
+            else
+                result = await dialog.ShowDialog<IList<object?>>();
+        }
+        finally
+        {
+            this.shownDialog = null;
+        }
+
+        // complete, the result is null if the dialog was closed without selecting
         messageBindingToken.Dispose();
         this.doNotAskAgain = dialog.DoNotAskAgain;
-        return result;
+        return result ?? Array.Empty<object?>();
+    }
+
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The dialog is closed with no item selected.
+    /// </remarks>
+    public override bool TryCloseDialog()
+    {
+        this.VerifyAccess();
+        return TryCloseDialog(this.shownDialog);
     }
 }
