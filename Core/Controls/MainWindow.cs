@@ -76,6 +76,7 @@ public abstract class MainWindow : Window
     
     
     // Static fields.
+    static Task<bool>? AgreementDialogsTask;
     static readonly SettingKey<int> ConfirmedUsageDataCollectionVersionKey = new("MainWindow.ConfirmedUsageDataCollectionVersion", -1);
     static readonly SettingKey<int> ExtDepDialogShownVersionKey = new("MainWindow.ExternalDependenciesDialogShownVersion", -1);
     static bool IsAppDataImportResultDialogShown;
@@ -85,6 +86,7 @@ public abstract class MainWindow : Window
     static bool IsReactivatingProVersion;
     static bool IsReactivatingProVersionNeeded;
     static readonly SettingKey<string> LatestAppChangeListShownVersionKey = new("ApplicationChangeListDialog.LatestShownVersion", "");
+    static Task? UsageDataCollectionConfirmationTask;
     static readonly SettingKey<int> WindowHeightSettingKey = new("MainWindow.Height", 600);
     static readonly SettingKey<WindowState> WindowStateSettingKey = new("MainWindow.State", WindowState.Maximized);
     static readonly SettingKey<int> WindowWidthSettingKey = new("MainWindow.Width", 800);
@@ -348,6 +350,31 @@ public abstract class MainWindow : Window
     /// Get application configuration.
     /// </summary>
     protected ISettings Configuration => this.Application.Configuration;
+
+
+    // Confirm usage data collection without owner window.
+    async Task ConfirmUsageDataCollectionAsync(int udcVersion)
+    {
+        // confirm
+        this.Logger.LogDebug("Confirm usage data collection");
+        var app = this.Application;
+        var confirmationResult = await new MessageDialog
+        {
+            Buttons = MessageDialogButtons.YesNo,
+            CustomIcon = app.FindResourceOrDefault<IImage?>("Image/Icon.Insights.Colored.Gradient"),
+            CustomNoText = app.GetObservableString("Common.Deny"),
+            CustomYesText = app.GetObservableString("Common.Allow"),
+            DefaultResult = MessageDialogResult.Yes,
+            Icon = MessageDialogIcon.Custom,
+            Message = app.GetObservableString("MainWindow.UsageDataCollection.Message"),
+            SecondaryMessage = app.GetObservableString("MainWindow.UsageDataCollection.SecondaryMessage"),
+            Title = app.GetObservableString("MainWindow.UsageDataCollection.Title")
+        }.ShowDialog(null);
+
+        // save result
+        this.PersistentState.SetValue(ConfirmedUsageDataCollectionVersionKey, udcVersion);
+        this.Settings.SetValue(SettingKeys.IsUsageDataCollectionAllowed, confirmationResult == MessageDialogResult.Yes);
+    }
 
 
     /// <summary>
@@ -1175,6 +1202,73 @@ public abstract class MainWindow : Window
     public Screen? Screen => this.screen;
 
 
+    // Show user agreement and privacy policy without owner window, and get whether both of them have been agreed or not.
+    async Task<bool> ShowAgreementDialogsAsync()
+    {
+        // show user agreement
+        var app = this.Application;
+        if (!app.IsUserAgreementAgreed)
+        {
+            this.Logger.LogDebug("Show User Agreement dialog");
+            var documentSource = app.UserAgreement;
+            if (documentSource is not null)
+            {
+                var dialog = new AgreementDialog
+                {
+                    DocumentSource = documentSource,
+                    Message = new FormattedString().Also(it =>
+                    {
+                        it.Arg1 = app.Name;
+                        it.Bind(FormattedString.FormatProperty, app.GetObservableString(app.IsUserAgreementAgreedBefore
+                            ? "MainWindow.UserAgreement.Message.Updated"
+                            : "MainWindow.UserAgreement.Message"
+                        ));
+                    }),
+                    Title = app.GetObservableString("Common.UserAgreement"),
+                };
+                if (await dialog.ShowDialog(null) == AgreementDialogResult.Declined)
+                {
+                    this.Logger.LogWarning("User decline the current User Agreement");
+                    app.Shutdown(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
+                    return false;
+                }
+            }
+            app.AgreeUserAgreement();
+        }
+
+        // show privacy policy
+        if (!app.IsPrivacyPolicyAgreed)
+        {
+            this.Logger.LogDebug("Show Privacy Policy dialog");
+            var documentSource = app.PrivacyPolicy;
+            if (documentSource is not null)
+            {
+                var dialog = new AgreementDialog
+                {
+                    DocumentSource = documentSource,
+                    Message = new FormattedString().Also(it =>
+                    {
+                        it.Arg1 = app.Name;
+                        it.Bind(FormattedString.FormatProperty, app.GetObservableString(app.IsPrivacyPolicyAgreedBefore
+                            ? "MainWindow.PrivacyPolicy.Message.Updated"
+                            : "MainWindow.PrivacyPolicy.Message"
+                        ));
+                    }),
+                    Title = app.GetObservableString("Common.PrivacyPolicy"),
+                };
+                if (await dialog.ShowDialog(null) == AgreementDialogResult.Declined)
+                {
+                    this.Logger.LogWarning("User decline the current Privacy Policy");
+                    app.Shutdown(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
+                    return false;
+                }
+            }
+            app.AgreePrivacyPolicy();
+        }
+        return true;
+    }
+
+
     // Show dialogs which are needed to be shown after showing main window.
     async Task ShowInitialDialogsAsync()
     {
@@ -1257,70 +1351,21 @@ public abstract class MainWindow : Window
             this.isShowingInitialDialogs = false;
         }
 
-        // show user agreement
-        if (!app.IsUserAgreementAgreed)
+        // show user agreement and privacy policy, which may be being shown for another main window
+        if (!app.IsUserAgreementAgreed || !app.IsPrivacyPolicyAgreed)
         {
-            this.Logger.LogDebug("Show User Agreement dialog");
-            var documentSource = app.UserAgreement;
-            if (documentSource is not null)
-            {
-                this.isShowingInitialDialogs = true;
-                var dialog = new AgreementDialog
-                {
-                    DocumentSource = documentSource,
-                    Message = new FormattedString().Also(it =>
-                    {
-                        it.Arg1 = app.Name;
-                        it.Bind(FormattedString.FormatProperty, this.GetResourceObservable(app.IsUserAgreementAgreedBefore
-                            ? "String/MainWindow.UserAgreement.Message.Updated"
-                            : "String/MainWindow.UserAgreement.Message"
-                        ));
-                    }),
-                    Title = this.GetResourceObservable("String/Common.UserAgreement"),
-                };
-                if (await dialog.ShowDialog(this) == AgreementDialogResult.Declined)
-                {
-                    this.Logger.LogWarning("User decline the current User Agreement");
-                    app.Shutdown(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
-                    this.isShowingInitialDialogs = false;
-                    return;
-                }
-                this.isShowingInitialDialogs = false;
-            }
-            app.AgreeUserAgreement();
-        }
+            // wait for agreements
+            this.isShowingInitialDialogs = true;
+            AgreementDialogsTask ??= this.ShowAgreementDialogsAsync();
+            var isAgreed = await AgreementDialogsTask;
+            AgreementDialogsTask = null;
+            this.isShowingInitialDialogs = false;
+            if (!isAgreed)
+                return;
 
-        // show privacy policy
-        if (!app.IsPrivacyPolicyAgreed)
-        {
-            this.Logger.LogDebug("Show Privacy Policy dialog");
-            var documentSource = app.PrivacyPolicy;
-            if (documentSource is not null)
-            {
-                this.isShowingInitialDialogs = true;
-                var dialog = new AgreementDialog
-                {
-                    DocumentSource = documentSource,
-                    Message = new FormattedString().Also(it =>
-                    {
-                        it.Arg1 = app.Name;
-                        it.Bind(FormattedString.FormatProperty, this.GetResourceObservable(app.IsPrivacyPolicyAgreedBefore
-                            ? "String/MainWindow.PrivacyPolicy.Message.Updated"
-                            : "String/MainWindow.PrivacyPolicy.Message"
-                        ));
-                    }),
-                    Title = this.GetResourceObservable("String/Common.PrivacyPolicy"),
-                };
-                if (await dialog.ShowDialog(this) == AgreementDialogResult.Declined)
-                {
-                    this.Logger.LogWarning("User decline the current Privacy Policy");
-                    app.Shutdown(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
-                    this.isShowingInitialDialogs = false;
-                    return;
-                }
-                this.isShowingInitialDialogs = false;
-            }
-            app.AgreePrivacyPolicy();
+            // check state again because the window may have been closed or deactivated while showing dialogs
+            if (!this.IsOpened || !this.IsActive || this.isClosingScheduled || app.IsShutdownStarted)
+                return;
         }
 
         // show application change list
@@ -1345,8 +1390,9 @@ public abstract class MainWindow : Window
                 await new DocumentViewerWindow
                 {
                     DocumentSource = changeList,
-                    Topmost = this.Topmost,
-                }.ShowDialog(this);
+                    IsApplicationTopmost = true,
+                    WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                }.ShowDialog<object?>();
                 this.isShowingInitialDialogs = false;
                 return;
             }
@@ -1364,24 +1410,16 @@ public abstract class MainWindow : Window
             var confirmedUdcVersion = this.PersistentState.GetValueOrDefault(ConfirmedUsageDataCollectionVersionKey);
             if (confirmedUdcVersion < udcVersion)
             {
-                this.Logger.LogDebug("Confirm usage data collection");
-                
+                // wait for confirmation, which may be being shown for another main window
                 this.isShowingInitialDialogs = true;
-                var confirmationResult = await new MessageDialog
-                {
-                    Buttons = MessageDialogButtons.YesNo,
-                    CustomIcon = app.FindResourceOrDefault<IImage?>("Image/Icon.Insights.Colored.Gradient"),
-                    CustomNoText = app.GetObservableString("Common.Deny"),
-                    CustomYesText = app.GetObservableString("Common.Allow"),
-                    DefaultResult = MessageDialogResult.Yes,
-                    Icon = MessageDialogIcon.Custom,
-                    Message = app.GetObservableString("MainWindow.UsageDataCollection.Message"),
-                    SecondaryMessage = app.GetObservableString("MainWindow.UsageDataCollection.SecondaryMessage"),
-                    Title = app.GetObservableString("MainWindow.UsageDataCollection.Title")
-                }.ShowDialog(this);
-                this.PersistentState.SetValue(ConfirmedUsageDataCollectionVersionKey, udcVersion);
-                this.Settings.SetValue(SettingKeys.IsUsageDataCollectionAllowed, confirmationResult == MessageDialogResult.Yes);
+                UsageDataCollectionConfirmationTask ??= this.ConfirmUsageDataCollectionAsync(udcVersion);
+                await UsageDataCollectionConfirmationTask;
+                UsageDataCollectionConfirmationTask = null;
                 this.isShowingInitialDialogs = false;
+
+                // check state again because the window may have been closed or deactivated while showing dialog
+                if (!this.IsOpened || !this.IsActive || this.isClosingScheduled || app.IsShutdownStarted)
+                    return;
             }
             else if (confirmedUdcVersion > udcVersion)
                 this.PersistentState.SetValue(ConfirmedUsageDataCollectionVersionKey, udcVersion);
