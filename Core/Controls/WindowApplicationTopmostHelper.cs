@@ -2,8 +2,10 @@
 using Avalonia.Controls;
 using Avalonia.Data;
 using CarinaStudio.AppSuite.Native;
+using CarinaStudio.Threading;
 using Microsoft.Extensions.Logging;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 
@@ -14,12 +16,26 @@ namespace CarinaStudio.AppSuite.Controls;
 /// </summary>
 class WindowApplicationTopmostHelper
 {
+    // Constants.
+    const int FixZOrderOnLinuxRetryInterval = 50;
+    const int MaxFixZOrderOnLinuxRetryCount = 20;
+
+
     // Static Fields.
     static ILogger? StaticLogger;
+    static IntPtr X11ActiveWindowAtom;
+    static IntPtr X11ClientListStackingAtom;
+    static IntPtr X11Display;
+    static bool X11DisplayOpeningFailed;
+    static IntPtr X11RestackWindowAtom;
+    static IntPtr X11StateAboveAtom;
+    static IntPtr X11StateAtom;
 
 
     // Fields.
     readonly IAppSuiteApplication app;
+    ScheduledAction? fixZOrderOnLinuxAction;
+    int fixZOrderOnLinuxRetryCount;
     bool isAttachedToApp;
     IDisposable? topmostValueToken;
     readonly CarinaStudio.Controls.Window window;
@@ -45,6 +61,104 @@ class WindowApplicationTopmostHelper
         while (nextHwnd != IntPtr.Zero && !Win32.IsWindowVisible(nextHwnd))
             nextHwnd = Win32.GetWindow(nextHwnd, Win32.GW.HWNDNEXT);
         return nextHwnd;
+    }
+
+
+    // Move window back to where it should be, because window manager (Mutter, for example) raises window when removing _NET_WM_STATE_ABOVE from it, including above the window of the application which became active.
+    void FixZOrderOnLinux()
+    {
+        // check state
+        if (!this.window.IsOpened || this.window.Topmost || this.app.IsActive)
+            return;
+
+        // get X window, the window is not managed by X11 if the handle is not an XID
+        var platformHandle = this.window.TryGetPlatformHandle();
+        if (platformHandle is null || platformHandle.HandleDescriptor != "XID" || platformHandle.Handle == IntPtr.Zero)
+            return;
+        var xWindow = platformHandle.Handle;
+
+        // open connection to X server
+        if (!TryOpenX11Display())
+        {
+            StaticLogger ??= this.app.LoggerFactory.CreateLogger(nameof(WindowApplicationTopmostHelper));
+            if (!X11DisplayOpeningFailed)
+            {
+                X11DisplayOpeningFailed = true;
+                StaticLogger.LogWarning("Unable to open X display to fix z-order of window");
+            }
+            return;
+        }
+        var root = X11.XDefaultRootWindow(X11Display);
+
+        // wait for window manager to remove _NET_WM_STATE_ABOVE and raise the window, otherwise the window will be raised again after moving it
+        var states = X11.GetWindowProperty32(X11Display, xWindow, X11StateAtom, X11.XA_ATOM);
+        if (states is not null && Array.IndexOf(states, X11StateAboveAtom) >= 0)
+        {
+            if (this.fixZOrderOnLinuxRetryCount < MaxFixZOrderOnLinuxRetryCount)
+            {
+                ++this.fixZOrderOnLinuxRetryCount;
+                this.fixZOrderOnLinuxAction?.Schedule(FixZOrderOnLinuxRetryInterval);
+            }
+            else
+            {
+                StaticLogger ??= this.app.LoggerFactory.CreateLogger(nameof(WindowApplicationTopmostHelper));
+                StaticLogger.LogWarning("Window manager didn't remove _NET_WM_STATE_ABOVE from window in time, skip fixing z-order of window");
+            }
+            return;
+        }
+
+        // get stacking order of windows from bottom to top
+        var stackingWindows = X11.GetWindowProperty32(X11Display, root, X11ClientListStackingAtom, X11.XA_WINDOW);
+        if (stackingWindows is null)
+            return;
+        var index = Array.IndexOf(stackingWindows, xWindow);
+        if (index < 0)
+            return;
+
+        // collect other visible and non-minimized windows of the application
+        var appXWindows = new HashSet<IntPtr>();
+        foreach (var appWindow in this.app.Windows)
+        {
+            if (ReferenceEquals(appWindow, this.window) || !appWindow.IsVisible || appWindow.WindowState == WindowState.Minimized)
+                continue;
+            var appPlatformHandle = appWindow.TryGetPlatformHandle();
+            if (appPlatformHandle is not null && appPlatformHandle.HandleDescriptor == "XID" && appPlatformHandle.Handle != IntPtr.Zero)
+                appXWindows.Add(appPlatformHandle.Handle);
+        }
+
+        // find the highest window of the application below the window, which the window should stay right above
+        var anchorIndex = index - 1;
+        while (anchorIndex >= 0 && !appXWindows.Contains(stackingWindows[anchorIndex]))
+            --anchorIndex;
+
+        // move window by _NET_RESTACK_WINDOW with source indication of pager, which is accepted by window manager even if the application is not active
+        bool isRequestSent;
+        if (anchorIndex >= 0)
+        {
+            // window manager moves window just above sibling only if it is below sibling, so lower it first, also because windows not managed by X11 (Wayland windows, for example) between the window and the sibling are not in the stacking order
+            isRequestSent = X11.SendClientMessageToRoot(X11Display, xWindow, X11RestackWindowAtom, 2, IntPtr.Zero, X11.Below, IntPtr.Zero, IntPtr.Zero)
+                            && X11.SendClientMessageToRoot(X11Display, xWindow, X11RestackWindowAtom, 2, stackingWindows[anchorIndex], X11.Above, IntPtr.Zero, IntPtr.Zero);
+        }
+        else
+        {
+            // without other window of the application, place right below the active window, or at the bottom when the active window is not managed by X11 (Wayland window, for example) and cannot be a sibling
+            var activeXWindows = X11.GetWindowProperty32(X11Display, root, X11ActiveWindowAtom, X11.XA_WINDOW);
+            var activeXWindow = activeXWindows is not null && activeXWindows.Length > 0 ? activeXWindows[0] : IntPtr.Zero;
+            if (activeXWindow == xWindow)
+                return;
+            var activeIndex = activeXWindow != IntPtr.Zero ? Array.IndexOf(stackingWindows, activeXWindow) : -1;
+            if (activeIndex > index)
+                return;
+            isRequestSent = X11.SendClientMessageToRoot(X11Display, xWindow, X11RestackWindowAtom, 2, activeIndex >= 0 ? activeXWindow : IntPtr.Zero, X11.Below, IntPtr.Zero, IntPtr.Zero);
+        }
+
+        // flush requests together so that window manager handles them at once
+        X11.XFlush(X11Display);
+        if (!isRequestSent)
+        {
+            StaticLogger ??= this.app.LoggerFactory.CreateLogger(nameof(WindowApplicationTopmostHelper));
+            StaticLogger.LogWarning("Unable to request window manager to fix z-order of window");
+        }
     }
 
 
@@ -112,6 +226,31 @@ class WindowApplicationTopmostHelper
     }
 
 
+    // Open connection to X server and get atoms if needed.
+    static bool TryOpenX11Display()
+    {
+        // check state
+        if (X11Display != IntPtr.Zero)
+            return true;
+        if (X11DisplayOpeningFailed)
+            return false;
+
+        // open connection
+        var display = X11.XOpenDisplay(IntPtr.Zero);
+        if (display == IntPtr.Zero)
+            return false;
+
+        // get atoms
+        X11ActiveWindowAtom = X11.XInternAtom(display, "_NET_ACTIVE_WINDOW", false);
+        X11ClientListStackingAtom = X11.XInternAtom(display, "_NET_CLIENT_LIST_STACKING", false);
+        X11RestackWindowAtom = X11.XInternAtom(display, "_NET_RESTACK_WINDOW", false);
+        X11StateAboveAtom = X11.XInternAtom(display, "_NET_WM_STATE_ABOVE", false);
+        X11StateAtom = X11.XInternAtom(display, "_NET_WM_STATE", false);
+        X11Display = display;
+        return true;
+    }
+
+
     // Attach to or detach from application, then update topmost state.
     void Update()
     {
@@ -143,8 +282,17 @@ class WindowApplicationTopmostHelper
             this.topmostValueToken = this.window.SetValue(WindowBase.TopmostProperty, this.app.IsActive, BindingPriority.Style);
 
         // fix z-order after leaving topmost while other application is active
-        if (Platform.IsWindows && wasTopmost && !this.window.Topmost && this.window.IsOpened && !this.app.IsActive)
-            this.FixZOrderOnWindows();
+        if (wasTopmost && !this.window.Topmost && this.window.IsOpened && !this.app.IsActive)
+        {
+            if (Platform.IsWindows)
+                this.FixZOrderOnWindows();
+            else if (Platform.IsLinux)
+            {
+                this.fixZOrderOnLinuxAction ??= new ScheduledAction(this.FixZOrderOnLinux);
+                this.fixZOrderOnLinuxRetryCount = 0;
+                this.fixZOrderOnLinuxAction.Reschedule();
+            }
+        }
 
         // restore window minimized while the application was inactive (by showing desktop, for example) without activating it, because restoring other window doesn't restore it
         if (Platform.IsWindows && !wasTopmost && this.window.Topmost && this.window.IsOpened && this.app.IsActive && this.window.WindowState == WindowState.Minimized)
