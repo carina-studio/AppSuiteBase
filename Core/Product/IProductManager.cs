@@ -382,3 +382,48 @@ class MockProductManager(IAppSuiteApplication app) : BaseApplicationObject<IAppS
     /// <returns>Task or waiting.</returns>
     public Task WaitForOnlineProductActivation(string id, CancellationToken cancellationToken = default) => Task.CompletedTask;
 }
+
+
+/// <summary>
+/// Provide extensions for <see cref="IProductManager"/>.
+/// </summary>
+public static class ProductManagerExtensions
+{
+    /// <summary>
+    /// Show related UI to activate given product.
+    /// </summary>
+    /// <param name="productManager">The <see cref="IProductManager"/>.</param>
+    /// <param name="id">ID of product.</param>
+    /// <returns>Task of activating product.</returns>
+    public static Task ActivateProductAsync(this IProductManager productManager, string id) =>
+        productManager.ActivateProductAsync(id, null);
+    
+    
+    /// <summary>
+    /// Deactivate given product and remove current device from the product.
+    /// </summary>
+    /// <param name="productManager">The <see cref="IProductManager"/>.</param>
+    /// <param name="id">ID of product.</param>
+    /// <returns>Task of deactivating product and removing device.</returns>
+    public static Task<bool> DeactivateAndRemoveDeviceAsync(this IProductManager productManager, string id) =>
+        productManager.DeactivateAndRemoveDeviceAsync(id, null);
+    
+    
+    /// <summary>
+    /// Show corresponding dialog to let user manage devices for specific product.
+    /// </summary>
+    /// <param name="productManager">The <see cref="IProductManager"/>.</param>
+    /// <param name="id">ID of the product.</param>
+    /// <returns>Task of showing dialog.</returns>
+    public static Task ManageDevicesAsync(this IProductManager productManager, string id) =>
+        productManager.ManageDevicesAsync(id, null);
+    
+    
+    /// <summary>
+    /// Show UI to purchase given product.
+    /// </summary>
+    /// <param name="productManager">The <see cref="IProductManager"/>.</param>
+    /// <param name="id">ID of product.</param>
+    public static void PurchaseProduct(this IProductManager productManager, string id) =>
+        productManager.PurchaseProduct(id, null);
+}

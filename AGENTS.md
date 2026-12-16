@@ -105,7 +105,7 @@ Shared build configuration lives in `Directory.Build.props`: assembly version, n
 - Each subsystem gets its own subfolder under `Core/` (e.g. `Scripting/`, `Data/`, `UsageData/`).
 - Namespace matches the folder path: `CarinaStudio.AppSuite.<Subfolder>`.
 - Subfolder/namespace names use **noun-first** ordering (e.g. `UsageData`, not `DataUsage`).
-- Companion types for an interface (`Extensions`, enums) go in separate files in the same folder.
+- An `XxxExtensions` class for an interface or abstract class may share its file, placed after it. Other companion types of an interface, such as enums, go in separate files in the same folder.
 - `extension` blocks (C# 14 extension members) are placed **first** in the containing class, before all other members; they are not sorted with other members. Members inside an `extension` block are ordered alphabetically.
 - Inner types are placed **near the top** of the containing type — after the public Avalonia property/event/converter registration fields (if any) and **before** the `// Constants.` data-member group — and ordered **alphabetically** by name among themselves.
 - Data members are grouped near the top of the type in this order: (1) constants under a `// Constants.` header, (2) static fields under a `// Static Fields.` header, (3) instance/private fields under a `// Fields.` header. Each group is ordered **alphabetically** by name (case-insensitive). Headers for empty groups are omitted.
@@ -117,7 +117,7 @@ Shared build configuration lives in `Directory.Build.props`: assembly version, n
 - Subsystem interfaces are named `IXxxManager` and extend `IApplicationObject<IAppSuiteApplication>`.
 - Every public member carries an XML doc comment (`/// <summary>`); use `/// <inheritdoc/>` in implementations.
 - No backend-specific terminology in interface doc comments — implementation details stay in the concrete class.
-- Extension method classes are named `XxxExtensions` and placed in their own file.
+- Extension method classes are named `XxxExtensions`. They are placed in their own file, or after the interface or abstract class they extend.
 
 ### Classes
 - Prefer C# primary constructors for simple classes (e.g. `class Foo(IAppSuiteApplication app) : BaseClass(app), IFoo`).
