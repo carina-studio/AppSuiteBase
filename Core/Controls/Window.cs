@@ -56,6 +56,7 @@ public abstract class Window : CarinaStudio.Controls.ApplicationWindow<IAppSuite
             };
         });
         _ = new WindowApplicationTopmostHelper(this, this.Application);
+        _ = new WindowDialogTaskbarHelper(this);
         this.checkSystemChromeVisibilityAction = new ScheduledAction(() =>
         {
             this.SetAndRaise(IsSystemChromeVisibleInClientAreaProperty, 

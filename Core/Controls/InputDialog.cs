@@ -63,6 +63,7 @@ public abstract class InputDialog : CarinaStudio.Controls.InputDialog<IAppSuiteA
         // ReSharper disable ObjectCreationAsStatement
         new WindowContentFadingHelper(this);
         new WindowApplicationTopmostHelper(this, this.Application);
+        new WindowDialogTaskbarHelper(this);
         // ReSharper restore ObjectCreationAsStatement
 #pragma warning restore CA1806
         this.AddHandler(KeyDownEvent, (_, e) => this.OnPreviewKeyDown(e), Avalonia.Interactivity.RoutingStrategies.Tunnel);

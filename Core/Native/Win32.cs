@@ -38,6 +38,19 @@ static partial class Win32
     }
 
 
+    public enum GA : uint
+    {
+        ROOTOWNER = 3,
+    }
+
+
+    public enum GW : uint
+    {
+        HWNDNEXT = 2,
+        HWNDPREV = 3,
+    }
+
+
     public enum GWL : int
     {
         EXSTYLE = -20,
@@ -109,6 +122,21 @@ static partial class Win32
     }
 
 
+    public enum SW : int
+    {
+        SHOWNOACTIVATE = 4,
+    }
+
+
+    [Flags]
+    public enum SWP : uint
+    {
+        NOACTIVATE = 0x0010,
+        NOMOVE = 0x0002,
+        NOSIZE = 0x0001,
+    }
+
+
     [Flags]
     public enum TBPF : uint
     {
@@ -140,6 +168,13 @@ static partial class Win32
     }
 
 
+    [Flags]
+    public enum WS_EX : int
+    {
+        TOPMOST = 0x00000008,
+    }
+
+
     [DllImport("User32", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern nint CallWindowProc(nint lpPrevWndFunc, nint hWnd, uint Msg, nint wParam, nint lParam);
 
@@ -160,6 +195,18 @@ static partial class Win32
     public static extern int DwmSetWindowAttribute(IntPtr hwnd, DWMWA dwAttribute, in int pvAttribute, uint cbAttribute);
 
 
+    [DllImport("User32", SetLastError = true)]
+    public static extern IntPtr GetAncestor(IntPtr hwnd, GA gaFlags);
+
+
+    [DllImport("User32")]
+    public static extern IntPtr GetForegroundWindow();
+
+
+    [DllImport("User32", SetLastError = true)]
+    public static extern IntPtr GetWindow(IntPtr hWnd, GW uCmd);
+
+
     [DllImport("User32", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern int GetWindowLong(IntPtr hWnd, GWL nIndex);
 
@@ -176,6 +223,20 @@ static partial class Win32
 
     [DllImport("User32", SetLastError = true)]
     public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+
+    [DllImport("User32", SetLastError = true)]
+    public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+
+    [DllImport("User32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool IsIconic(IntPtr hWnd);
+
+
+    [DllImport("User32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool IsWindowVisible(IntPtr hWnd);
 
 
     [DllImport("User32", SetLastError = true)]
@@ -211,7 +272,17 @@ static partial class Win32
 
 
     [DllImport("User32", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, SWP uFlags);
+
+
+    [DllImport("User32", SetLastError = true)]
     public static extern IntPtr SetWinEventHook(EVENT eventMin, EVENT eventMax, IntPtr hmodWinEventProc, IntPtr pfnWinEventProc, uint idProcess, uint idThread, WINEVENT dwFlags);
+
+
+    [DllImport("User32")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool ShowWindow(IntPtr hWnd, SW nCmdShow);
 
 
     [DllImport("User32", SetLastError = true)]

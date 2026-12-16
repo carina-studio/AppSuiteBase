@@ -52,6 +52,7 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
     {
         _ = new WindowContentFadingHelper(this);
         _ = new WindowApplicationTopmostHelper(this, this.Application);
+        _ = new WindowDialogTaskbarHelper(this);
         this.Title = this.Application.Name;
         this.updateButtonTextsAction = new(this.OnUpdateButtonTexts);
     }
