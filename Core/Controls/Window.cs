@@ -19,6 +19,10 @@ public abstract class Window : CarinaStudio.Controls.ApplicationWindow<IAppSuite
     /// </summary>
     public static readonly DirectProperty<Window, Tutorial?> CurrentTutorialProperty = AvaloniaProperty.RegisterDirect<Window, Tutorial?>(nameof(CurrentTutorial), w => w.currentTutorial);
     /// <summary>
+    /// Define <see cref="IsApplicationTopmost"/> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = Dialog.IsApplicationTopmostProperty.AddOwner<Window>();
+    /// <summary>
     /// Property of <see cref="IsSystemChromeVisibleInClientArea"/>.
     /// </summary>
     public static readonly DirectProperty<Window, bool> IsSystemChromeVisibleInClientAreaProperty = AvaloniaProperty.RegisterDirect<Window, bool>(nameof(IsSystemChromeVisibleInClientArea), w => w.isSystemChromeVisibleInClientArea);
@@ -51,6 +55,7 @@ public abstract class Window : CarinaStudio.Controls.ApplicationWindow<IAppSuite
                     this.InvalidateTransparencyLevelHint();
             };
         });
+        _ = new WindowApplicationTopmostHelper(this, this.Application);
         this.checkSystemChromeVisibilityAction = new ScheduledAction(() =>
         {
             this.SetAndRaise(IsSystemChromeVisibleInClientAreaProperty, 
@@ -94,6 +99,19 @@ public abstract class Window : CarinaStudio.Controls.ApplicationWindow<IAppSuite
     /// Invalidate and update <see cref="TopLevel.TransparencyLevelHint"/>.
     /// </summary>
     protected void InvalidateTransparencyLevelHint() => this.updateTransparencyLevelAction.Schedule();
+
+
+    /// <summary>
+    /// Get or set whether the window should stay above other windows of the application while the application is active.
+    /// </summary>
+    /// <remarks>
+    /// The window is kept above windows of other applications only while the application is active. A value of <see cref="Avalonia.Controls.WindowBase.Topmost"/> set explicitly takes precedence over this property.
+    /// </remarks>
+    public bool IsApplicationTopmost
+    {
+        get => this.GetValue(IsApplicationTopmostProperty);
+        set => this.SetValue(IsApplicationTopmostProperty, value);
+    }
 
 
     /// <summary>

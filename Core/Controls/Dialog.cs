@@ -2,7 +2,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
-using CarinaStudio.Configuration;
 using CarinaStudio.Threading;
 using System;
 
@@ -26,6 +25,10 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
     /// </summary>
     public static readonly DirectProperty<Dialog, string?> HelpButtonTextProperty = AvaloniaProperty.RegisterDirect<Dialog, string?>(nameof(HelpButtonText), d => d.helpButtonText);
     /// <summary>
+    /// Define <see cref="IsApplicationTopmost"/> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(IsApplicationTopmost), false);
+    /// <summary>
     /// Define <see cref="OKButtonText"/> property.
     /// </summary>
     public static readonly DirectProperty<Dialog, string?> OKButtonTextProperty = AvaloniaProperty.RegisterDirect<Dialog, string?>(nameof(OKButtonText), d => d.okButtonText);
@@ -48,6 +51,7 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
     protected Dialog()
     {
         _ = new WindowContentFadingHelper(this);
+        _ = new WindowApplicationTopmostHelper(this, this.Application);
         this.Title = this.Application.Name;
         this.updateButtonTextsAction = new(this.OnUpdateButtonTexts);
     }
@@ -95,6 +99,19 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
             this.updateNavigationBarAction ??= new(this.OnUpdateNavigationBar);
             this.updateNavigationBarAction.Schedule(this.navigationBarUpdateDelay);
         }
+    }
+    
+    
+    /// <summary>
+    /// Get or set whether the dialog should stay above other windows of the application while the application is active.
+    /// </summary>
+    /// <remarks>
+    /// The dialog is kept above windows of other applications only while the application is active. A value of <see cref="Avalonia.Controls.WindowBase.Topmost"/> set explicitly takes precedence over this property.
+    /// </remarks>
+    public bool IsApplicationTopmost
+    {
+        get => this.GetValue(IsApplicationTopmostProperty);
+        set => this.SetValue(IsApplicationTopmostProperty, value);
     }
     
     
@@ -154,7 +171,10 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
     /// <inheritdoc/>
     protected override void OnOpened(EventArgs e)
     {
+        // call base
         base.OnOpened(e);
+        
+        // setup icon
         this.Icon ??= this.Application.ApplicationIcon;
     }
 

@@ -244,18 +244,18 @@ public class MessageDialog : CommonDialog<MessageDialogResult>
 	/// <returns>Task to get result of dialog.</returns>
 	protected override async Task<MessageDialogResult> ShowDialogCore(Avalonia.Controls.Window? owner)
 	{
-		var dialog = new MessageDialogImpl()
+		var dialog = new MessageDialogImpl
 		{
 			Buttons = this.buttons,
 			CustomIcon = this.icon == MessageDialogIcon.Custom ? this.customIcon : null,
 			DefaultResult = this.defaultResult,
 			DoNotAskOrShowAgain = this.doNotAskOrShowAgain,
 			Icon = this.icon,
-			Topmost = owner == null || owner.Topmost,
 			WindowStartupLocation = owner != null 
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
 		};
+		this.SetUpTopmost(owner, dialog);
 		using var customCancelTextBindingToken = this.BindValueToDialog(dialog, MessageDialogImpl.CustomCancelTextProperty, this.customCancelText);
 		using var customDoNotAskOrShowAgainTextBindingToken = this.BindValueToDialog(dialog, MessageDialogImpl.CustomDoNotAskOrShowAgainTextProperty, this.customDoNotAskOrShowAgainText);
 		using var customNoTextBindingToken = this.BindValueToDialog(dialog, MessageDialogImpl.CustomNoTextProperty, this.customNoText);

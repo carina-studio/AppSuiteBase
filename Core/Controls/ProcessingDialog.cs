@@ -88,7 +88,7 @@ public class ProcessingDialog : CommonDialog<object?>
             messageBindingToken = this.BindValueToDialog(it, ProcessingDialogImpl.MessageProperty, this.message);
             it.CancellationRequested += this.OnCancellationRequested;
             it.IsCancellable = this.isCancellable;
-            it.Topmost = owner?.Topmost ?? true;
+            this.SetUpTopmost(owner, it);
         });
         try
         {

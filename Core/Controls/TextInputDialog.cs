@@ -115,15 +115,15 @@ public class TextInputDialog : CommonDialog<string?>
     /// <returns>Task to get result.</returns>
     protected override async Task<string?> ShowDialogCore(Avalonia.Controls.Window? owner)
     {
-        var dialog = new TextInputDialogImpl()
+        var dialog = new TextInputDialogImpl
         {
             IsCheckBoxChecked = this.isCheckBoxChecked,
             MaxTextLength = this.maxTextLength,
-            Topmost = owner == null || owner.Topmost,
             WindowStartupLocation = owner != null 
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
         };
+        this.SetUpTopmost(owner, dialog);
         using var checkBoxDescBindingToken = this.BindValueToDialog(dialog, TextInputDialogImpl.CheckBoxDescriptionProperty, this.checkBoxDescription);
         using var checkBoxMessageBindingToken = this.BindValueToDialog(dialog, TextInputDialogImpl.CheckBoxMessageProperty, this.checkBoxMessage);
         using var messageBindingToken = this.BindValueToDialog(dialog, TextInputDialogImpl.MessageProperty, this.message);

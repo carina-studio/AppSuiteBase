@@ -706,15 +706,15 @@ namespace CarinaStudio.AppSuite.Tests
         public async void ShowAppInfoDialog()
         {
             //this.canShowAppInfo.Update(false);
-            _ = this.Application.ShowApplicationInfoDialogAsync(this);
+            _ = this.Application.ShowApplicationInfoDialogAsync();
             //this.canShowAppInfo.Update(true);
         }
 
         public void ShowAppUpdateDialog() =>
-            this.Application.CheckForApplicationUpdateAsync(this, true);
+            this.Application.CheckForApplicationUpdateAsync(true);
         
         public void ShowExternalDependenciesDialog() =>
-            _ = new ExternalDependenciesDialog().ShowDialog(this);
+            _ = new ExternalDependenciesDialog().ShowDialog(null);
 
         public async Task ShowMessageDialog()
         {

@@ -39,15 +39,15 @@ public class ExternalDependenciesDialog : CommonDialog<object?>
     /// <inheritdoc/>
     protected override Task<object?> ShowDialogCore(Avalonia.Controls.Window? owner)
     {
-        var dialog = new ExternalDependenciesDialogImpl()
+        var dialog = new ExternalDependenciesDialogImpl
         {
             FocusedExternalDependency = this.focusedExternalDependency,
-            Topmost = (owner?.Topmost).GetValueOrDefault(),
             WindowStartupLocation = owner != null 
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
         };
-        return owner != null
+        this.SetUpTopmost(owner, dialog);
+        return owner is not null
             ? dialog.ShowDialog<object?>(owner)
             : dialog.ShowDialog<object?>();
     }

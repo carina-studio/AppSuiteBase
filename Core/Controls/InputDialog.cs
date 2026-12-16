@@ -30,6 +30,10 @@ public abstract class InputDialog : CarinaStudio.Controls.InputDialog<IAppSuiteA
     /// </summary>
     public static readonly DirectProperty<InputDialog, string?> HelpButtonTextProperty = AvaloniaProperty.RegisterDirect<InputDialog, string?>(nameof(HelpButtonText), d => d.helpButtonText);
     /// <summary>
+    /// Define <see cref="IsApplicationTopmost"/> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = Dialog.IsApplicationTopmostProperty.AddOwner<InputDialog>();
+    /// <summary>
     /// Define <see cref="OKButtonText"/> property.
     /// </summary>
     public static readonly DirectProperty<InputDialog, string?> OKButtonTextProperty = AvaloniaProperty.RegisterDirect<InputDialog, string?>(nameof(OKButtonText), d => d.okButtonText);
@@ -58,6 +62,7 @@ public abstract class InputDialog : CarinaStudio.Controls.InputDialog<IAppSuiteA
 #pragma warning disable CA1806
         // ReSharper disable ObjectCreationAsStatement
         new WindowContentFadingHelper(this);
+        new WindowApplicationTopmostHelper(this, this.Application);
         // ReSharper restore ObjectCreationAsStatement
 #pragma warning restore CA1806
         this.AddHandler(KeyDownEvent, (_, e) => this.OnPreviewKeyDown(e), Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -119,6 +124,19 @@ public abstract class InputDialog : CarinaStudio.Controls.InputDialog<IAppSuiteA
             this.updateNavigationBarAction ??= new(this.OnUpdateNavigationBar);
             this.updateNavigationBarAction.Schedule(this.navigationBarUpdateDelay);
         }
+    }
+    
+    
+    /// <summary>
+    /// Get or set whether the dialog should stay above other windows of the application while the application is active.
+    /// </summary>
+    /// <remarks>
+    /// The dialog is kept above windows of other applications only while the application is active. A value of <see cref="Avalonia.Controls.WindowBase.Topmost"/> set explicitly takes precedence over this property.
+    /// </remarks>
+    public bool IsApplicationTopmost
+    {
+        get => this.GetValue(IsApplicationTopmostProperty);
+        set => this.SetValue(IsApplicationTopmostProperty, value);
     }
     
     

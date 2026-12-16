@@ -1,4 +1,3 @@
-using CarinaStudio.Configuration;
 using System.Threading.Tasks;
 
 namespace CarinaStudio.AppSuite.Controls;
@@ -16,7 +15,7 @@ public class EnableRunningScriptDialog : CommonDialog<bool>
             return false;
         if (app.Settings.GetValueOrDefault(SettingKeys.EnableRunningScript))
             return true;
-        var result = await new MessageDialog()
+        var result = await new MessageDialog
         {
             Buttons = MessageDialogButtons.OKCancel,
             CustomOKText = app.GetObservableString("Common.Enable"),

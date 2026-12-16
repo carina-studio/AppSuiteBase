@@ -71,15 +71,15 @@ public class SettingsEditorDialog : CommonDialog<object?>
             throw new InvalidOperationException("No Settings instance specified.");
         if (this.settingKeys.IsEmpty())
             return Task.FromResult((object?)null);
-        var dialog = new SettingsEditorDialogImpl()
+        var dialog = new SettingsEditorDialogImpl
         {
             SettingKeys = new HashSet<SettingKey>(this.settingKeys),
             Settings = this.settings,
-            Topmost = (owner?.Topmost).GetValueOrDefault(),
             WindowStartupLocation = owner != null 
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
         };
+        this.SetUpTopmost(owner, dialog);
         return owner != null 
             ? dialog.ShowDialog<object?>(owner)
             : dialog.ShowDialog<object?>();

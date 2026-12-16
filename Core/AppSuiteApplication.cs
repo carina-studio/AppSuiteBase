@@ -1103,13 +1103,6 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     }
 
 
-    /// <summary>
-    /// Check for application update.
-    /// </summary>
-    public void CheckForApplicationUpdate() =>
-		_ = this.CheckForApplicationUpdateAsync(this.LatestActiveMainWindow, true);
-
-
     /// <inheritdoc/>
 	public Task<bool> CheckForApplicationUpdateAsync(Avalonia.Controls.Window? owner, bool forceShowingDialog)
     {
@@ -5004,13 +4997,6 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     }
 
 
-    /// <summary>
-	/// Show application info dialog.
-	/// </summary>
-	public void ShowApplicationInfoDialog() =>
-		_ = this.ShowApplicationInfoDialogAsync(this.LatestActiveMainWindow);
-
-
     /// <inheritdoc/>
     public async Task ShowApplicationInfoDialogAsync(Avalonia.Controls.Window? owner)
     {
@@ -5035,13 +5021,6 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             this.appInfoDialog = null;
         }
     }
-
-
-    /// <summary>
-	/// Show application options dialog.
-	/// </summary>
-	public void ShowApplicationOptionsDialog() =>
-		_ = this.ShowApplicationOptionsDialogAsync(this.LatestActiveMainWindow);
 
 
     /// <inheritdoc/>

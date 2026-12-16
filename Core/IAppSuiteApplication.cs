@@ -120,8 +120,8 @@ public interface IAppSuiteApplication : IAvaloniaApplication
 	/// Check for application update asynchronously.
 	/// </summary>
     /// <param name="owner">Owner window.</param>
-    /// <param name="forceShowingDialog">True to show dialog no matter application update is available or not.</param> 
-    /// <returns>True if application update has been found and update has been started.</returns>     
+    /// <param name="forceShowingDialog">True to show dialog whether or not an application update is available.</param>
+    /// <returns>True if application update has been found and update has been started.</returns>
 	Task<bool> CheckForApplicationUpdateAsync(Window? owner, bool forceShowingDialog);
 
 
@@ -826,6 +826,16 @@ public static class AppSuiteApplicationExtensions
             return false;
         return version.Build >= build;
     }
+    
+    
+    /// <summary>
+    /// Check for application update asynchronously.
+    /// </summary>
+    /// <param name="app">Application.</param>
+    /// <param name="forceShowingDialog">True to show dialog whether or not an application update is available.</param>
+    /// <returns>True if application update has been found and update has been started.</returns>
+    public static Task<bool> CheckForApplicationUpdateAsync(this IAppSuiteApplication app, bool forceShowingDialog) =>
+        app.CheckForApplicationUpdateAsync(null, forceShowingDialog);
 
 
     /// <summary>
@@ -839,4 +849,23 @@ public static class AppSuiteApplicationExtensions
         baseAvaloniaResourceUri ??= new($"avares://{app.Assembly.GetName().Name}");
         return new(baseAvaloniaResourceUri, path);
     }
+    
+    
+    /// <summary>
+    /// Show dialog of application information without specific owner window.
+    /// </summary>
+    /// <param name="app">Application.</param>
+    /// <returns>Task of showing dialog.</returns>
+    public static Task ShowApplicationInfoDialogAsync(this IAppSuiteApplication app) =>
+        app.ShowApplicationInfoDialogAsync(null);
+    
+    
+    /// <summary>
+    /// Show dialog of application options without specific owner window.
+    /// </summary>
+    /// <param name="app">Application.</param>
+    /// <param name="section">Section of options to show.</param>
+    /// <returns>Task of showing dialog.</returns>
+    public static Task ShowApplicationOptionsDialogAsync(this IAppSuiteApplication app, string? section = null) =>
+        app.ShowApplicationOptionsDialogAsync(null, section);
 }
