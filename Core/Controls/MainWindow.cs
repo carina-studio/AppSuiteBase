@@ -78,12 +78,14 @@ public abstract class MainWindow : Window
     
     // Static fields.
     static Task<bool>? AgreementDialogsTask;
+    static Task? AppChangeListTask;
     static DocumentViewerWindow? AppChangeListWindow;
     static Task? AppDataImportResultTask;
     static Task<bool>? AppDataImportTask;
     static readonly SettingKey<int> ConfirmedUsageDataCollectionVersionKey = new("MainWindow.ConfirmedUsageDataCollectionVersion", -1);
     static readonly SettingKey<int> ExtDepDialogShownVersionKey = new("MainWindow.ExternalDependenciesDialogShownVersion", -1);
     static Task? ExternalDependenciesDialogTask;
+    static bool IsAppChangeListClosedWithMainWindow;
     static bool IsNetworkConnForActivatingProVersionNotified;
     static bool IsNotifyingAppUpdateFound;
     static bool IsReactivatingProVersion;
@@ -374,9 +376,7 @@ public abstract class MainWindow : Window
             SecondaryMessage = app.GetObservableString("MainWindow.UsageDataCollection.SecondaryMessage"),
             Title = app.GetObservableString("MainWindow.UsageDataCollection.Title")
         };
-        SharedInitialDialogCloser = dialog.TryCloseDialog;
-        var confirmationResult = await dialog.ShowDialog(null);
-        SharedInitialDialogCloser = null;
+        var confirmationResult = await ShowSharedInitialDialogAsync(dialog, dialog.TryCloseDialog);
 
         // save result
         this.PersistentState.SetValue(ConfirmedUsageDataCollectionVersionKey, udcVersion);
@@ -441,9 +441,7 @@ public abstract class MainWindow : Window
             Message = app.GetObservableString("MainWindow.ImportApplicationData.ConfirmationForFirstLaunch"),
             Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
         };
-        SharedInitialDialogCloser = () => confirmationDialog.TryCloseDialog(MessageDialogResult.No); // closing with the last main window means not importing
-        var confirmationResult = await confirmationDialog.ShowDialog(null);
-        SharedInitialDialogCloser = null;
+        var confirmationResult = await ShowSharedInitialDialogAsync(confirmationDialog, () => confirmationDialog.TryCloseDialog(MessageDialogResult.No)); // closing with the last main window means not importing
         if (confirmationResult != MessageDialogResult.Yes || app.IsShutdownStarted)
             return false;
 
@@ -728,9 +726,12 @@ public abstract class MainWindow : Window
         this.nsWindow = this.nsWindow.DisposeAndReturnNull();
         base.OnClosed(e);
 
-        // close application change list shared by main windows with the last main window, so that the application can shut down
+        // close application change list shared by main windows with the last main window, so that the application can shut down, it is shown again later because it was not closed by user
         if (AppChangeListWindow is { } changeListWindow && !this.Application.MainWindows.Any(it => it != this && it.IsOpened))
+        {
+            IsAppChangeListClosedWithMainWindow = true;
             changeListWindow.Close();
+        }
     }
 
 
@@ -1308,12 +1309,10 @@ public abstract class MainWindow : Window
                     }),
                     Title = app.GetObservableString("Common.UserAgreement"),
                 };
-                SharedInitialDialogCloser = dialog.TryCloseDialog;
-                var result = await dialog.ShowDialog(null);
-                SharedInitialDialogCloser = null;
+                var result = await ShowSharedInitialDialogAsync(dialog, dialog.TryCloseDialog);
                 if (result == AgreementDialogResult.Declined)
                 {
-                    this.Logger.LogWarning("User decline the current User Agreement");
+                    this.Logger.LogWarning("The current User Agreement was declined");
                     app.Shutdown(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
                     return false;
                 }
@@ -1341,12 +1340,10 @@ public abstract class MainWindow : Window
                     }),
                     Title = app.GetObservableString("Common.PrivacyPolicy"),
                 };
-                SharedInitialDialogCloser = dialog.TryCloseDialog;
-                var result = await dialog.ShowDialog(null);
-                SharedInitialDialogCloser = null;
+                var result = await ShowSharedInitialDialogAsync(dialog, dialog.TryCloseDialog);
                 if (result == AgreementDialogResult.Declined)
                 {
-                    this.Logger.LogWarning("User decline the current Privacy Policy");
+                    this.Logger.LogWarning("The current Privacy Policy was declined");
                     app.Shutdown(300); // [Workaround] Prevent crashing on macOS if shutting down immediately after closing dialog.
                     return false;
                 }
@@ -1354,6 +1351,35 @@ public abstract class MainWindow : Window
             app.AgreePrivacyPolicy();
         }
         return true;
+    }
+
+
+    // Show application change list without owner window, and save its version as shown only if it was closed by user.
+    async Task ShowApplicationChangeListAsync(DocumentSource changeList, Version version)
+    {
+        // show change list
+        this.Logger.LogDebug("Show application change list dialog");
+        IsAppChangeListClosedWithMainWindow = false;
+        AppChangeListWindow = new DocumentViewerWindow
+        {
+            DocumentSource = changeList,
+            IsApplicationTopmost = true,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+        };
+        try
+        {
+            await AppChangeListWindow.ShowDialog<object?>();
+        }
+        finally
+        {
+            AppChangeListWindow = null;
+        }
+
+        // save version as shown, unless it was closed with the last main window (restarting main windows or shutting down) so that it is shown again
+        if (IsAppChangeListClosedWithMainWindow)
+            this.Logger.LogWarning("Application change list was closed with the last main window, show it again later");
+        else
+            this.PersistentState.SetValue(LatestAppChangeListShownVersionKey, version.ToString());
     }
 
 
@@ -1374,9 +1400,7 @@ public abstract class MainWindow : Window
             }),
             Title = app.GetObservableString("ApplicationDataImportDirectorySelectionDialog.Title")
         };
-        SharedInitialDialogCloser = dialog.TryCloseDialog;
-        await dialog.ShowDialog(null);
-        SharedInitialDialogCloser = null;
+        await ShowSharedInitialDialogAsync(dialog, dialog.TryCloseDialog);
     }
 
 
@@ -1386,9 +1410,7 @@ public abstract class MainWindow : Window
         this.Logger.LogDebug("Show external dependencies dialog");
         this.PersistentState.SetValue(ExtDepDialogShownVersionKey, this.Application.ExternalDependenciesVersion);
         var dialog = new ExternalDependenciesDialog();
-        SharedInitialDialogCloser = dialog.TryCloseDialog;
-        await dialog.ShowDialog(null);
-        SharedInitialDialogCloser = null;
+        await ShowSharedInitialDialogAsync(dialog, dialog.TryCloseDialog);
     }
 
 
@@ -1463,43 +1485,37 @@ public abstract class MainWindow : Window
                 return;
         }
 
-        // show application change list
-        var changeListShownVersion = this.PersistentState.GetValueOrDefault(LatestAppChangeListShownVersionKey).Let(it =>
+        // show application change list if needed and it is not being shown for another main window, the version is saved after closing it
+        if (AppChangeListTask is null)
         {
-            if (Version.TryParse(it, out var v))
-                return v;
-            return null;
-        });
-        var changeListVersion = app.Assembly.GetName().Version?.Let(it =>
-            new Version(it.Major, it.Minor));
-        if (changeListVersion is not null && changeListVersion > changeListShownVersion)
-        {
-            this.Logger.LogDebug("Show application change list dialog");
-
-            // show change list
-            this.isShowingInitialDialogs = true;
-            var changeList = app.ChangeList;
-            if (changeList is not null)
+            var changeListShownVersion = this.PersistentState.GetValueOrDefault(LatestAppChangeListShownVersionKey).Let(it =>
             {
-                this.PersistentState.SetValue(LatestAppChangeListShownVersionKey, changeListVersion.ToString());
-                AppChangeListWindow = new DocumentViewerWindow
-                {
-                    DocumentSource = changeList,
-                    IsApplicationTopmost = true,
-                    WindowStartupLocation = WindowStartupLocation.CenterScreen,
-                };
-                await AppChangeListWindow.ShowDialog<object?>();
-                AppChangeListWindow = null;
-                this.isShowingInitialDialogs = false;
-                return;
-            }
-            else
+                if (Version.TryParse(it, out var v))
+                    return v;
+                return null;
+            });
+            var changeListVersion = app.Assembly.GetName().Version?.Let(it =>
+                new Version(it.Major, it.Minor));
+            if (changeListVersion is not null && changeListVersion > changeListShownVersion)
             {
-                this.Logger.LogDebug("No application change list to show");
-                this.isShowingInitialDialogs = false;
+                var changeList = app.ChangeList;
+                if (changeList is not null)
+                    AppChangeListTask = this.ShowApplicationChangeListAsync(changeList, changeListVersion);
+                else
+                    this.Logger.LogDebug("No application change list to show");
             }
         }
-        
+
+        // wait for closing application change list, the remaining dialogs are shown on next activation
+        if (AppChangeListTask is not null)
+        {
+            this.isShowingInitialDialogs = true;
+            await AppChangeListTask;
+            AppChangeListTask = null;
+            this.isShowingInitialDialogs = false;
+            return;
+        }
+
         // confirm usage data collection
         if (asApp is not null && asApp.UsageManager is not MockUsageManager)
         {
@@ -1574,6 +1590,21 @@ public abstract class MainWindow : Window
             this.Logger.LogWarning("All initial dialogs closed");
             this.SetAndRaise(AreInitialDialogsClosedProperty, ref this.areInitialDialogsClosed, true);
             this.OnInitialDialogsClosed();
+        }
+    }
+
+
+    // Show initial dialog shared by main windows without owner window, with the closer to be called when the last main window is being closed.
+    static async Task<TResult> ShowSharedInitialDialogAsync<TResult>(CommonDialog<TResult> dialog, Func<bool> closer)
+    {
+        SharedInitialDialogCloser = closer;
+        try
+        {
+            return await dialog.ShowDialog(null);
+        }
+        finally
+        {
+            SharedInitialDialogCloser = null;
         }
     }
     

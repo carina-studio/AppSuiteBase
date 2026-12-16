@@ -5,15 +5,6 @@ namespace CarinaStudio.AppSuite.Native;
 
 static class X11
 {
-    public const int Above = 0;
-    public const int Below = 1;
-    public const int ClientMessage = 33;
-    public const int Success = 0;
-    public static readonly IntPtr XA_ATOM = 4;
-    public static readonly IntPtr XA_WINDOW = 33;
-    public static readonly IntPtr XA_WM_TRANSIENT_FOR = 68;
-
-
     [Flags]
     public enum EventMask : long
     {
@@ -40,28 +31,16 @@ static class X11
     }
 
 
-    [DllImport("libX11.so.6")]
-    public static extern IntPtr XDefaultRootWindow(IntPtr display);
+    // Constants.
+    public const int Above = 0;
+    public const int Below = 1;
+    public const int ClientMessage = 33;
+    public const int Success = 0;
 
 
-    [DllImport("libX11.so.6")]
-    public static extern int XFlush(IntPtr display);
-
-
-    [DllImport("libX11.so.6")]
-    public static extern int XFree(IntPtr data);
-
-
-    [DllImport("libX11.so.6")]
-    public static extern int XGetWindowProperty(IntPtr display, IntPtr w, IntPtr property, IntPtr long_offset, IntPtr long_length, [MarshalAs(UnmanagedType.Bool)] bool delete, IntPtr req_type, out IntPtr actual_type_return, out int actual_format_return, out IntPtr nitems_return, out IntPtr bytes_after_return, out IntPtr prop_return);
-
-
-    [DllImport("libX11.so.6")]
-    public static extern IntPtr XInternAtom(IntPtr display, [MarshalAs(UnmanagedType.LPUTF8Str)] string atom_name, [MarshalAs(UnmanagedType.Bool)] bool only_if_exists);
-
-
-    [DllImport("libX11.so.6")]
-    public static extern IntPtr XOpenDisplay(IntPtr display_name);
+    // Static Fields.
+    public static readonly IntPtr XA_ATOM = 4;
+    public static readonly IntPtr XA_WINDOW = 33;
 
 
     // Get 32-bit format property (array of atoms or windows) of window. Returns null if the property is unavailable.
@@ -119,6 +98,30 @@ static class X11
         }
         return result != 0;
     }
+
+
+    [DllImport("libX11.so.6")]
+    public static extern IntPtr XDefaultRootWindow(IntPtr display);
+
+
+    [DllImport("libX11.so.6")]
+    public static extern int XFlush(IntPtr display);
+
+
+    [DllImport("libX11.so.6")]
+    public static extern int XFree(IntPtr data);
+
+
+    [DllImport("libX11.so.6")]
+    public static extern int XGetWindowProperty(IntPtr display, IntPtr w, IntPtr property, IntPtr long_offset, IntPtr long_length, [MarshalAs(UnmanagedType.Bool)] bool delete, IntPtr req_type, out IntPtr actual_type_return, out int actual_format_return, out IntPtr nitems_return, out IntPtr bytes_after_return, out IntPtr prop_return);
+
+
+    [DllImport("libX11.so.6")]
+    public static extern IntPtr XInternAtom(IntPtr display, [MarshalAs(UnmanagedType.LPUTF8Str)] string atom_name, [MarshalAs(UnmanagedType.Bool)] bool only_if_exists);
+
+
+    [DllImport("libX11.so.6")]
+    public static extern IntPtr XOpenDisplay(IntPtr display_name);
 
 
     [DllImport("libX11.so.6")]
