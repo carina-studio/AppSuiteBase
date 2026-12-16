@@ -83,6 +83,7 @@ public abstract class MainWindow : Window
     static Task<bool>? AppDataImportTask;
     static readonly SettingKey<int> ConfirmedUsageDataCollectionVersionKey = new("MainWindow.ConfirmedUsageDataCollectionVersion", -1);
     static readonly SettingKey<int> ExtDepDialogShownVersionKey = new("MainWindow.ExternalDependenciesDialogShownVersion", -1);
+    static Task? ExternalDependenciesDialogTask;
     static bool IsNetworkConnForActivatingProVersionNotified;
     static bool IsNotifyingAppUpdateFound;
     static bool IsReactivatingProVersion;
@@ -484,6 +485,7 @@ public abstract class MainWindow : Window
         AgreementDialogsTask is { IsCompleted: false }
         || AppDataImportResultTask is { IsCompleted: false }
         || AppDataImportTask is { IsCompleted: false }
+        || ExternalDependenciesDialogTask is { IsCompleted: false }
         || UsageDataCollectionConfirmationTask is { IsCompleted: false };
 
 
@@ -1378,6 +1380,18 @@ public abstract class MainWindow : Window
     }
 
 
+    // Show external dependencies dialog without owner window.
+    async Task ShowExternalDependenciesDialogAsync()
+    {
+        this.Logger.LogDebug("Show external dependencies dialog");
+        this.PersistentState.SetValue(ExtDepDialogShownVersionKey, this.Application.ExternalDependenciesVersion);
+        var dialog = new ExternalDependenciesDialog();
+        SharedInitialDialogCloser = dialog.TryCloseDialog;
+        await dialog.ShowDialog(null);
+        SharedInitialDialogCloser = null;
+    }
+
+
     // Show dialogs which are needed to be shown after showing main window.
     async Task ShowInitialDialogsAsync()
     {
@@ -1517,30 +1531,41 @@ public abstract class MainWindow : Window
             IsNotifyingAppUpdateFound = false;
         }
 
-        // show external dependencies dialog
-        var hasUnavailableExtDep = false;
-        var hasUnavailableRequiredExtDep = false;
-        foreach (var extDep in app.ExternalDependencies)
+        // show external dependencies dialog if needed and it is not being shown for another main window
+        if (ExternalDependenciesDialogTask is null)
         {
-            if (extDep.State != ExternalDependencyState.Available)
+            var hasUnavailableExtDep = false;
+            var hasUnavailableRequiredExtDep = false;
+            foreach (var extDep in app.ExternalDependencies)
             {
-                hasUnavailableExtDep = true;
-                if (extDep.Priority == ExternalDependencyPriority.Required)
-                    hasUnavailableRequiredExtDep = true;
+                if (extDep.State != ExternalDependencyState.Available)
+                {
+                    hasUnavailableExtDep = true;
+                    if (extDep.Priority == ExternalDependencyPriority.Required)
+                        hasUnavailableRequiredExtDep = true;
+                }
+            }
+            if (hasUnavailableRequiredExtDep || this.PersistentState.GetValueOrDefault(ExtDepDialogShownVersionKey) != app.ExternalDependenciesVersion)
+            {
+                if (hasUnavailableExtDep)
+                    ExternalDependenciesDialogTask = this.ShowExternalDependenciesDialogAsync();
+                else
+                    this.PersistentState.SetValue(ExtDepDialogShownVersionKey, app.ExternalDependenciesVersion);
             }
         }
-        if (hasUnavailableRequiredExtDep || this.PersistentState.GetValueOrDefault(ExtDepDialogShownVersionKey) != app.ExternalDependenciesVersion)
+
+        // wait for external dependencies dialog, the shown version is saved before showing it so every main window waits while it is shown
+        if (ExternalDependenciesDialogTask is not null)
         {
-            if (hasUnavailableExtDep)
-            {
-                this.Logger.LogDebug("Show external dependencies dialog");
-                this.PersistentState.SetValue(ExtDepDialogShownVersionKey, app.ExternalDependenciesVersion);
-                this.isShowingInitialDialogs = true;
-                await new ExternalDependenciesDialog().ShowDialog(this);
-                this.isShowingInitialDialogs = false;
+            // wait for closing dialog
+            this.isShowingInitialDialogs = true;
+            await ExternalDependenciesDialogTask;
+            ExternalDependenciesDialogTask = null;
+            this.isShowingInitialDialogs = false;
+
+            // check state again because the window may have been closed or deactivated while showing dialog
+            if (!this.IsOpened || !this.IsActive || this.isClosingScheduled || app.IsShutdownStarted)
                 return;
-            }
-            this.PersistentState.SetValue(ExtDepDialogShownVersionKey, app.ExternalDependenciesVersion);
         }
 
         // all dialogs closed
