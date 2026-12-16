@@ -258,7 +258,6 @@ public class MessageDialog : CommonDialog<MessageDialogResult>
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
 		};
-		this.SetUpTopmost(owner, dialog);
 		using var customCancelTextBindingToken = this.BindValueToDialog(dialog, MessageDialogImpl.CustomCancelTextProperty, this.customCancelText);
 		using var customDoNotAskOrShowAgainTextBindingToken = this.BindValueToDialog(dialog, MessageDialogImpl.CustomDoNotAskOrShowAgainTextProperty, this.customDoNotAskOrShowAgainText);
 		using var customNoTextBindingToken = this.BindValueToDialog(dialog, MessageDialogImpl.CustomNoTextProperty, this.customNoText);

@@ -84,7 +84,6 @@ public class SettingsEditorDialog : CommonDialog<object?>
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
         };
-        this.SetUpTopmost(owner, dialog);
 
         // show dialog, which is kept to be closed by TryCloseDialog()
         this.shownDialog = dialog;

@@ -27,7 +27,7 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
     /// <summary>
     /// Define <see cref="IsApplicationTopmost"/> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(IsApplicationTopmost), false);
+    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = Window.IsApplicationTopmostProperty.AddOwner<Dialog>();
     /// <summary>
     /// Define <see cref="OKButtonText"/> property.
     /// </summary>
@@ -35,6 +35,7 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
     
     
     // Fields.
+    readonly WindowApplicationTopmostHelper applicationTopmostHelper;
     string? cancelButtonText;
     string? helpButtonText;
     int navigationBarUpdateDelay;
@@ -51,7 +52,7 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
     protected Dialog()
     {
         _ = new WindowContentFadingHelper(this);
-        _ = new WindowApplicationTopmostHelper(this, this.Application);
+        this.applicationTopmostHelper = new WindowApplicationTopmostHelper(this, this.Application);
         _ = new WindowDialogTaskbarHelper(this);
         this.Title = this.Application.Name;
         this.updateButtonTextsAction = new(this.OnUpdateButtonTexts);
@@ -177,6 +178,9 @@ public abstract class Dialog : CarinaStudio.Controls.Dialog<IAppSuiteApplication
         
         // setup icon
         this.Icon ??= this.Application.ApplicationIcon;
+        
+        // setup topmost state according to owner
+        this.applicationTopmostHelper.SetUpDialogTopmost();
     }
 
 

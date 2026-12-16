@@ -49,7 +49,7 @@ class WindowApplicationTopmostHelper
         this.window = window;
 
         // attach to window
-        window.GetObservable(Dialog.IsApplicationTopmostProperty).Subscribe(_ => this.Update());
+        window.GetObservable(Window.IsApplicationTopmostProperty).Subscribe(_ => this.Update());
         window.GetObservable(CarinaStudio.Controls.Window.IsOpenedProperty).Subscribe(_ => this.Update());
     }
 
@@ -226,6 +226,31 @@ class WindowApplicationTopmostHelper
     }
 
 
+    // Set up topmost state of dialog according to its owner, unless it is set explicitly.
+    public void SetUpDialogTopmost()
+    {
+        // check state
+        var window = this.window;
+        if (window.IsSet(Window.IsApplicationTopmostProperty) || window.IsSet(WindowBase.TopmostProperty))
+            return;
+
+        // check whether the owner is kept above other windows of application or not
+        var owner = window.Owner;
+        var isAppTopmost = owner switch
+        {
+            null => true,
+            Window or Dialog or InputDialog => owner.GetValue(Window.IsApplicationTopmostProperty),
+            _ => false,
+        };
+
+        // follow the owner
+        if (isAppTopmost)
+            window.SetValue(Window.IsApplicationTopmostProperty, true);
+        else
+            window.Topmost = owner!.Topmost;
+    }
+
+
     // Open connection to X server and get atoms if needed.
     static bool TryOpenX11Display()
     {
@@ -255,7 +280,7 @@ class WindowApplicationTopmostHelper
     void Update()
     {
         // attach to or detach from application
-        var isAttachingToApp = this.window.IsOpened && this.window.GetValue(Dialog.IsApplicationTopmostProperty);
+        var isAttachingToApp = this.window.IsOpened && this.window.GetValue(Window.IsApplicationTopmostProperty);
         if (this.isAttachedToApp != isAttachingToApp)
         {
             if (isAttachingToApp)

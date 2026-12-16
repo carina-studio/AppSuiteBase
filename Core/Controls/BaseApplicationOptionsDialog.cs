@@ -103,10 +103,6 @@ public abstract class BaseApplicationOptionsDialog : InputDialog<IAppSuiteApplic
         this.CanResize = true;
         this.SizeToContent = SizeToContent.Manual;
 
-        // keep above windows of application if there is no owner
-        if (this.Owner is null && !this.IsSet(IsApplicationTopmostProperty))
-            this.IsApplicationTopmost = true;
-
         // update dialog count
         ++OpenedDialogCount;
     }

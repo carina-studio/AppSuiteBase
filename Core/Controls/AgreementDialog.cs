@@ -102,7 +102,6 @@ public class AgreementDialog : CommonDialog<AgreementDialogResult>
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
         };
-        this.SetUpTopmost(owner, dialog);
         using var messageBindingToken = this.BindValueToDialog(dialog, AgreementDialogImpl.MessageProperty, this.message); 
         using var titleBindingToken = this.BindValueToDialog(dialog, Avalonia.Controls.Window.TitleProperty, this.Title ?? Avalonia.Application.Current?.Name); 
 

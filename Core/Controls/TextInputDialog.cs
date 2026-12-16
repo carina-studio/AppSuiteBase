@@ -125,7 +125,6 @@ public class TextInputDialog : CommonDialog<string?>
                 ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                 : Avalonia.Controls.WindowStartupLocation.CenterScreen,
         };
-        this.SetUpTopmost(owner, dialog);
         using var checkBoxDescBindingToken = this.BindValueToDialog(dialog, TextInputDialogImpl.CheckBoxDescriptionProperty, this.checkBoxDescription);
         using var checkBoxMessageBindingToken = this.BindValueToDialog(dialog, TextInputDialogImpl.CheckBoxMessageProperty, this.checkBoxMessage);
         using var messageBindingToken = this.BindValueToDialog(dialog, TextInputDialogImpl.MessageProperty, this.message);

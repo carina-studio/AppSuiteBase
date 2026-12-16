@@ -59,9 +59,6 @@ public class ApplicationInfoDialog : CommonDialog<object?>
             DataContext = this.appInfo,
         };
         
-        // keep dialog above windows of application or above owner
-        this.SetUpTopmost(owner, this.dialog);
-        
         // show dialog
         try
         {

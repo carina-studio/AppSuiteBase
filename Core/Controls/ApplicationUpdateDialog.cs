@@ -120,7 +120,6 @@ namespace CarinaStudio.AppSuite.Controls
                     ? Avalonia.Controls.WindowStartupLocation.CenterOwner
                     : Avalonia.Controls.WindowStartupLocation.CenterScreen,
             };
-            this.SetUpTopmost(owner, this.dialog);
             try
             {
                 var result = await (owner != null 

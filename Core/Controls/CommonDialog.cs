@@ -60,37 +60,6 @@ public abstract class CommonDialog<TResult> : IThreadDependent
     
     
     /// <summary>
-    /// Set up topmost of dialog according to the state of its owner window.
-    /// </summary>
-    /// <param name="owner">Owner window.</param>
-    /// <param name="dialog">Dialog to be set up.</param>
-    protected void SetUpTopmost(Avalonia.Controls.Window? owner, Avalonia.Controls.Window dialog)
-    {
-        var isAppTopmost = owner switch
-        {
-            null => true,
-            Window asOwnerWindow => asOwnerWindow.IsApplicationTopmost,
-            Dialog asOwnerDialog => asOwnerDialog.IsApplicationTopmost,
-            InputDialog asOwnerDialog => asOwnerDialog.IsApplicationTopmost,
-            _ => false,
-        };
-        if (isAppTopmost)
-        {
-            if (dialog is Window asDialogWindow)
-                asDialogWindow.IsApplicationTopmost = true;
-            else if (dialog is Dialog asDialog)
-                asDialog.IsApplicationTopmost = true;
-            else if (dialog is InputDialog asInputDialog)
-                asInputDialog.IsApplicationTopmost = true;
-            else
-                dialog.Topmost = owner?.Topmost ?? true;
-        }
-        else
-            dialog.Topmost = owner!.Topmost;
-    }
-
-
-    /// <summary>
 	/// Show dialog.
 	/// </summary>
 	/// <param name="owner">Owner window.</param>

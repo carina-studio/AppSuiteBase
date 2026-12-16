@@ -32,7 +32,7 @@ public abstract class InputDialog : CarinaStudio.Controls.InputDialog<IAppSuiteA
     /// <summary>
     /// Define <see cref="IsApplicationTopmost"/> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = Dialog.IsApplicationTopmostProperty.AddOwner<InputDialog>();
+    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = Window.IsApplicationTopmostProperty.AddOwner<InputDialog>();
     /// <summary>
     /// Define <see cref="OKButtonText"/> property.
     /// </summary>
@@ -40,6 +40,7 @@ public abstract class InputDialog : CarinaStudio.Controls.InputDialog<IAppSuiteA
     
     
     // Fields.
+    readonly WindowApplicationTopmostHelper applicationTopmostHelper;
     string? cancelButtonText;
     bool canClose = true;
     string? helpButtonText;
@@ -62,7 +63,7 @@ public abstract class InputDialog : CarinaStudio.Controls.InputDialog<IAppSuiteA
 #pragma warning disable CA1806
         // ReSharper disable ObjectCreationAsStatement
         new WindowContentFadingHelper(this);
-        new WindowApplicationTopmostHelper(this, this.Application);
+        this.applicationTopmostHelper = new WindowApplicationTopmostHelper(this, this.Application);
         new WindowDialogTaskbarHelper(this);
         // ReSharper restore ObjectCreationAsStatement
 #pragma warning restore CA1806
@@ -220,8 +221,14 @@ public abstract class InputDialog : CarinaStudio.Controls.InputDialog<IAppSuiteA
     /// <inheritdoc/>
     protected override void OnOpened(EventArgs e)
     {
+        // call base
         base.OnOpened(e);
+
+        // setup icon
         this.Icon ??= this.Application.ApplicationIcon;
+
+        // setup topmost state according to owner
+        this.applicationTopmostHelper.SetUpDialogTopmost();
     }
     
     

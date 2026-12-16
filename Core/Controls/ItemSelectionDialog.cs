@@ -119,7 +119,6 @@ public class ItemSelectionDialog : CommonDialog<IList<object?>>
             messageBindingToken = dialog.BindToResource(ItemSelectionDialogImpl.MessageProperty, "String/ItemSelectionDialog.SelectOneOrMoreItems");
         else
             messageBindingToken = dialog.BindToResource(ItemSelectionDialogImpl.MessageProperty, "String/ItemSelectionDialog.SelectOneItem");
-        this.SetUpTopmost(owner, dialog);
         this.shownDialog = dialog;
         try
         {

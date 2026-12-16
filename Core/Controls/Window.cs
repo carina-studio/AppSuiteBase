@@ -21,7 +21,7 @@ public abstract class Window : CarinaStudio.Controls.ApplicationWindow<IAppSuite
     /// <summary>
     /// Define <see cref="IsApplicationTopmost"/> property.
     /// </summary>
-    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = Dialog.IsApplicationTopmostProperty.AddOwner<Window>();
+    public static readonly StyledProperty<bool> IsApplicationTopmostProperty = AvaloniaProperty.Register<Window, bool>(nameof(IsApplicationTopmost), false);
     /// <summary>
     /// Property of <see cref="IsSystemChromeVisibleInClientArea"/>.
     /// </summary>
