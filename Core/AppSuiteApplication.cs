@@ -656,13 +656,6 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     }
 
 
-    /// <summary>
-	/// Activate Pro version.
-	/// </summary>
-	public void ActivateProVersion() =>
-		_ = this.ActivateProVersionAsync(this.LatestActiveMainWindow);
-
-
     /// <inheritdoc/>
     public async Task ActivateProVersionAsync(Avalonia.Controls.Window? window)
 	{
@@ -1379,14 +1372,6 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
                 throw deactivationTask.Exception?.InnerException ?? new Exception("Error occurred while performing deactivation action.");
         });
     }
-
-
-    /// <summary>
-    /// Deactivate Pro version and remove current device from product.
-    /// </summary>
-    /// <returns>Task of deactivating Pro version.</returns>
-    public Task DeactivateProVersionAndRemoveDeviceAsync() =>
-        this.DeactivateProVersionAndRemoveDeviceAsync(this.LatestActiveMainWindow ?? this.LatestActiveWindow);
 
 
     /// <inheritdoc/>
@@ -4421,15 +4406,8 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     // ReSharper restore UnassignedGetOnlyAutoProperty
 
 
-    /// <summary>
-    /// Start purchasing Pro version.
-    /// </summary>
-    public void PurchaseProVersion() =>
-        this.PurchaseProVersionAsync(this.LatestActiveMainWindow);
-
-
     /// <inheritdoc/>
-    public void PurchaseProVersionAsync(Avalonia.Controls.Window? window)
+    public void PurchaseProVersion(Avalonia.Controls.Window? window)
     {
         this.VerifyAccess();
         var productId = this.ProVersionProductId;

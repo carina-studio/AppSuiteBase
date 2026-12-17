@@ -499,10 +499,10 @@ public interface IAppSuiteApplication : IAvaloniaApplication
 
 
     /// <summary>
-    /// Start purchasing Pro version asynchronously.
+    /// Start purchasing Pro version.
     /// </summary>
     /// <param name="window">Window.</param>
-    void PurchaseProVersionAsync(Window? window);
+    void PurchaseProVersion(Window? window);
 
 
     /// <summary>
@@ -803,12 +803,21 @@ public static class AppSuiteApplicationExtensions
 {
     // Fields.
     static Uri? baseAvaloniaResourceUri;
+    
+    
+    /// <summary>
+    /// Activate Pro version.
+    /// </summary>
+    /// <param name="app">Application.</param>
+    /// <returns>Task of Pro version activation.</returns>
+    public static Task ActivateProVersionAsync(this IAppSuiteApplication app) =>
+        app.ActivateProVersionAsync(null);
 
 
     /// <summary>
     /// Check whether the version of Avalonia is equivalent to or greater than given version or not.
     /// </summary>
-    /// <param name="app"><see cref="IAppSuiteApplication"/>.</param>
+    /// <param name="app">Application.</param>
     /// <param name="major">Major version.</param>
     /// <param name="minor">Minor version.</param>
     /// <param name="build">Build number.</param>
@@ -849,6 +858,23 @@ public static class AppSuiteApplicationExtensions
         baseAvaloniaResourceUri ??= new($"avares://{app.Assembly.GetName().Name}");
         return new(baseAvaloniaResourceUri, path);
     }
+    
+    
+    /// <summary>
+    /// Deactivate Pro version and remove current device from product.
+    /// </summary>
+    /// <param name="app">Application.</param>
+    /// <returns>Task of deactivating Pro version.</returns>
+    public static Task DeactivateProVersionAndRemoveDeviceAsync(this IAppSuiteApplication app) =>
+        app.DeactivateProVersionAndRemoveDeviceAsync(null);
+    
+    
+    /// <summary>
+    /// Start purchasing Pro version.
+    /// </summary>
+    /// <param name="app">Application.</param>
+    public static void PurchaseProVersion(this IAppSuiteApplication app) =>
+        app.PurchaseProVersion(null);
     
     
     /// <summary>

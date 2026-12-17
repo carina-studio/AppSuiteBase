@@ -428,7 +428,7 @@ public class MockAppSuiteApplication : Application, IAppSuiteApplication
 
 
     /// <inheritdoc/>
-    public virtual void PurchaseProVersionAsync(Window? window)
+    public virtual void PurchaseProVersion(Window? window)
     { }
 
 
