@@ -17,7 +17,7 @@ Adding a family means four alphabetically-ordered edits: the backing field, the 
 
 ## Embedded Resources (`Resources/Fonts/`)
 
-48 TTF files covering 12 font families with weight/style variants:
+40 TTF files covering 12 font families with weight/style variants. 24 are in `Resources/Fonts/`; the Inter and Noto files are in `Core/Fonts`, and `BuiltInFonts` exposes them too.
 
 | Family | Type | Notes |
 |---|---|---|
@@ -26,7 +26,9 @@ Adding a family means four alphabetically-ordered edits: the backing field, the 
 | Source Code Pro | Monospace | 6 variants |
 | Roboto | Sans-serif | 6 variants |
 | Inter | Sans-serif | 2 variants |
-| Noto Sans JP / SC / TC | CJK Sans-serif | Japanese / Simplified Chinese / Traditional Chinese |
+| Noto Sans | Sans-serif | 3 variants |
+| Noto Sans JP / SC / TC | CJK Sans-serif | Japanese / Simplified Chinese / Traditional Chinese, 2 variants each |
+| Noto Sans Mono | Monospace | 2 variants |
 | Noto Serif | Serif | 3 variants |
 
 ## Design Note

@@ -59,7 +59,7 @@ dotnet pack Core -c Release -o ./Packages --no-build
 | `Core/` | Main framework library — controls, app lifecycle, view models, scripting, converters |
 | `Core.Tests/` | NUnit unit tests for `Core` |
 | `Tests/` | Full WinExe test application (renders dialogs, wizards, main window) |
-| `Fonts/` | Embedded font assets (Inter, Noto Sans/Serif/SC/TC) |
+| `Fonts/` | Embedded fonts (IBM Plex Mono, Roboto, Roboto Mono, Source Code Pro) and `BuiltInFonts`, which also exposes the Inter and Noto faces embedded in `Core` |
 | `SyntaxHighlighting/` | Syntax highlighting controls and themes |
 | `Packaging/` | CLI packaging/installer tool |
 | `Packaging.Tests/` | Tests for Packaging |
