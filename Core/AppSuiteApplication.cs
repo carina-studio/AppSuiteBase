@@ -359,6 +359,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     const string PersistentStateFileName = "PersistentState.json";
     const int RemainingWindowsCheckingInterval = 5000;
     const string RestartedBySystemArgument = "-restarted-by-system";
+    const int RestoreMinimizedMainWindowsTimeout = 1000;
     const double SelectionBackgroundLightness = 0.48;
     const double SelectionBackgroundLightnessDisabledDark = 0.36;
     const double SelectionBackgroundLightnessDisabledLight = 0.90;
@@ -2240,6 +2241,40 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             }.ShowDialog(activeMainWindow);
             if (result != MessageDialogResult.Yes)
                 return;
+        }
+
+        // [Workaround] Restore minimized main windows before layout on macOS, otherwise activating a minimized main window blocks UI thread until restoring completed and the activations queued by restoring take focus from the active main window later
+        var minimizedMainWindows = Platform.IsMacOS
+            ? mainWindows.Where(it => it.WindowState == WindowState.Minimized).ToArray()
+            : Array.Empty<MainWindow>();
+        if (minimizedMainWindows.IsNotEmpty())
+        {
+            // restore main windows and wait for activation which happens when restoring completed
+            using var cancellationTokenSource = new CancellationTokenSource();
+            cancellationTokenSource.CancelAfter(RestoreMinimizedMainWindowsTimeout);
+            var waitingTasks = new Task[minimizedMainWindows.Length];
+            for (var i = 0; i < minimizedMainWindows.Length; ++i)
+            {
+                var mainWindow = minimizedMainWindows[i];
+                waitingTasks[i] = mainWindow.WaitForPropertyChangeAsync(WindowBase.IsActiveProperty, true, cancellationTokenSource.Token);
+                mainWindow.CancelRestoringWindowState();
+                mainWindow.WindowState = WindowState.Normal;
+            }
+            try
+            {
+                await Task.WhenAll(waitingTasks);
+            }
+            catch (OperationCanceledException)
+            {
+                this.Logger.LogWarning("Timeout waiting for restoring {count} of {total} minimized main window(s)", waitingTasks.Count(it => !it.IsCompletedSuccessfully), minimizedMainWindows.Length);
+            }
+
+            // check state
+            if (this.isShutdownStarted)
+            {
+                this.Logger.LogError("Cannot layout main windows when shutting down");
+                return;
+            }
         }
 
         // layout main windows
