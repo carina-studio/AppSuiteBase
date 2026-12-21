@@ -1506,14 +1506,18 @@ public abstract class MainWindow : Window
             }
         }
 
-        // wait for closing application change list, the remaining dialogs are shown on next activation
+        // wait for closing application change list
         if (AppChangeListTask is not null)
         {
+            // wait for closing change list
             this.isShowingInitialDialogs = true;
             await AppChangeListTask;
             AppChangeListTask = null;
             this.isShowingInitialDialogs = false;
-            return;
+
+            // check state again because the window may have been closed or deactivated while showing change list, the activation which comes with closing it may have been ignored while waiting
+            if (!this.IsOpened || !this.IsActive || this.isClosingScheduled || app.IsShutdownStarted)
+                return;
         }
 
         // confirm usage data collection
