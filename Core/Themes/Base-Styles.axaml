@@ -4864,7 +4864,7 @@
 	</Style>
 	<Style Selector="TextBlock[(controls|ToolbarElement.Role)=TextAfterIcon]">
 		<Setter Property="Margin" Value="{DynamicResource Thickness/Toolbar.TextBlock.Margin.AfterIcon}"/>
-		<Setter Property="VerticalAlignment" Value="Bottom"/>
+		<Setter Property="VerticalAlignment" Value="Center"/>
 	</Style>
 	<Style Selector="TextBlock[(controls|ToolbarElement.Role)=TextAfterIcon]:disabled">
 		<Setter Property="Opacity" Value="{DynamicResource Double/Icon.Opacity.Disabled}"/>
