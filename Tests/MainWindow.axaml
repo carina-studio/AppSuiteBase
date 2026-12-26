@@ -876,6 +876,10 @@
 										<CheckBox Content="Indeternimate" IsChecked="{x:Null}"/>
 										<TextBlock appControls:TextElement.Role="DescriptionBelowCheckBox" Text="Description"/>
 									</StackPanel>
+									<StackPanel Margin="5" VerticalAlignment="Top">
+										<CheckBox Content="中文標題"/>
+										<TextBlock appControls:TextElement.Role="DescriptionBelowCheckBox" Text="中文描述"/>
+									</StackPanel>
 								</WrapPanel>
 
 								<WrapPanel Orientation="Horizontal">
@@ -887,6 +891,10 @@
 									<StackPanel Margin="5" VerticalAlignment="Top">
 										<RadioButton Content="Indeterminate" IsChecked="{x:Null}"/>
 										<TextBlock appControls:TextElement.Role="DescriptionBelowCheckBox" Text="Description"/>
+									</StackPanel>
+									<StackPanel Margin="5" VerticalAlignment="Top">
+										<RadioButton Content="中文標題"/>
+										<TextBlock appControls:TextElement.Role="DescriptionBelowCheckBox" Text="中文描述"/>
 									</StackPanel>
 								</WrapPanel>
 

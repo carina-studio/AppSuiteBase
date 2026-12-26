@@ -472,7 +472,7 @@
 	<sys:Double x:Key="Double/TextBlock.FontSize.DialogItemsGroupHeader">15</sys:Double>
 	<sys:Double x:Key="Double/TextBlock.FontSize.Label">13</sys:Double>
 	<Thickness x:Key="Thickness/TextBlock.Margin.Description">0</Thickness>
-	<Thickness x:Key="Thickness/TextBlock.Margin.Description.BelowCheckBox">28,-6,0,1</Thickness>
+	<Thickness x:Key="Thickness/TextBlock.Margin.Description.BelowCheckBox">28,-2,0,1</Thickness>
 	<Thickness x:Key="Thickness/TextBlock.Margin.Description.BelowInputControl">0,1,0,0</Thickness>
 	<Thickness x:Key="Thickness/TextBlock.Margin.DialogBody">0</Thickness>
 	<Thickness x:Key="Thickness/TextBlock.Margin.DialogItemsGroupHeader">0,0,0,8</Thickness>
