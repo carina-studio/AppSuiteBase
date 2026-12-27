@@ -412,10 +412,10 @@
 						       Classes="Icon"
 						       Grid.Column="1"
 						       UseLayoutRounding="False"
-						       Height="12"
-						       Width="12"
-						       Margin="0,0,10,0"
-						       HorizontalAlignment="Right"
+						       Height="{DynamicResource Double/ComboBox.Chevron.Size}"
+						       Width="{DynamicResource Double/ComboBox.Chevron.Size}"
+						       Margin="{DynamicResource Thickness/ComboBox.Chevron.Margin}"
+						       HorizontalAlignment="Center"
 						       VerticalAlignment="Center">
 							<DrawingImage>
 								<GeometryDrawing Brush="{DynamicResource ComboBoxDropDownGlyphForeground}" Geometry="{DynamicResource Geometry/Icon.DropDown.Down}"/>
@@ -1758,6 +1758,35 @@
 		<Setter Property="MinHeight" Value="{DynamicResource ExpanderMinHeight}" />
 		<Setter Property="Padding" Value="{DynamicResource ExpanderContentPadding}" />
 	</Style>
+	<Style Selector="Expander /template/ Border#ExpanderContent">
+		<Setter Property="Opacity" Value="0"/>
+		<Setter Property="Transitions">
+			<Transitions>
+				<DoubleTransition Property="Opacity" Duration="{StaticResource TimeSpan/Animation}" Easing="{StaticResource Easing/Animation}"/>
+				<TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource TimeSpan/Animation}" Easing="{StaticResource Easing/Animation}"/>
+			</Transitions>
+		</Setter>
+	</Style>
+	<Style Selector="Expander:down /template/ Border#ExpanderContent">
+		<Setter Property="RenderTransform" Value="scaleY(0.75)"/>
+		<Setter Property="RenderTransformOrigin" Value="50%,0%"/>
+	</Style>
+	<Style Selector="Expander:left /template/ Border#ExpanderContent">
+		<Setter Property="RenderTransform" Value="scaleX(0.75)"/>
+		<Setter Property="RenderTransformOrigin" Value="100%,50%"/>
+	</Style>
+	<Style Selector="Expander:right /template/ Border#ExpanderContent">
+		<Setter Property="RenderTransform" Value="scaleX(0.75)"/>
+		<Setter Property="RenderTransformOrigin" Value="0%,50%"/>
+	</Style>
+	<Style Selector="Expander:up /template/ Border#ExpanderContent">
+		<Setter Property="RenderTransform" Value="scaleY(0.75)"/>
+		<Setter Property="RenderTransformOrigin" Value="50%,100%"/>
+	</Style>
+	<Style Selector="Expander:expanded /template/ Border#ExpanderContent">
+		<Setter Property="Opacity" Value="1"/>
+		<Setter Property="RenderTransform" Value="scale(1)"/>
+	</Style>
 	<Style Selector="Expander /template/ ToggleButton#ExpanderHeader">
 		<Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
 		<Setter Property="Padding" Value="{DynamicResource ExpanderHeaderPadding}" />
@@ -2413,6 +2442,10 @@
 	<Style Selector="MenuItem">
 		<Setter Property="CornerRadius" Value="{DynamicResource CornerRadius/MenuItem}"/>
 		<Setter Property="Padding" Value="{DynamicResource Thickness/MenuItem.Padding}"/>
+	</Style>
+	<Style Selector="MenuItem:not(:empty) /template/ Path#PART_ChevronPath">
+		<Setter Property="Height" Value="{DynamicResource Double/MenuItem.Chevron.Height}"/>
+		<Setter Property="Width" Value="{DynamicResource Double/MenuItem.Chevron.Width}"/>
 	</Style>
 	<Style Selector="Menu > MenuItem">
 		<Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}"/>
@@ -3248,8 +3281,8 @@
 	</Style>
 	<Style Selector="SplitButton /template/ PathIcon#DropDownIcon">
 		<Setter Property="Data" Value="{DynamicResource Geometry/Icon.DropDown.Down}"/>
-		<Setter Property="Height" Value="12"/>
-		<Setter Property="Width" Value="12"/>
+		<Setter Property="Height" Value="{DynamicResource Double/SplitButton.Chevron.Size}"/>
+		<Setter Property="Width" Value="{DynamicResource Double/SplitButton.Chevron.Size}"/>
 	</Style>
 	<Style Selector="SplitButton /template/ Button#PART_SecondaryButton">
 		<Setter Property="MinWidth" Value="{DynamicResource SplitButtonSecondaryButtonSize}"/>
@@ -5413,6 +5446,21 @@
 		<Setter Property="CornerRadius" Value="{DynamicResource CornerRadius/TreeViewItem}"/>
 		<Setter Property="Margin" Value="{DynamicResource Thickness/TreeViewItem.Margin}"/>
 		<Setter Property="Padding" Value="{DynamicResource Thickness/TreeViewItem.Padding}"/>
+	</Style>
+	<Style Selector="TreeViewItem /template/ ItemsPresenter#PART_ItemsPresenter">
+		<Setter Property="Opacity" Value="0"/>
+		<Setter Property="RenderTransform" Value="scaleY(0.75)"/>
+		<Setter Property="RenderTransformOrigin" Value="50%,0%"/>
+		<Setter Property="Transitions">
+			<Transitions>
+				<DoubleTransition Property="Opacity" Duration="{StaticResource TimeSpan/Animation}" Easing="{StaticResource Easing/Animation}"/>
+				<TransformOperationsTransition Property="RenderTransform" Duration="{StaticResource TimeSpan/Animation}" Easing="{StaticResource Easing/Animation}"/>
+			</Transitions>
+		</Setter>
+	</Style>
+	<Style Selector="TreeViewItem[IsExpanded=True] /template/ ItemsPresenter#PART_ItemsPresenter">
+		<Setter Property="Opacity" Value="1"/>
+		<Setter Property="RenderTransform" Value="scale(1)"/>
 	</Style>
 	<Style Selector="TreeViewItem /template/ ToggleButton#PART_ExpandCollapseChevron">
 		<Setter Property="Width" Value="{DynamicResource Double/TreeViewItem.Chevron.Width}" />

@@ -52,7 +52,7 @@
 	<!-- Button -->
 	<Thickness x:Key="ButtonPadding">8,4,8,4</Thickness>
 	<CornerRadius x:Key="CornerRadius/Button">8</CornerRadius>
-	<sys:Double x:Key="Double/Button.DropDownIcon.Size">12</sys:Double>
+	<sys:Double x:Key="Double/Button.DropDownIcon.Size">10</sys:Double>
 	<sys:Double x:Key="Double/Button.Icon.Size">14</sys:Double>
 	<Thickness x:Key="Thickness/Button.Border">1</Thickness>
 	<Thickness x:Key="Thickness/Button.DropDownIcon.Margin">8,0,0,0</Thickness>
@@ -71,6 +71,8 @@
 	<Thickness x:Key="ComboBoxDropdownContentMargin">0</Thickness>
 	<Thickness x:Key="ComboBoxPadding">7,6,7,6</Thickness>
 	<sys:Double x:Key="ComboBoxMinHeight">30</sys:Double>
+	<sys:Double x:Key="Double/ComboBox.Chevron.Size">10</sys:Double>
+	<Thickness x:Key="Thickness/ComboBox.Chevron.Margin">6,0,10,0</Thickness> <!-- Left + Right should be: 26 (width of column) - Double/ComboBox.Chevron.Size -->
 
 	<!-- ComboBoxItem -->
 	<CornerRadius x:Key="CornerRadius/ComboBoxItem">8</CornerRadius>
@@ -308,6 +310,8 @@
 
 	<!-- MenuItem -->
 	<CornerRadius x:Key="CornerRadius/MenuItem">8</CornerRadius>
+	<sys:Double x:Key="Double/MenuItem.Chevron.Height">10</sys:Double>
+	<sys:Double x:Key="Double/MenuItem.Chevron.Width">5</sys:Double>
 	<sys:Double x:Key="Double/MenuItem.Icon.Size">14</sys:Double>
 	<Thickness x:Key="Thickness/MenuItem.Padding">12,4,12,4</Thickness>
 
@@ -407,6 +411,7 @@
 	<sys:Double x:Key="SliderVerticalWidth">0</sys:Double>
 	
 	<!-- SplitButton -->
+	<sys:Double x:Key="Double/SplitButton.Chevron.Size">10</sys:Double>
 	<sys:Double x:Key="SplitButtonMinHeight">0</sys:Double>
 	<sys:Double x:Key="SplitButtonPrimaryButtonSize">0</sys:Double>
 	<sys:Double x:Key="SplitButtonSecondaryButtonSize">26</sys:Double>

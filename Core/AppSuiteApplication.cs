@@ -1394,7 +1394,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
 
     // Define extra styles by code.
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields, typeof(PopupRoot))]
-    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields, typeof(TopLevel))]
+    [DynamicDependency(DynamicallyAccessedMemberTypes.PublicFields | DynamicallyAccessedMemberTypes.NonPublicFields | DynamicallyAccessedMemberTypes.NonPublicProperties, typeof(TopLevel))]
     [RequiresUnreferencedCode("Get internal state from Avalonia.")]
     void DefineExtraStyles()
     {
@@ -1535,6 +1535,9 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
         var topLevelInputManagerField = typeof(TopLevel).GetField("_inputManager", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new NotSupportedException();
         if (topLevelInputManagerField.FieldType != typeof(IInputManager))
             throw new NotSupportedException();
+        var topLevelInputRootProperty = typeof(TopLevel).GetProperty("InputRoot", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new NotSupportedException();
+        if (topLevelInputRootProperty.PropertyType != typeof(IInputRoot))
+            throw new NotSupportedException();
         var processRawInputEventProperty = typeof(IInputManager).GetProperty("Process", BindingFlags.Instance | BindingFlags.Public) ?? throw new NotSupportedException();
         if (processRawInputEventProperty.PropertyType != typeof(IObservable<RawInputEventArgs>))
             throw new NotSupportedException();
@@ -1552,11 +1555,12 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
             if (e is not RawPointerEventArgs pointerEventArgs)
                 return;
             var inputRoot = inputRootProperty.GetValue(e);
-            if (!ReferenceEquals(inputRoot, hostWindow))
+            if (!ReferenceEquals(inputRoot, topLevelInputRootProperty.GetValue(hostWindow)))
                 return;
             switch ((RawPointerEventType)rawPointerEventTypeProperty.GetValue(pointerEventArgs)!)
             {
                 case RawPointerEventType.LeftButtonDown:
+                case RawPointerEventType.RightButtonDown:
                 {
                     // get size of shadow
                     if (popup.Child is not { } child || child is not (ContextMenu or Border))
