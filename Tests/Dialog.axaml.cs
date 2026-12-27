@@ -17,6 +17,8 @@ namespace CarinaStudio.AppSuite.Tests
 
         protected override ApplicationOptions OnCreateViewModel() => new();
 
+        protected override Control? OnFindSectionControl(string sectionName) => this.Find<Control>(sectionName);
+
         private void InitializeComponent()
         {
             AvaloniaXamlLoader.Load(this);

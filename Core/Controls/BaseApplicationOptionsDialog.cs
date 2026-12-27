@@ -1,7 +1,10 @@
 ﻿using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using CarinaStudio.AppSuite.ViewModels;
 using CarinaStudio.Controls;
+using CarinaStudio.Threading;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Threading;
@@ -68,6 +71,13 @@ public abstract class BaseApplicationOptionsDialog : InputDialog<IAppSuiteApplic
     }
 
 
+    /// <summary>
+    /// Get or set name of the section to scroll to and highlight when the dialog is opened.
+    /// </summary>
+    /// <remarks>The dialog shows its content from the top if the value is Null or empty.</remarks>
+    public string? InitialFocusedSectionName { get; set; }
+
+
     /// <inheritdoc/>
     protected override void OnClosed(EventArgs e)
     {
@@ -83,6 +93,15 @@ public abstract class BaseApplicationOptionsDialog : InputDialog<IAppSuiteApplic
     /// </summary>
     /// <returns>View-model of dialog.</returns>
     protected abstract ApplicationOptions OnCreateViewModel();
+
+
+    /// <summary>
+    /// Called to find the control which represents the given section.
+    /// </summary>
+    /// <param name="sectionName">Name of section.</param>
+    /// <returns>Control which represents the section, or Null if the section cannot be found.</returns>
+    /// <remarks>The control should be placed inside a <see cref="ScrollViewer"/>.</remarks>
+    protected abstract Control? OnFindSectionControl(string sectionName);
 
 
     /// <inheritdoc/>
@@ -105,6 +124,9 @@ public abstract class BaseApplicationOptionsDialog : InputDialog<IAppSuiteApplic
 
         // update dialog count
         ++OpenedDialogCount;
+
+        // scroll to initial section
+        this.ScrollToSection(this.InitialFocusedSectionName, false);
     }
 
 
@@ -121,6 +143,41 @@ public abstract class BaseApplicationOptionsDialog : InputDialog<IAppSuiteApplic
             else
                 this.BindToResource(WidthProperty, "Double/ApplicationOptionsDialog.Width");
         }
+    }
+
+
+    /// <summary>
+    /// Scroll to given section and highlight it.
+    /// </summary>
+    /// <param name="sectionName">Name of section to scroll to.</param>
+    /// <param name="smoothScrollTo">True to scroll to the section smoothly.</param>
+    /// <remarks>The method does nothing if the name is Null or empty, or the section cannot be found.</remarks>
+    public void ScrollToSection(string? sectionName, bool smoothScrollTo)
+    {
+        // check state
+        this.VerifyAccess();
+        if (string.IsNullOrEmpty(sectionName))
+            return;
+
+        // find control of section
+        var control = this.OnFindSectionControl(sectionName);
+        if (control is null)
+        {
+            this.Logger.LogWarning("Cannot find section '{name}' to scroll to", sectionName);
+            return;
+        }
+
+        // scroll to section, then highlight it once it is in view
+        this.SynchronizationContext.Post(() =>
+        {
+            var scrollViewer = control.FindAncestorOfType<ScrollViewer>();
+            if (scrollViewer is null)
+                return;
+            if (smoothScrollTo && scrollViewer.SmoothScrollIntoView(control, onCompleted: () => this.AnimateItem(control)))
+                return;
+            scrollViewer.ScrollIntoView(control, true);
+            this.AnimateItem(control);
+        });
     }
 
 

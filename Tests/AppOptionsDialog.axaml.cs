@@ -18,5 +18,7 @@ namespace CarinaStudio.AppSuite.Tests
         }
 
         protected override ApplicationOptions OnCreateViewModel() => new ApplicationOptions();
+
+        protected override Control? OnFindSectionControl(string sectionName) => this.Find<Control>(sectionName);
     }
 }
