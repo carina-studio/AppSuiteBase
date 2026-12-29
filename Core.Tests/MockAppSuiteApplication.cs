@@ -399,6 +399,10 @@ public class MockAppSuiteApplication : Application, IAppSuiteApplication
 
 
     /// <inheritdoc/>
+    public virtual ApplicationPackageType PackageType => ApplicationPackageType.Unknown;
+
+
+    /// <inheritdoc/>
     public virtual void PerformGC(GCCollectionMode collectionMode)
     { }
 

@@ -127,8 +127,10 @@
 
 	<!-- ApplicationUpdater -->
 	<sys:String x:Key="String/ApplicationUpdater.DownloadingAutoUpdater">正在下载并自动更新组件 ({0})…</sys:String>
+	<sys:String x:Key="String/ApplicationUpdater.DownloadingUpdatePackage">正在下载更新包 ({0})…</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.FailedToPrepareForUpdate">自动升级准备失败。</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.FailedToStartAutoUpdater">无法启动自动更新组件。</sys:String>
+	<sys:String x:Key="String/ApplicationUpdater.FailedToStartInstaller">无法启动安装程序。</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.PreparingForUpdate">正在准备更新…</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.ReleasePage">新版本中的变更</sys:String>
 

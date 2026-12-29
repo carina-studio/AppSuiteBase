@@ -13,6 +13,7 @@ using CarinaStudio.Windows.Input;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -27,7 +28,62 @@ namespace CarinaStudio.AppSuite.ViewModels;
 /// </summary>
 public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 {
+	// Installer which only moves the verified package into the target directory, so that it can be passed to installer or package manager later.
+	class PackageFileInstaller(IAppSuiteApplication app, IPackageResolver packageResolver) : BasePackageInstaller(app)
+	{
+		// Check whether the package file can be installed by the way the application was installed or not.
+		bool IsSupportedPackageFile(string fileName)
+		{
+			var extension = Path.GetExtension(fileName).ToLowerInvariant();
+			return app.PackageType switch
+			{
+				ApplicationPackageType.Deb => extension == ".deb",
+				ApplicationPackageType.Rpm => extension == ".rpm",
+				ApplicationPackageType.WindowsInstaller => extension is ".exe" or ".msi",
+				_ => false,
+			};
+		}
+
+		// Path of the package file in the target directory.
+		public string? MovedPackageFilePath { get; private set; }
+
+		/// <inheritdoc/>
+		protected override async Task PerformOperationAsync(CancellationToken cancellationToken)
+		{
+			// make sure that the package has been verified, because it will be installed with administrator permission
+			if (string.IsNullOrEmpty(packageResolver.SHA256) && string.IsNullOrEmpty(packageResolver.SHA512))
+				throw new InvalidOperationException("Neither SHA256 nor SHA512 of update package is specified.");
+
+			// check type of package
+			var fileName = Path.GetFileName(packageResolver.PackageUri.AsNonNull().LocalPath);
+			if (!this.IsSupportedPackageFile(fileName))
+				throw new NotSupportedException($"Update package '{fileName}' is not supported by package type {app.PackageType}.");
+
+			// move package
+			var filePath = Path.Combine(this.TargetDirectoryPath.AsNonNull(), fileName);
+			await Task.Run(() =>
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				if (!this.OnInstallingFile(filePath))
+					throw new OperationCanceledException();
+				this.ReportInstalledFilePath(filePath);
+				System.IO.File.Move(this.PackageFileName.AsNonNull(), filePath, true);
+			}, cancellationToken);
+			this.MovedPackageFilePath = filePath;
+		}
+	}
+
+
 	// Constants.
+	// Arguments: process ID of application, directory of package, path to executable of application, command to install package.
+	const string InstallPackageOnLinuxScript = "trap '' HUP; " +
+		"pid=\"$1\"; dir=\"$2\"; exe=\"$3\"; shift 3; " +
+		"while kill -0 \"$pid\" 2>/dev/null; do sleep 0.5; done; " +
+		"\"$@\"; " +
+		"rm -rf \"$dir\"; " +
+		$"exec \"$exe\" {AppSuiteApplication.RestoreMainWindowsArgument}";
+	const string TempUpdatePackageDirNamePrefix = "UpdatePackage-Temp-";
+	const int Win32ErrorCancelled = 1223; // ERROR_CANCELLED
 	static readonly string TempAutoUpdaterDirName = $"AutoUpdater-Temp-{Environment.ProcessId}";
 
 
@@ -58,6 +114,7 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 	readonly MutableObservableBoolean canCheckForUpdate = new(true);
 	readonly MutableObservableBoolean canStartUpdating = new();
 	Uri? packageManifestUri;
+	Updater? packageUpdater;
 	CancellationTokenSource? updatePreparationCancellationTokenSource;
 
 
@@ -97,6 +154,7 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 		// cancel
 		this.updatePreparationCancellationTokenSource?.Cancel();
 		this.auUpdater?.Cancel();
+		this.packageUpdater?.Cancel();
 	}
 
 
@@ -135,6 +193,30 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 	public ICommand CheckForUpdateCommand { get; }
 
 
+	// Complete update preparation. Return True if preparation was succeeded.
+	bool CompleteUpdatePreparation(UpdaterState state)
+	{
+		// update state
+		this.SetValue(IsPreparingForUpdateProp, false);
+		this.canStartUpdating.Update(!this.IsCheckingForUpdate);
+		this.RefreshMessages();
+
+		// check state
+		switch (state)
+		{
+			case UpdaterState.Succeeded:
+				return true;
+			case UpdaterState.Cancelled:
+				this.Logger.LogWarning("Update preparation was cancelled");
+				return false;
+			default:
+				this.Logger.LogError("Update preparation was failed");
+				this.ErrorMessageGenerated?.Invoke(this, new MessageEventArgs(this.Application.GetStringNonNull("ApplicationUpdater.FailedToPrepareForUpdate")));
+				return false;
+		}
+	}
+
+
 	/// <summary>
 	/// Dispose the instance.
 	/// </summary>
@@ -143,9 +225,69 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 	{
 		// cancel updating
 		this.auUpdater?.Dispose();
+		this.packageUpdater?.Dispose();
 
 		// call base
 		base.Dispose(disposing);
+	}
+
+
+	// Download the package of application and place it into given directory.
+	async Task<UpdaterState> DownloadPackageAsync(IPackageResolver packageResolver, IPackageInstaller packageInstaller, string packageDirectory)
+	{
+		// prepare updater
+		var completionSource = new TaskCompletionSource<UpdaterState>(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var updater = new Updater(this.Application).Setup(it =>
+		{
+			it.ApplicationDirectoryPath = packageDirectory;
+			it.PackageInstaller = packageInstaller;
+			it.PackageResolver = packageResolver;
+		});
+		updater.PropertyChanged += (_, e) =>
+		{
+			// complete
+			if (e.PropertyName == nameof(Updater.State)
+				&& updater.State is UpdaterState.Cancelled or UpdaterState.Disposed or UpdaterState.Failed or UpdaterState.Succeeded)
+			{
+				completionSource.TrySetResult(updater.State);
+			}
+			if (this.IsDisposed)
+				return;
+
+			// report progress
+			switch (e.PropertyName)
+			{
+				case nameof(Updater.DownloadedPackageSize):
+				case nameof(Updater.PackageSize):
+				case nameof(Updater.State):
+					this.RefreshMessages();
+					break;
+				case nameof(Updater.Progress):
+					if (this.IsPreparingForUpdate)
+						this.SetValue(UpdatePreparationProgressPercentageProp, updater.Progress * 100);
+					break;
+			}
+		};
+
+		// download
+		this.packageUpdater = updater;
+		try
+		{
+			this.Logger.LogWarning("Start downloading update package to '{packageDirectory}'", packageDirectory);
+			if (!updater.Start())
+			{
+				this.Logger.LogError("Failed to start downloading update package");
+				return UpdaterState.Failed;
+			}
+			var state = await completionSource.Task;
+			if (state == UpdaterState.Failed)
+				this.Logger.LogError(updater.Exception, "Failed to download update package");
+			return state;
+		}
+		finally
+		{
+			this.packageUpdater = null;
+		}
 	}
 
 
@@ -153,6 +295,54 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 	/// Raised when error message generated.
 	/// </summary>
 	public event EventHandler<MessageEventArgs>? ErrorMessageGenerated;
+
+
+	// Find the command to install package. Return empty command if package can be opened directly, or Null if installing package is unsupported.
+	string[]? FindPackageInstallationCommand()
+	{
+		// find executable in system directories only because it will be run with administrator permission
+		static string? FindSystemExecutable(string name)
+		{
+			foreach (var directory in new[] { "/usr/bin", "/bin" })
+			{
+				var path = Path.Combine(directory, name);
+				if (System.IO.File.Exists(path))
+					return path;
+			}
+			return null;
+		}
+
+		// open package directly on Windows
+		var packageType = this.Application.PackageType;
+		if (Platform.IsWindows)
+			return packageType == ApplicationPackageType.WindowsInstaller ? [] : null;
+		if (!Platform.IsLinux)
+			return null;
+
+		// find command to get administrator permission
+		if (FindSystemExecutable("pkexec") is not { } pkexecPath)
+		{
+			this.Logger.LogError("Unable to find pkexec to install update package");
+			return null;
+		}
+
+		// find package manager
+		switch (packageType)
+		{
+			case ApplicationPackageType.Deb:
+				if (FindSystemExecutable("apt-get") is { } aptGetPath)
+					return [pkexecPath, aptGetPath, "install", "-y"];
+				break;
+			case ApplicationPackageType.Rpm:
+				if (FindSystemExecutable("dnf") is { } dnfPath)
+					return [pkexecPath, dnfPath, "install", "-y"];
+				if (FindSystemExecutable("zypper") is { } zypperPath)
+					return [pkexecPath, zypperPath, "--non-interactive", "install", "--allow-unsigned-rpm"];
+				break;
+		}
+		this.Logger.LogError("Unable to find package manager to install update package with type {type}", packageType);
+		return null;
+	}
 
 
 	// Get the effective URI of auto-updater package manifest, applying the debug-mode override when available.
@@ -212,6 +402,49 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 	/// Check whether value of <see cref="UpdatePreparationProgressPercentage"/> is available or not.
 	/// </summary>
 	public bool IsUpdatePreparationProgressAvailable => this.GetValue(IsUpdatePreparationProgressAvailableProp);
+
+
+	// Launch installer or package manager to install the package. Return False if it was cancelled by user.
+	Task<bool> LaunchPackageInstallationAsync(string[] installationCommand, string packageFilePath) => Task.Run(() =>
+	{
+		// open package directly
+		var packageDirectory = Path.GetDirectoryName(packageFilePath).AsNonNull();
+		if (Platform.IsWindows)
+		{
+			this.Logger.LogWarning("Open update package '{path}'", packageFilePath);
+			try
+			{
+				using var process = Process.Start(new ProcessStartInfo
+				{
+					FileName = packageFilePath,
+					UseShellExecute = true,
+					WorkingDirectory = packageDirectory, // prevent keeping installation directory in use
+				});
+				return true;
+			}
+			catch (Win32Exception ex) when (ex.NativeErrorCode == Win32ErrorCancelled)
+			{
+				this.Logger.LogWarning("Opening update package was cancelled by user");
+				return false;
+			}
+		}
+
+		// install package by package manager after closing application
+		this.Logger.LogWarning("Install update package '{path}' by '{command}'", packageFilePath, string.Join(' ', installationCommand));
+		using var shellProcess = Process.Start(new ProcessStartInfo("/bin/sh").Also(it =>
+		{
+			it.ArgumentList.Add("-c");
+			it.ArgumentList.Add(InstallPackageOnLinuxScript);
+			it.ArgumentList.Add("sh");
+			it.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+			it.ArgumentList.Add(packageDirectory);
+			it.ArgumentList.Add(Environment.ProcessPath.AsNonNull());
+			foreach (var arg in installationCommand)
+				it.ArgumentList.Add(arg);
+			it.ArgumentList.Add(packageFilePath);
+		}));
+		return true;
+	});
 
 
 	/// <summary>
@@ -372,24 +605,9 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 			this.auUpdater = null;
 		});
 
-		// update state
-		this.SetValue(IsPreparingForUpdateProp, false);
-		this.canStartUpdating.Update(!this.IsCheckingForUpdate);
-		this.RefreshMessages();
-
-		// check state
-		switch (state)
-		{
-			case UpdaterState.Succeeded:
-				break;
-			case UpdaterState.Cancelled:
-				this.Logger.LogWarning("Update preparation was cancelled");
-				return;
-			default:
-				this.Logger.LogError("Update preparation was failed");
-				this.ErrorMessageGenerated?.Invoke(this, new MessageEventArgs(this.Application.GetStringNonNull("ApplicationUpdater.FailedToPrepareForUpdate")));
-				return;
-		}
+		// complete preparation
+		if (!this.CompleteUpdatePreparation(state))
+			return;
 
 		// prepare auto updater
 		var autoUpdaterPath = autoUpdaterDirectory.Let(it =>
@@ -443,7 +661,7 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 				// get screen scale factor
 				var screenScaleFactor = 0.0;
 				if (Platform.IsLinux)
-					double.TryParse(Environment.GetEnvironmentVariable("AVALONIA_GLOBAL_SCALE_FACTOR"), out screenScaleFactor);
+					double.TryParse(Environment.GetEnvironmentVariable("AVALONIA_GLOBAL_SCALE_FACTOR"), CultureInfo.InvariantCulture, out screenScaleFactor);
 
 				// get application directory
 				var appDirectory = Global.Run(() =>
@@ -473,7 +691,7 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 				if (accentColor.A > 0)
 					argsBuilder.AppendFormat(" -accent-color #{0:x2}{1:x2}{2:x2}{3:x2}", accentColor.A, accentColor.R, accentColor.G, accentColor.B);
 				if (double.IsFinite(screenScaleFactor) && screenScaleFactor > 0.0)
-					argsBuilder.AppendFormat(" -screen-scale-factor {0:F2}", screenScaleFactor);
+					argsBuilder.AppendFormat(CultureInfo.InvariantCulture, " -screen-scale-factor {0:F2}", screenScaleFactor);
 				if (this.Application.IsDebugMode)
 					argsBuilder.Append(" -debug-mode");
 				if (Platform.IsMacOS)
@@ -507,13 +725,17 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 			return;
 		if (this.IsPreparingForUpdate)
 		{
-			if (this.auUpdater?.State == UpdaterState.DownloadingPackage)
+			var updater = this.packageUpdater ?? this.auUpdater;
+			if (updater?.State == UpdaterState.DownloadingPackage)
 			{
-				var downloadedSizeString = this.auUpdater.DownloadedPackageSize.ToFileSizeString();
-				var packageSize = this.auUpdater.PackageSize.GetValueOrDefault();
+				var messageKey = this.packageUpdater is not null
+					? "ApplicationUpdater.DownloadingUpdatePackage"
+					: "ApplicationUpdater.DownloadingAutoUpdater";
+				var downloadedSizeString = updater.DownloadedPackageSize.ToFileSizeString();
+				var packageSize = updater.PackageSize.GetValueOrDefault();
 				this.SetValue(UpdatePreparationMessageProp, packageSize > 0 
-					? this.Application.GetFormattedString("ApplicationUpdater.DownloadingAutoUpdater", $"{downloadedSizeString} / {packageSize.ToFileSizeString()}") 
-					: this.Application.GetFormattedString("ApplicationUpdater.DownloadingAutoUpdater", downloadedSizeString));
+					? this.Application.GetFormattedString(messageKey, $"{downloadedSizeString} / {packageSize.ToFileSizeString()}") 
+					: this.Application.GetFormattedString(messageKey, downloadedSizeString));
 			}
 			else
 				this.SetValue(UpdatePreparationMessageProp, this.Application.GetString("ApplicationUpdater.PreparingForUpdate"));
@@ -592,6 +814,13 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 
 		// update message
 		this.RefreshMessages();
+
+		// update by installer or package manager
+		if (this.Application.InstallationMode == ApplicationInstallationMode.PackageManager)
+		{
+			await this.StartUpdatingByPackageAsync(this.packageManifestUri);
+			return;
+		}
 
 		// find local version of auto updater
 		var localAuVersion = await Task.Run(() =>
@@ -727,6 +956,113 @@ public class ApplicationUpdater : ViewModel<IAppSuiteApplication>
 			this.Logger.LogError("Failed to start downloading auto updater");
 			await this.OnUpdatePreparationCompletedAsync(UpdaterState.Failed, "", auPackageResolver.PackageVersion);
 		}
+	}
+
+
+	// Download the package of application and start updating by launching installer or package manager.
+	async Task StartUpdatingByPackageAsync(Uri packageManifestUri)
+	{
+		// find command to install package
+		var cancellationTokenSource = new CancellationTokenSource();
+		this.updatePreparationCancellationTokenSource = cancellationTokenSource;
+		var installationCommand = await Task.Run(this.FindPackageInstallationCommand);
+		if (this.IsDisposed)
+			return;
+		if (installationCommand is null)
+		{
+			this.Logger.LogError("Installing update package with type {type} is unsupported", this.Application.PackageType);
+			this.CompleteUpdatePreparation(UpdaterState.Failed);
+			return;
+		}
+
+		// create directory to place package, the package left by previous updating is no longer needed
+		var packageDirectory = Path.Combine(this.Application.RootPrivateDirectoryPath, $"{TempUpdatePackageDirNamePrefix}{Environment.ProcessId}");
+		var isPackageDirectoryCreated = await Task.Run(() =>
+		{
+			try
+			{
+				foreach (var path in System.IO.Directory.EnumerateDirectories(this.Application.RootPrivateDirectoryPath, $"{TempUpdatePackageDirNamePrefix}*"))
+				{
+					this.Logger.LogDebug("Delete update package directory '{path}'", path);
+					try
+					{
+						System.IO.Directory.Delete(path, true);
+					}
+					catch (Exception ex)
+					{
+						this.Logger.LogWarning(ex, "Failed to delete update package directory '{path}'", path);
+					}
+				}
+				System.IO.Directory.CreateDirectory(packageDirectory);
+				return true;
+			}
+			catch (Exception ex)
+			{
+				this.Logger.LogError(ex, "Failed to create update package directory '{path}'", packageDirectory);
+				return false;
+			}
+		});
+		void DeletePackageDirectory() =>
+			Global.RunWithoutErrorAsync(() => System.IO.Directory.Delete(packageDirectory, true));
+		if (this.IsDisposed)
+		{
+			DeletePackageDirectory();
+			return;
+		}
+		if (!isPackageDirectoryCreated || cancellationTokenSource.IsCancellationRequested)
+		{
+			DeletePackageDirectory();
+			this.CompleteUpdatePreparation(isPackageDirectoryCreated ? UpdaterState.Cancelled : UpdaterState.Failed);
+			return;
+		}
+
+		// download and verify package
+		using var packageResolver = new JsonPackageResolver(this.Application, null).Setup(it =>
+			it.Source = new WebRequestStreamProvider(packageManifestUri));
+		using var packageInstaller = new PackageFileInstaller(this.Application, packageResolver);
+		var state = await this.DownloadPackageAsync(packageResolver, packageInstaller, packageDirectory);
+		if (this.IsDisposed)
+		{
+			DeletePackageDirectory();
+			return;
+		}
+		if (state == UpdaterState.Succeeded && cancellationTokenSource.IsCancellationRequested)
+			state = UpdaterState.Cancelled;
+		if (!this.CompleteUpdatePreparation(state))
+		{
+			DeletePackageDirectory();
+			return;
+		}
+
+		// launch installer or package manager
+		this.canStartUpdating.Update(false);
+		try
+		{
+			var isLaunched = await this.LaunchPackageInstallationAsync(installationCommand, packageInstaller.MovedPackageFilePath.AsNonNull());
+			if (this.IsDisposed)
+				return;
+			if (!isLaunched)
+			{
+				DeletePackageDirectory();
+				this.canStartUpdating.Update(!this.IsCheckingForUpdate);
+				return;
+			}
+		}
+		catch (Exception ex)
+		{
+			this.Logger.LogError(ex, "Unable to launch installer or package manager");
+			DeletePackageDirectory();
+			if (!this.IsDisposed)
+			{
+				this.canStartUpdating.Update(!this.IsCheckingForUpdate);
+				this.ErrorMessageGenerated?.Invoke(this, new MessageEventArgs(this.Application.GetStringNonNull("ApplicationUpdater.FailedToStartInstaller")));
+			}
+			return;
+		}
+
+		// shutdown
+		this.Logger.LogWarning("Need to shutdown to continue updating");
+		this.SetValue(IsShutdownNeededToContinueUpdateProp, true);
 	}
 
 

@@ -269,7 +269,7 @@ public interface IAppSuiteApplication : IAvaloniaApplication
     /// <summary>
     /// Check whether checking and applying application update is supported or not.
     /// </summary>
-    /// <remarks>It is not supported when the application is installed and managed by package manager, or no package manifest URI is specified.</remarks>
+    /// <remarks>It is not supported when the application is installed and managed by package manager with unknown <see cref="PackageType"/>, or no package manifest URI is specified.</remarks>
     bool IsApplicationUpdateSupported { get; }
     
     
@@ -457,6 +457,14 @@ public interface IAppSuiteApplication : IAvaloniaApplication
     /// Get URIs of application package manifest.
     /// </summary>
     IEnumerable<Uri> PackageManifestUris { get; }
+
+
+    /// <summary>
+    /// Get type of package which the application was installed from.
+    /// </summary>
+    /// <remarks>The value is meaningful only when <see cref="InstallationMode"/> is <see cref="ApplicationInstallationMode.PackageManager"/>.</remarks>
+    [ThreadSafe]
+    ApplicationPackageType PackageType { get; }
 
 
     /// <summary>

@@ -7,7 +7,6 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
@@ -381,6 +380,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     static bool? AppDataImportResult;
     static string? AppDataDirectoryPath;
     static ApplicationInstallationMode AppInstallationMode = ApplicationInstallationMode.Default;
+    static ApplicationPackageType AppPackageType = ApplicationPackageType.Unknown;
     static readonly SettingKey<string> AppVersionKey = new("ApplicationVersion", "");
     static ArgumentsParser? ArgsParser;
     [ThreadStatic]
@@ -824,15 +824,17 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     /// <param name="setupAction">Action to do further setup.</param>
     /// <param name="argsParser">Method to parse arguments to launch application.</param>
     /// <param name="installationMode">Define how the application should be installed on device.</param>
+    /// <param name="packageType">Type of package which the application was installed from.</param>
     /// <typeparam name="TApp">Type of application.</typeparam>
     /// <returns><see cref="AppBuilder"/>.</returns>
     [Obsolete("Use BuildApplicationAndStart() instead.")]
-    protected static AppBuilder BuildApplication<TApp>(string[] args, Action<AppBuilder>? setupAction = null, ArgumentsParser? argsParser = null, ApplicationInstallationMode installationMode = ApplicationInstallationMode.Default) where TApp: AppSuiteApplication, new()
+    protected static AppBuilder BuildApplication<TApp>(string[] args, Action<AppBuilder>? setupAction = null, ArgumentsParser? argsParser = null, ApplicationInstallationMode installationMode = ApplicationInstallationMode.Default, ApplicationPackageType packageType = ApplicationPackageType.Unknown) where TApp: AppSuiteApplication, new()
     {
         LogToConsole("Build application [start]");
         
-        // setup installation mode and working directories
+        // setup installation mode, package type and working directories
         AppInstallationMode = installationMode;
+        AppPackageType = packageType;
         SetupWorkingDirectories();
         
         // parse arguments
@@ -988,12 +990,13 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     /// <param name="setupAction">Action to do further setup.</param>
     /// <param name="argsParser">Method to parse arguments to launch application.</param>
     /// <param name="installationMode">Define how the application should be installed on device.</param>
+    /// <param name="packageType">Type of package which the application was installed from.</param>
     /// <typeparam name="TApp">Type of application.</typeparam>
     /// <returns>Exit code of application.</returns>
-    protected static int BuildApplicationAndStart<TApp>(string[] args, Action<AppBuilder>? setupAction = null, ArgumentsParser? argsParser = null, ApplicationInstallationMode installationMode = ApplicationInstallationMode.Default) where TApp : AppSuiteApplication, new()
+    protected static int BuildApplicationAndStart<TApp>(string[] args, Action<AppBuilder>? setupAction = null, ArgumentsParser? argsParser = null, ApplicationInstallationMode installationMode = ApplicationInstallationMode.Default, ApplicationPackageType packageType = ApplicationPackageType.Unknown) where TApp : AppSuiteApplication, new()
     {
 #pragma warning disable CS0618
-        var builder = BuildApplication<TApp>(args, setupAction, argsParser, installationMode);
+        var builder = BuildApplication<TApp>(args, setupAction, argsParser, installationMode, packageType);
 #pragma warning restore CS0618
         var app = default(Avalonia.Application);
         var asApp = default(IAppSuiteApplication);
@@ -1983,7 +1986,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
 
     /// <inheritdoc/>
     [ThreadSafe]
-    public virtual ApplicationInstallationMode InstallationMode => AppInstallationMode;
+    public ApplicationInstallationMode InstallationMode => AppInstallationMode;
 
 
     /// <summary>
@@ -1999,7 +2002,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
 
     /// <inheritdoc/>
     public virtual bool IsApplicationUpdateSupported =>
-        this.InstallationMode != ApplicationInstallationMode.PackageManager
+        (this.InstallationMode != ApplicationInstallationMode.PackageManager || this.PackageType != ApplicationPackageType.Unknown)
         // ReSharper disable once GenericEnumeratorNotDisposed
         && this.PackageManifestUris.GetEnumerator().Use(it => it.MoveNext());
 
@@ -2713,7 +2716,7 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     // Write log to describe why application update is not supported.
     void LogApplicationUpdateNotSupported()
     {
-        if (this.InstallationMode == ApplicationInstallationMode.PackageManager)
+        if (this.InstallationMode == ApplicationInstallationMode.PackageManager && this.PackageType == ApplicationPackageType.Unknown)
             this.Logger.LogInformation("Application update is managed by package manager");
         else
             this.Logger.LogWarning("No package manifest URI specified to check update");
@@ -4282,6 +4285,11 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     /// Get URIs of application package manifest.
     /// </summary>
     public virtual IEnumerable<Uri> PackageManifestUris { get; } = [];
+
+
+    /// <inheritdoc/>
+    [ThreadSafe]
+    public ApplicationPackageType PackageType => AppPackageType;
 
 
     // Parse arguments to launch options.

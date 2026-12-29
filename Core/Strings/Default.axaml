@@ -133,8 +133,10 @@
 
 	<!-- ApplicationUpdater -->
 	<sys:String x:Key="String/ApplicationUpdater.DownloadingAutoUpdater">Downloading auto-update component ({0})…</sys:String>
+	<sys:String x:Key="String/ApplicationUpdater.DownloadingUpdatePackage">Downloading update package ({0})…</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.FailedToPrepareForUpdate">Failed to prepare for update.</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.FailedToStartAutoUpdater">Failed to start auto-update.</sys:String>
+	<sys:String x:Key="String/ApplicationUpdater.FailedToStartInstaller">Failed to start installer.</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.PreparingForUpdate">Preparing for update…</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.ReleasePage">Changes in the New Version</sys:String>
 

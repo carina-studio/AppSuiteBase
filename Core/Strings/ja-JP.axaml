@@ -126,8 +126,10 @@
 
 	<!-- ApplicationUpdater -->
 	<sys:String x:Key="String/ApplicationUpdater.DownloadingAutoUpdater">自動更新コンポーネントをダウンロードしています ({0})…</sys:String>
+	<sys:String x:Key="String/ApplicationUpdater.DownloadingUpdatePackage">更新パッケージをダウンロードしています ({0})…</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.FailedToPrepareForUpdate">更新の準備に失敗しました。</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.FailedToStartAutoUpdater">自動更新を開始できませんでした。</sys:String>
+	<sys:String x:Key="String/ApplicationUpdater.FailedToStartInstaller">インストーラーを開始できませんでした。</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.PreparingForUpdate">更新を準備しています…</sys:String>
 	<sys:String x:Key="String/ApplicationUpdater.ReleasePage">新しいバージョンの変更点</sys:String>
 
