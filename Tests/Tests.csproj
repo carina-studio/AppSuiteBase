@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<AssemblyVersion>2.2.0.0</AssemblyVersion>
-		<Version>2026.0.1</Version>
+		<Version>2027.0.1</Version>
 		<OutputType>WinExe</OutputType>
 		<Nullable>enable</Nullable>
 		<RootNamespace>CarinaStudio.AppSuite.Tests</RootNamespace>

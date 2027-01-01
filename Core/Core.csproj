@@ -73,4 +73,19 @@
 		</AssemblyAttribute>
 	</ItemGroup>
 
+	<!-- Generate source file which provides information of build -->
+	<Target Name="GenerateBuildInfo" BeforeTargets="BeforeCompile;CoreCompile">
+		<PropertyGroup>
+			<BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</BuildInfoFile>
+		</PropertyGroup>
+		<ItemGroup>
+			<BuildInfoLine Include="// &lt;auto-generated/&gt;" />
+			<BuildInfoLine Include="namespace CarinaStudio.AppSuite%3B" />
+			<BuildInfoLine Include="static class BuildInfo { public const int CopyrightEndingYear = $(CopyrightEndingYear)%3B }" />
+			<Compile Include="$(BuildInfoFile)" />
+			<FileWrites Include="$(BuildInfoFile)" />
+		</ItemGroup>
+		<WriteLinesToFile File="$(BuildInfoFile)" Lines="@(BuildInfoLine)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+	</Target>
+
 </Project>

@@ -319,10 +319,6 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     /// </summary>
     public const string CleanModeArgument = "-clean-mode";
     /// <summary>
-    /// Ending year of copyright.
-    /// </summary>
-    internal const int CopyrightEndingYear = 2026;
-    /// <summary>
     /// Argument indicates to enable debug mode.
     /// </summary>
     public const string DebugArgument = "-debug";
@@ -1230,7 +1226,13 @@ public abstract partial class AppSuiteApplication : Application, IAppSuiteApplic
     /// <summary>
     /// Get beginning year of copyright.
     /// </summary>
-    internal protected int CopyrightBeginningYear => 2021;
+    internal protected virtual int CopyrightBeginningYear => 2021;
+
+
+    /// <summary>
+    /// Get ending year of copyright.
+    /// </summary>
+    internal protected virtual int CopyrightEndingYear => BuildInfo.CopyrightEndingYear;
 
 
     // Create darker and lighter variants of accent color.

@@ -60,11 +60,13 @@ class SplashWindowImpl : Avalonia.Controls.Window
 	{
 		var app = IAppSuiteApplication.CurrentOrNull as AppSuiteApplication;
 		this.ApplicationName = app?.Name ?? "";
-		this.Copyright = (app?.CopyrightBeginningYear)?.Let(beginningYear =>
+		this.Copyright = app?.Let(it =>
 		{
-			if (beginningYear < AppSuiteApplication.CopyrightEndingYear)
-				return $"© {beginningYear}-{AppSuiteApplication.CopyrightEndingYear} Carina Studio";
-			return $"© {AppSuiteApplication.CopyrightEndingYear} Carina Studio";
+			var beginningYear = it.CopyrightBeginningYear;
+			var endingYear = it.CopyrightEndingYear;
+			if (beginningYear < endingYear)
+				return $"© {beginningYear}-{endingYear} Carina Studio";
+			return $"© {endingYear} Carina Studio";
 		}) ?? "";
 		this.Message = app?.GetStringNonNull("SplashWindow.Launching") ?? "";
 		this.showAction = new(() =>

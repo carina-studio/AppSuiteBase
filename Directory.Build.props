@@ -13,7 +13,8 @@
         <AvaloniaVersion>12.2.1</AvaloniaVersion>
         <AvaloniaNameGeneratorFilterByNamespace>Dummy</AvaloniaNameGeneratorFilterByNamespace> <!-- Prevent generating InitializeComponents() and fields -->
 		<Company>Carina Studio</Company>
-        <Copyright>© 2021-$([System.DateTime]::Now.Year) Carina Studio</Copyright>
+        <CopyrightEndingYear Condition="'$(CopyrightEndingYear)' == ''">$([System.DateTime]::Now.Year)</CopyrightEndingYear>
+        <Copyright>© 2021-$(CopyrightEndingYear) Carina Studio</Copyright>
         <Description>Base libraries for Carina Studio Application Suite.</Description>
         <DotNetLibraryVersion>11.0.1</DotNetLibraryVersion>
         <LangVersion>preview</LangVersion>

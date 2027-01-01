@@ -120,11 +120,13 @@ class ApplicationInfoDialogImpl : Dialog
 		}
 
 		// setup copyright
-		this.Copyright = ((this.Application as AppSuiteApplication)?.CopyrightBeginningYear ?? AppSuiteApplication.CopyrightEndingYear).Let(beginningYear =>
+		this.Copyright = (this.Application as AppSuiteApplication).Let(app =>
 		{
-			if (beginningYear < AppSuiteApplication.CopyrightEndingYear)
-				return $"© {beginningYear}-{AppSuiteApplication.CopyrightEndingYear} Carina Studio";
-			return $"© {AppSuiteApplication.CopyrightEndingYear} Carina Studio";
+			var endingYear = app?.CopyrightEndingYear ?? BuildInfo.CopyrightEndingYear;
+			var beginningYear = app?.CopyrightBeginningYear ?? endingYear;
+			if (beginningYear < endingYear)
+				return $"© {beginningYear}-{endingYear} Carina Studio";
+			return $"© {endingYear} Carina Studio";
 		});
 
 		// check user agreement and privacy policy
