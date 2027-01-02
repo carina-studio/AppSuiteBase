@@ -2896,6 +2896,10 @@
 	<Style Selector="ScrollBar /template/ RepeatButton.lineUpDown:disabled">
 		<Setter Property="Foreground" Value="{DynamicResource ScrollBarButtonArrowForegroundDisabled}"/>
 	</Style>
+	<Style Selector="ScrollBar /template/ RepeatButton.lineUpDown:disabled /template/ ContentPresenter#PART_ContentPresenter">
+		<!-- Prevent showing transition from background of disabled RepeatButton when expanding ScrollBar -->
+		<Setter Property="Background" Value="{DynamicResource ScrollBarButtonBackgroundDisabled}"/>
+	</Style>
 	<Style Selector="ScrollBar /template/ RepeatButton.lineUpDown">
 		<Setter Property="Background" Value="{DynamicResource ScrollBarButtonBackground}"/>
 		<Setter Property="BorderThickness" Value="0"/>

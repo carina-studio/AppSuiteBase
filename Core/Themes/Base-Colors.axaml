@@ -381,6 +381,8 @@
 	<!-- ScrollBar-->
 	<StaticResource x:Key="ScrollBarButtonArrowForegroundPressed" ResourceKey="SystemControlBackgroundBaseMediumBrush" />
     <StaticResource x:Key="ScrollBarButtonArrowForegroundDisabled" ResourceKey="SystemControlDisabledTransparentBrush" />
+	<StaticResource x:Key="ScrollBarButtonBackground" ResourceKey="ButtonBackgroundTransparent" />
+	<StaticResource x:Key="ScrollBarButtonBackgroundDisabled" ResourceKey="ButtonBackgroundTransparent" />
 
 	<!-- ScrollViewer -->
 	<SolidColorBrush x:Key="ScrollViewerScrollBarsSeparatorBackground" Color="Transparent"/>
